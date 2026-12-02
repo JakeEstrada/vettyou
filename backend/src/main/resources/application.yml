@@ -24,6 +24,8 @@ vettyou:
   ai:
     api-key: ${OPENAI_API_KEY:${AI_API_KEY:}}
     model: ${AI_MODEL:}
+    embedding-model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
+    embedding-dimensions: ${AI_EMBEDDING_DIMENSIONS:1536}
     base-url: https://api.openai.com/v1
     timeout-seconds: 300
   mail:

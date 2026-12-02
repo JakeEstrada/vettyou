@@ -93,6 +93,7 @@
           <p class="formula"><span>How it adds up:</span> {{ posting.score.formula }}</p>
           <p class="share">
             <a class="btn" [routerLink]="['/jobs', posting.id, 'resume']">Tailored resume</a>
+            <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'tailor']">Tailor with agents</a>
             <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'report']">Report to share (PDF or text)</a>
           </p>
         </section>

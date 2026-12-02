@@ -246,3 +246,18 @@ Signed-in only. One mailbox per account. The password is tested with IMAP login,
 | POST | `/api/v1/mail/messages/{id}/ignore` | `204`. Leaves application status unchanged. |
 
 A pending message is `{id, sentAt, fromName, fromAddress, subject, snippet, quote, folder, section, category, reviewState, proposedApplicationId, proposedTitle, proposedCompany}`. `section` is `received`, `rejections`, `wins`, `listings`, or `other`. `quote` is copied from the message. Titles and companies are taken from a matched application or from the sender/subject, never invented.
+
+### Agent tailoring
+
+Signed-in only. Another account's posting or run id returns `404`. This run is separate from the unchanged one-page resume. The master record is not modified. The number is a Vettyou estimate: 1 for a supported requirement, 0.5 for partial, 0 for missing, once each. Required and preferred are separate. An empty category has `possible: null` (N/A). A draft bullet marked `unsupported` does not earn that claim.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| POST | `/api/v1/jobs/{id}/tailor-runs` | `202` a run with `status: analyzing`. The page polls `GET`. |
+| GET | `/api/v1/tailor-runs/{id}` | `200` `{id, postingId, status, error, matches, drafts, createdAt, updatedAt}`. `matches` is the requirement table. `drafts` is empty until a draft exists. |
+| POST | `/api/v1/tailor-runs/{id}/drafts` | `202` only when `status` is `matched`. Writes, reviews, and revises up to two times. `409` otherwise. |
+| PUT | `/api/v1/tailor-runs/{id}/drafts` | Body `{bullets:[{employer, title, dates, text, sourceIds}]}`. `200` a new manual version when `status` is `ready`. `422` when a bullet changes employer, title, dates, or adds a number the cited line does not contain. |
+| POST | `/api/v1/tailor-runs/{id}/drafts/{version}/review` | `202` reviews that version only and rescores it. Does not write another draft. |
+
+`status` is `analyzing`, `matched`, `writing`, `reviewing`, `ready`, or `failed`. Each match row is `{id, group, text, quote, support, explanation, evidence:[{sourceId, text}], nearest:[{requirementId, sourceId, text, distance}]}`. `nearest` is the pgvector hint for that requirement. It is not the match. `group` is `required`, `preferred`, or `responsibility`. `support` is `supported`, `partial`, or `missing`. A draft version is `{version, origin, bullets, findings, records, draft, createdAt}`. `origin` is `writer` or `manual`. `records` is coverage of the saved lines. `draft` is coverage of that version. Each is `{required, preferred}` and each category is `{supported, partial, missing, earned, possible}`.
+

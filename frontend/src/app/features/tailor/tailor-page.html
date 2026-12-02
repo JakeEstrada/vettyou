@@ -1,0 +1,154 @@
+<section class="page tailor" aria-labelledby="tailor-heading">
+  <p class="back"><a [routerLink]="['/jobs', postingId]">← Job posting</a></p>
+  <header class="top">
+    <div>
+      <h1 id="tailor-heading">Tailor this posting</h1>
+      <p class="lede">
+        Match the posting to your saved lines first. The draft is a separate copy. The master resume stays as you wrote
+        it. Both numbers are Vettyou estimates, not an employer ATS score.
+      </p>
+    </div>
+    @if (!run() || run()?.status === 'failed') {
+      <button type="button" class="btn" (click)="match()">Match evidence</button>
+    } @else if (run()?.status === 'matched') {
+      <button type="button" class="btn" (click)="write()">Write the draft</button>
+    }
+  </header>
+
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+  @if (run(); as run) {
+    @if (run.status === 'analyzing' || run.status === 'writing' || run.status === 'reviewing') {
+      <p role="status">Working… this can take a few minutes. The page updates on its own.</p>
+    }
+
+    @if (run.matches.length > 0) {
+      <section class="card" aria-labelledby="match-table">
+        <h2 id="match-table">Requirements and the lines that support them</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Requirement</th>
+              <th>Kind</th>
+              <th>Support</th>
+              <th>Saved line</th>
+              <th>Nearest by embedding</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of run.matches; track row.id) {
+              <tr>
+                <td>
+                  {{ row.text }}
+                  <span class="quote">“{{ row.quote }}”</span>
+                </td>
+                <td>{{ row.group }}</td>
+                <td [attr.data-support]="row.support">{{ row.support }}</td>
+                <td>
+                  @if (row.evidence.length === 0) {
+                    —
+                  } @else {
+                    @for (line of row.evidence; track line.sourceId) {
+                      <p>{{ line.text }}</p>
+                    }
+                  }
+                </td>
+                <td>
+                  @if (row.nearest.length === 0) {
+                    —
+                  } @else {
+                    @for (line of row.nearest; track line.sourceId) {
+                      <p>{{ line.text }}</p>
+                    }
+                  }
+                </td>
+                <td>{{ row.explanation }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+
+    @for (draft of run.drafts; track draft.version) {
+      <section class="card" [attr.aria-labelledby]="'draft-' + draft.version">
+        <h2 [id]="'draft-' + draft.version">Version {{ draft.version }} · {{ draft.origin }}</h2>
+        <p class="meta">Saved {{ draft.createdAt | date: 'MMM d, h:mm a' }}</p>
+        @if (draft.records && draft.draft) {
+          <div class="scores">
+            <article>
+              <h3>In your records</h3>
+              <p>Required {{ points(draft.records.required.earned) }} / {{ points(draft.records.required.possible) }}</p>
+              <p class="meta">
+                {{ draft.records.required.supported }} supported, {{ draft.records.required.partial }} partial,
+                {{ draft.records.required.missing }} missing
+              </p>
+              <p>Preferred {{ points(draft.records.preferred.earned) }} / {{ points(draft.records.preferred.possible) }}</p>
+            </article>
+            <article>
+              <h3>In this draft</h3>
+              <p>Required {{ points(draft.draft.required.earned) }} / {{ points(draft.draft.required.possible) }}</p>
+              <p class="meta">
+                {{ draft.draft.required.supported }} supported, {{ draft.draft.required.partial }} partial,
+                {{ draft.draft.required.missing }} missing
+              </p>
+              <p>Preferred {{ points(draft.draft.preferred.earned) }} / {{ points(draft.draft.preferred.possible) }}</p>
+            </article>
+          </div>
+        }
+        @if (editing() === draft.version) {
+          <form (ngSubmit)="saveEdit()">
+            @for (group of form.controls; track $index) {
+              <label [formGroup]="group">
+                Bullet {{ $index + 1 }}
+                <textarea rows="3" formControlName="text"></textarea>
+              </label>
+              <p class="meta">Sources {{ group.controls.sourceIds.value }}</p>
+            }
+            <button type="submit" class="btn">Save this version</button>
+          </form>
+        } @else {
+          <ul class="bullets">
+            @for (bullet of draft.bullets; track bullet.id) {
+              <li>
+                <strong>{{ bullet.title }}</strong>
+                @if (bullet.employer) {
+                  at {{ bullet.employer }}
+                }
+                @if (bullet.dates) {
+                  · {{ bullet.dates }}
+                }
+                <p>{{ bullet.text }}</p>
+              </li>
+            }
+          </ul>
+          @if (run.status === 'ready') {
+            <p class="links">
+              <button type="button" class="btn ghost" (click)="startEdit(draft)">Edit</button>
+              <button type="button" class="btn ghost" (click)="review(draft.version)">Review and rescore</button>
+            </p>
+          }
+        }
+        @if (draft.findings.length > 0) {
+          <h3>Review</h3>
+          <ul>
+            @for (finding of draft.findings; track finding.id) {
+              <li>
+                <strong>{{ finding.kind }}</strong>
+                @if (finding.bulletId) {
+                  {{ finding.bulletId }}
+                }
+                @if (finding.requirementId) {
+                  {{ finding.requirementId }}
+                }
+                — {{ finding.correction }}
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+</section>

@@ -8,7 +8,7 @@ import java.util.UUID;
  * {@code heading} marks job titles and schools, which every resume prints; {@code whole} is false when the line was
  * cut to the length limit.
  */
-record EvidenceLine(String ref, String kind, UUID sourceId, String label, String text, boolean confirmed,
+public record EvidenceLine(String ref, String kind, UUID sourceId, String label, String text, boolean confirmed,
 		String group, boolean heading, boolean whole) {
 
 	/** The same line whatever its number: what it belongs to and its words. */

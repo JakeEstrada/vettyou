@@ -29,6 +29,22 @@ Update at the end of every working session. Newest entry on top.
 
 ## Session log
 
+### 2026-12-02: pgvector inside the agent harness
+
+- **Done:** The tailor harness now embeds saved lines and asks Postgres (pgvector) for the nearest line before the matcher runs. The match table shows that hint beside the evidence the matcher actually accepted. A distant line is left blank. Elasticsearch stays a gap when the only nearby work is semantic search.
+- **Files changed:** `docs/ADR/0008-pgvector-agent-harness.md`, `V14__evidence_embeddings.sql`, `AgentHarness`, `EvidenceVectorStore`, `OpenAiClient.embed`, tailor page, test Postgres image `pgvector/pgvector:pg16`.
+- **Decisions:** One Postgres, not a second vector product. The harness stays in Java. Embedding model is `AI_EMBEDDING_MODEL`, default `text-embedding-3-small`. Nearness under cosine distance 0.5 is shown. It does not change the score.
+- **Tests run / results:** `TailorWorkflowTest` and `TailorRunIntegrationTest` passed. V14 applied on `pgvector/pgvector:pg16`. With scripted embeddings, semantic search and design docs came back as the nearest lines, and Elasticsearch and “Python or Java” came back with no neighbor. The tailor page spec passed (2). No live OpenAI embedding call.
+- **Next step:** Run `TailorWorkflowTest` and `TailorRunIntegrationTest`.
+
+### 2026-12-01: Agent resume tailoring
+
+- **Done:** A second resume path runs four OpenAI roles in order: analyze the posting, match it to saved lines, write a separate draft, then review that draft. Java keeps the analysis and the evidence map, retries one bad response, revises at most twice, and scores required and preferred coverage itself. The match table is shown before a draft exists. The master resume and the existing one-page resume are unchanged.
+- **Files changed:** `docs/ADR/0007-agent-resume-tailoring.md`, `docs/API_CONTRACTS.md`, `V13__tailor_runs.sql`, `com.vettyou.tailor`, `EvidenceCatalog`, `EvidenceLine`, `tailor-page`, `tailor-api.ts`, job match link.
+- **Decisions:** One model, `AI_MODEL`, for all four roles. Responsibilities are shown and not scored. A gap stays visible and is not sent back to the writer. An unsupported draft bullet earns nothing from that claim. Record coverage and draft coverage are stored side by side.
+- **Tests run / results:** `TailorWorkflowTest` and `TailorRunIntegrationTest` passed. The sample posting recognized “semantic search” from different wording, left Elasticsearch as a gap, kept “Python or Java” as one requirement, and revised a draft that omitted the design-doc line. Frontend `tailor-page.spec.ts` and `job-match-page.spec.ts`: 6 passed. These used scripted model JSON. No live OpenAI call.
+- **Next step:** Start the API so Flyway applies V13, open a job, and use Tailor with agents. The key stays in the backend `.env`.
+
 ### 2026-11-15: Signed-in Home job board
 
 - **Done:** Signed-in Home keeps the side rail. The newest tailored resume sits on the left. Saved jobs stack on the right with the Vettyou estimate on each row. Selecting a job swaps the resume. The date plot stays underneath.

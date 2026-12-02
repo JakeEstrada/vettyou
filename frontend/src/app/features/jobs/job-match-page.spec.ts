@@ -245,6 +245,7 @@ describe('JobMatchPage', () => {
     expect(meets.map((button) => button.textContent)).toEqual([expect.stringContaining('Authorized to work in the US')]);
     expect(Array.from(element.querySelectorAll('.share a')).map((link) => link.getAttribute('href'))).toEqual([
       '/jobs/jp1/resume',
+      '/jobs/jp1/tailor',
       '/jobs/jp1/report',
     ]);
     http.verify();

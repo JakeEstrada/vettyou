@@ -1,0 +1,119 @@
+:host {
+  display: block;
+}
+
+.tailor {
+  max-width: 72rem;
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tailor h1 {
+  margin: 0;
+  text-align: left;
+  font-size: 1.65rem;
+}
+
+.lede,
+.meta,
+.quote {
+  color: var(--color-muted);
+}
+
+.quote {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.card {
+  background: #101218;
+  border: 1px solid var(--color-line);
+  padding: 0.9rem 1rem 1rem;
+  margin: 0 0 0.85rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.5rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+th {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+td[data-support='supported'] {
+  color: #b7e0d0;
+}
+
+td[data-support='partial'] {
+  color: var(--color-copper);
+}
+
+td[data-support='missing'] {
+  color: #f0b2a8;
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.scores article {
+  border: 1px solid var(--color-line);
+  padding: 0.7rem 0.8rem;
+}
+
+.scores h3,
+.card h2,
+.card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.bullets {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  background: var(--color-field);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+
+.links {
+  display: flex;
+  gap: 0.6rem;
+}
+
+@media (max-width: 800px) {
+  .top,
+  .scores {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

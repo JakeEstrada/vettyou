@@ -1,0 +1,56 @@
+package com.vettyou.matching;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+
+import com.vettyou.profile.EducationResponse;
+import com.vettyou.profile.ExperienceText;
+
+/** The same saved lines the existing matcher numbers, plus the job facts a draft has to keep. */
+@Component
+public class EvidenceCatalog {
+
+	private final LibraryLoader loader;
+
+	public EvidenceCatalog(LibraryLoader loader) {
+		this.loader = loader;
+	}
+
+	public List<SourceLine> lines(UUID userId) {
+		Library library = loader.load(userId);
+		Map<UUID, ExperienceText> jobs = new HashMap<>();
+		for (ExperienceText job : library.jobs()) {
+			jobs.put(job.id(), job);
+		}
+		Map<UUID, EducationResponse> schools = new HashMap<>();
+		for (EducationResponse school : library.schools()) {
+			schools.put(school.id(), school);
+		}
+		List<SourceLine> lines = new ArrayList<>();
+		for (EvidenceLine line : EvidenceIndex.of(library).lines()) {
+			if ("job".equals(line.kind())) {
+				ExperienceText job = jobs.get(line.sourceId());
+				if (job == null) {
+					continue;
+				}
+				lines.add(new SourceLine(line.ref(), "job", job.employer(), job.title(), job.dates(), line.text(),
+						line.heading()));
+			}
+			else if ("school".equals(line.kind())) {
+				EducationResponse school = schools.get(line.sourceId());
+				String institution = school == null ? line.label() : school.institution();
+				lines.add(new SourceLine(line.ref(), "school", institution, line.text(), "", line.text(), true));
+			}
+			else if ("project".equals(line.kind())) {
+				lines.add(new SourceLine(line.ref(), "project", "", line.label(), "", line.text(), false));
+			}
+		}
+		return List.copyOf(lines);
+	}
+
+}
