@@ -36,8 +36,8 @@ Older notes below name a real resume used while the product was being built. Tho
 - **Done:** `docs/PHASE_AUDIT.md` scores all 14 phases as partial, document-only, or deferred. None is marked complete from a first slice. The fixture report covers the confusion cases without a model call: precision 1, recall 5/6, citation accuracy 1, unsupported-claim catch rate 1. Model-call totals are a SQL aggregate grouped by prompt version. Assessment and scheduling mail labels can be corrected and do not change an application status.
 - **Decisions:** Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`. Do not wire the live eval to a provider. Kubernetes stays deferred.
 - **Tests run / results:** `FixtureEvalTest` exited 0. `MailRulesTest`, `MailInboxIntegrationTest`, `AiUsageIntegrationTest`, and `RetrievalEvalTest` exited 0 in the same run except the first fixture assertion, which was fixed and re-run alone to exit 0. `LiveEvalTest` stayed skipped. Frontend capacity and mailbox tests: 4 passed.
-- **Deploy:** This commit has no migration. Pushing it rebuilds the free API and does not rewrite existing rows.
-- **Next step:** Deploy this commit to the free Render service. Set `VETTYOU_OPS_VIEWERS` on Render to the existing administrator account. Do not edit V1–V23. Do not buy capacity.
+- **Deploy:** Commit `5311a87` is on `main`. No new migration. Neon Flyway is still V1–V23, all successful: 3 users, 1 original user, 1 posting, 1 tailored resume, 0 applications. Health returned 200. A synthetic account can sign in and receives 404 on `/api/v1/ops`. The new mail-label route answers for a missing message. Vercel production for this commit is READY, and the public bundles include the step caption and the assessment sentence.
+- **Next step:** Set `VETTYOU_OPS_VIEWERS` on the Render service to the existing administrator account. Do not put that address in git. Do not edit V1–V23. Do not buy capacity.
 
 ### 2026-12-14: Snapshots, learning, model-call metadata, cold-start banner
 

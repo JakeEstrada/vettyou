@@ -1,6 +1,6 @@
 # Roadmap audit
 
-Checked 2026-12-14 against the code, the tests, and production at Flyway V1–V23 (commit `a474c64`). A phase is not complete because a first slice exists. Production is the free Render service. Nothing in this audit buys capacity or applies `deploy/kubernetes/`.
+Checked 2026-12-14 against the code and the tests, then deployed as commit `5311a87`. Neon is still Flyway V1–V23, all successful. A phase is not complete because a first slice exists. Production is the free Render service. Nothing in this audit buys capacity or applies `deploy/kubernetes/`.
 
 ## Phase 1 — Professional knowledge base
 
@@ -126,7 +126,7 @@ Checked 2026-12-14 against the code, the tests, and production at Flyway V1–V2
 
 **Tests.** `ModelPricesTest`, `AiUsageIntegrationTest`, `capacity-page.spec.ts`.
 
-**Production.** V23 is applied. The step grouping is in this change and is not deployed until this commit is pushed.
+**Production.** V23 is applied. Step grouping is in `5311a87`. A missing message on the new label route returns "Resource was not found" rather than "No static resource". `VETTYOU_OPS_VIEWERS` is still empty, so `/api/v1/ops/ai` is 404.
 
 **Left.** Do not store prompts. Do not add a child table until a call needs more than one step. Set the viewer variable on Render without putting the address in git.
 
@@ -142,7 +142,7 @@ Checked 2026-12-14 against the code, the tests, and production at Flyway V1–V2
 
 **Tests.** `FixtureEvalTest`, `RetrievalEvalTest`, `LiveEvalTest` (skipped unless the variable is set).
 
-**Production.** Not deployed until this commit is pushed. No migration.
+**Production.** The fixture test is in `5311a87`. No migration. The live switch is off.
 
 **Left.** Do not turn on the live switch to spend a model call. Wire a provider only when someone asks and supplies a key out of band.
 
@@ -174,7 +174,7 @@ Checked 2026-12-14 against the code, the tests, and production at Flyway V1–V2
 
 **Tests.** `MailRulesTest`, `MailInboxIntegrationTest`, `MailFolderTest`, `SecretBoxTest`.
 
-**Production.** The earlier IMAP slice is deployed. The new labels are in this change and are not deployed until this commit is pushed. No migration. No mailbox was connected.
+**Production.** The new labels are in `5311a87`. No migration. No mailbox was connected.
 
 **Left.** Wait for a password out of band before connecting anyone's mail. Do not log that password.
 

@@ -74,4 +74,4 @@ Last updated: 2026-12-14. Another session should read this file, `IMPLEMENTATION
 
 ## Next smallest step
 
-The fixture report, step counts, and mail-label correction are in the repo and are not on Neon until this commit is deployed. No new migration. Do not edit V1–V23. Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`.
+The fixture report, step counts, and mail-label correction are in commit `5311a87` on the free Render service and on Vercel. There was no new migration. Neon is still V1–V23. Do not edit V1–V23. Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`. Set `VETTYOU_OPS_VIEWERS` on Render so the existing administrator can open `/capacity`. Do not put that address in git.
