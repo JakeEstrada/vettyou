@@ -233,3 +233,11 @@ main {
     }
   }
 }
+
+// Keeps the last line of a page clear of the helper mascot on narrow screens.
+@media (max-width: 720px) {
+  .frame main,
+  .frame.marketing main {
+    padding-bottom: 8rem;
+  }
+}
