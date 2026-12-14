@@ -24,8 +24,24 @@ class MailRulesTest {
 
 	@Test
 	void aNewsletterStaysUnknown() {
-		assertThat(MailRules.label("Your weekly jobs digest", "Here are roles you might like.").category())
-			.isEqualTo("unknown");
+		MailRules.Label label = MailRules.label("Your weekly jobs digest", "Here are roles you might like.");
+		assertThat(label.category()).isEqualTo("unknown");
+		assertThat(label.confidence()).isEqualTo("none");
+		assertThat(MailRules.statusOf(label.category())).isEmpty();
+	}
+
+	@Test
+	void anAssessmentIsNotAnApplicationStatus() {
+		MailRules.Label label = MailRules.label("Next step", "Please complete the assessment for the nurse role.");
+		assertThat(label.category()).isEqualTo("assessment");
+		assertThat(label.confidence()).isEqualTo("high");
+		assertThat(MailRules.statusOf("assessment")).isEmpty();
+	}
+
+	@Test
+	void choosingATimeIsSchedulingUnlessItNamesAnInterview() {
+		assertThat(MailRules.label("Times", "Please select a time that works for you.").category()).isEqualTo("scheduling");
+		assertThat(MailRules.label("Times", "Please select a time for your interview.").category()).isEqualTo("interview");
 	}
 
 }

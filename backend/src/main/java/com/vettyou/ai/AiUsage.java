@@ -9,7 +9,11 @@ import java.util.UUID;
  * invoice.
  */
 public record AiUsage(String priceVersion, String note, long calls, long failed, long promptTokens, long completionTokens,
-		Long estimatedCostMicros, long retries, long validationFailures, List<AiRunView> recent) {
+		Long estimatedCostMicros, long retries, long validationFailures, List<Step> steps, List<AiRunView> recent) {
+
+	/** One prompt version. The version names the step. It is not the prompt. */
+	public record Step(String promptVersion, long calls, long failed, long promptTokens, long completionTokens) {
+	}
 
 	static final String NOTE = "These counts are estimated from the published token price. They are not an invoice. No prompt or answer text is stored.";
 

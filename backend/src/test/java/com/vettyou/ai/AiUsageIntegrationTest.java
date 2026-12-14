@@ -66,6 +66,8 @@ class AiUsageIntegrationTest {
 			.andExpect(jsonPath("$.calls").value(1))
 			.andExpect(jsonPath("$.promptTokens").value(1000))
 			.andExpect(jsonPath("$.recent[0].model").value("gpt-5-mini"))
+			.andExpect(jsonPath("$.steps[0].promptVersion").value("job_posting"))
+			.andExpect(jsonPath("$.steps[0].calls").value(1))
 			.andExpect(jsonPath("$.recent[0].promptVersion").value("job_posting"))
 			.andExpect(jsonPath("$.note", containsString("not an invoice")))
 			.andExpect(jsonPath("$.recent[0].userId").doesNotExist());

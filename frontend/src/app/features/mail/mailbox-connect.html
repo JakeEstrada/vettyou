@@ -43,6 +43,15 @@
                 } @else if (item.snippet) {
                   <p class="meta">{{ item.snippet }}</p>
                 }
+                <p class="meta">Confidence: {{ item.confidence || 'high' }}. An assessment or a scheduling note does not change an application until you correct the label.</p>
+                <label>
+                  Label
+                  <select [value]="item.category" (change)="correct(item, $any($event.target).value)">
+                    @for (option of labels; track option.id) {
+                      <option [value]="option.id">{{ option.label }}</option>
+                    }
+                  </select>
+                </label>
                 <div class="actions">
                   <button type="button" class="btn small" [disabled]="working() === item.id" (click)="accept(item)">
                     {{ working() === item.id ? 'Saving…' : item.proposedApplicationId ? 'Save to ' + item.proposedTitle : 'Track this' }}

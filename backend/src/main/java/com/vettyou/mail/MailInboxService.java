@@ -83,6 +83,10 @@ public class MailInboxService {
 			throw new InvalidFieldsException("reviewState", "This message was already reviewed.");
 		}
 		String status = MailRules.statusOf(message.getCategory());
+		if (status.isBlank()) {
+			throw new InvalidFieldsException("category",
+					"Correct this message to an application status before saving it.");
+		}
 		String note = message.getQuote().isBlank() ? message.getSubject() : message.getQuote();
 		ApplicationResponse application;
 		UUID applicationId = request == null ? null : request.applicationId();
@@ -101,6 +105,20 @@ public class MailInboxService {
 		message.accept();
 		messages.save(message);
 		return application;
+	}
+
+	@Transactional
+	public MailMessageResponse correct(UUID userId, UUID messageId, String category) {
+		MailMessage message = owned(userId, messageId);
+		if (!"pending".equals(message.getReviewState())) {
+			throw new InvalidFieldsException("reviewState", "This message was already reviewed.");
+		}
+		if (!MailRules.correctable(category)) {
+			throw new InvalidFieldsException("category", "Choose a label from the list.");
+		}
+		message.correct(category);
+		messages.save(message);
+		return responses(userId, List.of(message)).getFirst();
 	}
 
 	@Transactional

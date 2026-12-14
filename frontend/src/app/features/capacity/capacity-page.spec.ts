@@ -58,6 +58,15 @@ describe('CapacityPage', () => {
       estimatedCostMicros: 250,
       retries: 0,
       validationFailures: 0,
+      steps: [
+        {
+          promptVersion: 'job_posting',
+          calls: 2,
+          failed: 0,
+          promptTokens: 1000,
+          completionTokens: 100,
+        },
+      ],
       recent: [
         {
           id: 'run-1',
@@ -87,6 +96,7 @@ describe('CapacityPage', () => {
     expect(text).not.toContain('clinic-note');
     expect(text).toContain('not an invoice');
     expect(text).toContain('gpt-5-mini');
+    expect(text).toContain('Calls by step');
     http.verify();
   });
 

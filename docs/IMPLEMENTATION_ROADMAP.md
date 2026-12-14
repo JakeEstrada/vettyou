@@ -56,23 +56,21 @@ Tenant isolation is permanent. Evidence, embeddings, applications, analytics, ro
 
 ## Phase 8 — AI observability
 
-**Shipped.** `ai_runs` (V23) records provider, model, prompt version, kind, token counts, a versioned price estimate, duration, retries, validation failures, and an error code. The price table is `openai-standard-2026-12-14`: `gpt-5-mini` at $0.25 / 1M input and $2.00 / 1M output, `text-embedding-3-small` at $0.02 / 1M. An unknown model or a missing token count stores a null cost. No prompt, answer, or secret is stored. `GET /api/v1/ops/ai` uses the same viewer list as the capacity page. Other accounts get 404. There is no separate step-row table; one provider call is one row.
+**Partial.** `ai_runs` (V23) records one row per provider call: provider, model, prompt version, kind, token counts, a versioned price estimate, duration, retries, validation failures, and an error code. The price table is `openai-standard-2026-12-14`. No prompt or answer is stored. `GET /api/v1/ops/ai` returns SQL totals and a group by prompt version. That version is the step. Other accounts get 404. There is still no child step table and no link from a row to a work item.
 
 ## Phase 9 — Evaluation
 
-**Exists.** Scripted JSON tests for the tailor, including semantic search versus Elasticsearch, and ownership tests on the main APIs. No live model call in `mvn test`.
-
-**Build.** A fixture set with the confusion cases in the brief (Java versus JavaScript, Docker versus Kubernetes, academic versus employment, deleted and unapproved lines, cross-user lines, prompt injection in a posting). Report precision, recall, citation accuracy, and unsupported-claim rate from the fixtures. A live suite stays opt-in so normal tests do not spend money.
+**Partial.** `FixtureEvalTest` runs the confusion cases through the Java checkers and reports precision, recall, citation accuracy, and the unsupported-claim catch rate. Exact-channel precision is 1 and recall is 5/6. Kept citations match the line. A direct claim with no real quote, including a posting that says to ignore the instructions, is refused. A rejected line is absent. An academic project is labeled academic, and `compat-1` scores academic at 0.5. `VETTYOU_EVAL_LIVE=true` only enables a test that does not call a provider. A live model score is not built.
 
 ## Phase 10 — Background processing
 
-**Shipped.** `work_items` (V18) claims with `FOR UPDATE SKIP LOCKED`, an idempotency key, attempt limit, backoff, and a dead state. V19 records start and finish times. `VETTYOU_ROLE=all` still runs jobs inside the API process, which is production today. `api` enqueues. `worker` claims resume and document kinds. A Postgres permit caps OpenAI calls across processes. The capacity page shows queue depth, run time, pool use, and memory for configured operator accounts. No Redis, RabbitMQ, or Kafka.
+**Partial.** `work_items` (V18) claims with `FOR UPDATE SKIP LOCKED`, an idempotency key, attempt limit, backoff, and a dead state. V19 records start and finish times. `VETTYOU_ROLE=all` still runs jobs inside the API process, which is production today. `api` enqueues. `worker` claims only `job-read`, `tailor-match`, `tailor-write`, and `tailor-review`. Embed, mail-sync, analytics, and eval kinds are reserved and have no handler; a claim of one fails the row instead of running an empty worker. A Postgres permit caps OpenAI calls. The capacity page shows queue depth for configured viewers. No Redis, RabbitMQ, Kafka, or dead-letter table.
 
 ## Phase 11 — Email
 
 **Exists.** ADR 0006 and V11–V12. IMAP, encrypted password, folder rules, confirm before status, no send or delete.
 
-**Build.** Incremental UID sync is already sketched. Extend categories for assessments, scheduling, and offers. Confidence plus a manual correction. Keep the default host `mail.privateemail.com`. Do not connect a real mailbox until that person supplies a password out of band. Do not put that password in the repo, a prompt, or a log. Every new feature in this roadmap keeps tenant isolation: another account cannot read the rows, the embeddings, or the prompt.
+**Partial.** UID and UIDVALIDITY cursors exist, and a rerun skips a UID already stored. Categories now include assessment and scheduling, with confidence `high`, `none`, or `corrected`. `PUT /api/v1/mail/messages/{id}/category` corrects a pending label and does not change an application. Assessment and scheduling do not become a status. Offers were already a category. The default host stays `mail.privateemail.com`. Still missing: HTML sanitizing, `In-Reply-To` and `References`, sync past 200 messages, and any connection to a real mailbox. Do not connect one until that person supplies a password out of band. Do not put that password in the repo, a prompt, or a log.
 
 ## Phase 12 — Machine learning readiness
 

@@ -31,6 +31,14 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-14: Phase audit, fixture report, step counts, mail labels
+
+- **Done:** `docs/PHASE_AUDIT.md` scores all 14 phases as partial, document-only, or deferred. None is marked complete from a first slice. The fixture report covers the confusion cases without a model call: precision 1, recall 5/6, citation accuracy 1, unsupported-claim catch rate 1. Model-call totals are a SQL aggregate grouped by prompt version. Assessment and scheduling mail labels can be corrected and do not change an application status.
+- **Decisions:** Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`. Do not wire the live eval to a provider. Kubernetes stays deferred.
+- **Tests run / results:** `FixtureEvalTest` exited 0. `MailRulesTest`, `MailInboxIntegrationTest`, `AiUsageIntegrationTest`, and `RetrievalEvalTest` exited 0 in the same run except the first fixture assertion, which was fixed and re-run alone to exit 0. `LiveEvalTest` stayed skipped. Frontend capacity and mailbox tests: 4 passed.
+- **Deploy:** This commit has no migration. Pushing it rebuilds the free API and does not rewrite existing rows.
+- **Next step:** Deploy this commit to the free Render service. Set `VETTYOU_OPS_VIEWERS` on Render to the existing administrator account. Do not edit V1–V23. Do not buy capacity.
+
 ### 2026-12-14: Snapshots, learning, model-call metadata, cold-start banner
 
 - **Done:** V21 freezes the resume version, score, and cover letter the first time an application is marked applied. V22 stores a learning mark that does not create knowledge. V23 records model-call metadata with a versioned price table and no prompt text. The browser shows a startup banner after two seconds, retries safe reads, and does not retry a save. `docs/ML_READINESS.md` records the rules for a later model. `docs/V21_V23_RECOVERY.md` has the rollback.
@@ -39,7 +47,8 @@ Older notes below name a real resume used while the product was being built. Tho
 - **$7 plan:** The measured peaks (278 MiB, 313 MiB, and 277 MiB live) fit the 512 MB cap. The $7 plan is the same CPU and the same memory. It was not purchased.
 - **Not done:** `VETTYOU_OPS_VIEWERS` is still empty on Render. This machine has no Render API token, and the dashboard asked for a sign-in. The server still returns 404 to every account until that variable is set there. The email is not in the repository.
 - **Tests run / results:** `ModelPricesTest`, `AiUsageIntegrationTest`, and `InterviewIntegrationTest` exited 0. `v21_v22_recover.py` printed `SNAPSHOT_OK`. Frontend startup, capacity, and session tests passed (5). Application and learning tests passed in the previous run.
-- **Next step:** Deploy this build so Neon applies V21–V23, then confirm health and the original account's rows. Set `VETTYOU_OPS_VIEWERS` on Render to the existing administrator account. Phase 9 is the fixture report. Do not edit V1–V23. Do not buy capacity.
+- **Production:** Commit `a474c64` is on `main`. Vercel production for that commit is READY. Neon Flyway is V1–V23, all successful. The original account, its posting, and its tailored resume are still there. Applications are still 0. Health returned 200. Signed-out calls to the summary, learning, capacity, and model-call routes return 401. A synthetic account can read its own summary and learning board and receives 404 on `/api/v1/ops` and `/api/v1/ops/ai`. The public site serves the learning route and the startup banner text.
+- **Next step:** Set `VETTYOU_OPS_VIEWERS` on the Render service to the existing administrator account. Phase 9 is the fixture report. Do not edit V1–V23. Do not buy capacity. Do not push a docs-only commit just to refresh this note; a push rebuilds the free API.
 
 ### 2026-12-14: Production check, snapshots, learning marks
 

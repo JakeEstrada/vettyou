@@ -17,7 +17,15 @@ export interface MailConnectInput {
   port: number;
 }
 
-export type MailCategory = 'applied' | 'rejected' | 'moving_forward' | 'interview' | 'offer' | 'unknown';
+export type MailCategory =
+  | 'applied'
+  | 'rejected'
+  | 'moving_forward'
+  | 'interview'
+  | 'offer'
+  | 'assessment'
+  | 'scheduling'
+  | 'unknown';
 
 export type MailSection = 'received' | 'rejections' | 'wins' | 'listings' | 'other';
 
@@ -36,6 +44,7 @@ export interface MailMessage {
   proposedApplicationId: string | null;
   proposedTitle: string;
   proposedCompany: string;
+  confidence?: string;
 }
 
 export interface MailSync {
@@ -50,8 +59,14 @@ export const MAIL_CATEGORY_LABEL: Record<MailCategory, string> = {
   moving_forward: 'Moving forward',
   interview: 'Interview',
   offer: 'Offer',
+  assessment: 'Assessment',
+  scheduling: 'Scheduling',
   unknown: 'Needs a look',
 };
+
+export const MAIL_LABELS: { id: MailCategory; label: string }[] = (
+  Object.entries(MAIL_CATEGORY_LABEL) as [MailCategory, string][]
+).map(([id, label]) => ({ id, label }));
 
 export const MAIL_SECTIONS: { id: MailSection; label: string }[] = [
   { id: 'received', label: 'Applications received' },
@@ -90,5 +105,9 @@ export class MailApi {
 
   ignore(id: string): Observable<void> {
     return this.http.post<void>(`/api/v1/mail/messages/${id}/ignore`, {});
+  }
+
+  correct(id: string, category: MailCategory): Observable<MailMessage> {
+    return this.http.put<MailMessage>(`/api/v1/mail/messages/${id}/category`, { category });
   }
 }

@@ -96,6 +96,11 @@ class MailMessage {
 		reviewState = "ignored";
 	}
 
+	void correct(String category) {
+		this.category = category;
+		this.classifier = MailRules.MANUAL;
+	}
+
 	@PrePersist
 	void onCreate() {
 		if (id == null) {
@@ -138,6 +143,10 @@ class MailMessage {
 
 	String getCategory() {
 		return category;
+	}
+
+	String getClassifier() {
+		return classifier;
 	}
 
 	String getReviewState() {

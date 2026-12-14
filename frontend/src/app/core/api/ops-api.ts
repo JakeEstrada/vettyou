@@ -39,6 +39,13 @@ export interface AiUsage {
   estimatedCostMicros: number | null;
   retries: number;
   validationFailures: number;
+  steps: {
+    promptVersion: string;
+    calls: number;
+    failed: number;
+    promptTokens: number;
+    completionTokens: number;
+  }[];
   recent: {
     id: string;
     provider: string;

@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -163,6 +164,44 @@ class MailInboxIntegrationTest {
 				anyLong(), anyInt());
 		verify(imap, never()).fetch(anyString(), anyInt(), anyString(), anyString(), eq("INBOX.Job Listings.Indeed"),
 				anyLong(), anyLong(), anyInt());
+	}
+
+	@Test
+	void anAssessmentStaysOffTheApplicationUntilTheLabelIsCorrected() throws Exception {
+		MockHttpSession owner = register("assess-" + UUID.randomUUID() + "@example.com");
+		MockHttpSession other = register("assess-other-" + UUID.randomUUID() + "@example.com");
+		connect(owner);
+		when(imap.fetch(anyString(), anyInt(), anyString(), anyString(), eq("INBOX"), anyLong(), anyLong(), anyInt()))
+			.thenReturn(new ImapFetch(3, 4, List.of(new ImapMessage(4, "<assess@clinic>", "jobs@clinic.example",
+					"County Clinic", "Next step", Instant.parse("2026-02-01T00:00:00Z"),
+					"Please complete the assessment for the nurse role."))));
+		when(imap.fetch(anyString(), anyInt(), anyString(), anyString(), eq("Sent"), anyLong(), anyLong(), anyInt()))
+			.thenReturn(ImapFetch.empty());
+		when(imap.fetch(anyString(), anyInt(), anyString(), anyString(), eq("INBOX.Sent"), anyLong(), anyLong(), anyInt()))
+			.thenReturn(ImapFetch.empty());
+
+		MvcResult synced = mvc.perform(post("/api/v1/mail/sync").with(csrf()).session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.messages[0].category").value("assessment"))
+			.andExpect(jsonPath("$.messages[0].confidence").value("high"))
+			.andReturn();
+		String id = json.readTree(synced.getResponse().getContentAsString()).get("messages").get(0).get("id").asString();
+
+		mvc.perform(post("/api/v1/mail/messages/" + id + "/accept").with(csrf()).session(owner))
+			.andExpect(status().isUnprocessableEntity());
+		mvc.perform(put("/api/v1/mail/messages/" + id + "/category").with(csrf()).session(other)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"category\":\"interview\"}"))
+			.andExpect(status().isNotFound());
+		mvc.perform(put("/api/v1/mail/messages/" + id + "/category").with(csrf()).session(owner)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"category\":\"interview\"}"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.category").value("interview"))
+			.andExpect(jsonPath("$.confidence").value("corrected"));
+		mvc.perform(post("/api/v1/mail/messages/" + id + "/accept").with(csrf()).session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("interview"));
 	}
 
 	private void connect(MockHttpSession session) throws Exception {

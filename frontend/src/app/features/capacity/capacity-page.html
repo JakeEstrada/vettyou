@@ -118,6 +118,29 @@
           <dd>{{ dollars(calls.estimatedCostMicros) }}</dd>
         </div>
       </dl>
+      @if (calls.steps.length > 0) {
+        <table>
+          <caption>Calls by step. The step is the prompt version, not the prompt text.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Step</th>
+              <th scope="col">Calls</th>
+              <th scope="col">Failed</th>
+              <th scope="col">Tokens</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (step of calls.steps; track step.promptVersion) {
+              <tr>
+                <th scope="row">{{ step.promptVersion }}</th>
+                <td>{{ step.calls }}</td>
+                <td>{{ step.failed }}</td>
+                <td>{{ step.promptTokens }} + {{ step.completionTokens }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
       @if (calls.recent.length === 0) {
         <p>No model calls have been recorded.</p>
       } @else {

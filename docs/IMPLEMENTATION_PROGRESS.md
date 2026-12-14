@@ -8,21 +8,20 @@ Last updated: 2026-12-14. Another session should read this file, `IMPLEMENTATION
 | --- | --- | --- |
 | Tenant isolation audit | Done | Records, embeddings, and prompts are scoped by the signed-in account. The public landing no longer uses a real person's resume. `TenantIsolationTest` covers a nurse and a welder. |
 | Audit and design docs | Done | `CURRENT_ARCHITECTURE.md`, `IMPLEMENTATION_ROADMAP.md`, `SYSTEM_DESIGN.md`, `ENGINEERING_EXPERIENCE.md` |
-| 1 Knowledge base | Done | V15 knowledge entries, V16 project setting, resume lines as candidates, and `/api/v1/review`. |
-| 2 Hybrid retrieval | Done for this slice | Reason is on the hit. Kind and setting filters stay inside the caller's lines. Exact-channel fixture precision 1, recall 5/6. |
-| 3 Harness stages | Done for the stages that already run | Named Java stages wrap the existing calls. No interview stage. |
-| 4 Interview | Not started | |
-| 5 Compatibility score | Calculator only | `compat-1` is tested and is not the number on the page. `MatchScorer` and `TailorScore` are unchanged. |
-| 6 Application dashboard | Snapshot and counts | V21. The first time status is applied, the resume version, score, and cover letter stay fixed. Summary counts leave unanswered out of the rejection rate. Industry, category, and technology charts are not built. |
-| 7 Learning roadmap | Done for marks | V22. Gaps are ranked from this account's postings. A mark is not evidence. |
-| 8 AI observability | Not started | |
-| 9 Evaluation report | Not started | Existing scripted tests still stand. |
-| 4 Interview | Done | V20. Partial and missing requirements become candidate knowledge. An answer does not change the score. Theoretical stays out of the evidence index. |
-| 10 Queue | Done for claim, roles, and capacity | V18 and V19. Default role `all`. Capacity page is operator-only. The tuned image peaked at 278 MB on a 512 MB cap. |
-| 11 Email | Not started beyond ADR 0006 | Do not connect a real mailbox until that person supplies a password out of band. |
-| 12 ML readiness | Not started | Document only when reached. Do not train a model. |
-| 13 Production Kubernetes | Proposed, not migrated | ADR 0009 is the Render split. ADR 0010 is a shared cluster and does not accept it. Render stays the host. |
-| 14 Engineering notes | Started | Extend the design docs as phases land. |
+| 1 Knowledge base | Partial | V15–V17 and V20. Review lists candidates. Uploaded resumes are not fully split. See `docs/PHASE_AUDIT.md`. |
+| 2 Hybrid retrieval | Partial | Exact channel precision 1, recall 5/6. Nearness is not proof. |
+| 3 Harness stages | Partial | Named stages wrap the calls that already run. No separate interview stage inside the harness. |
+| 4 Interview | Partial | V20 saves a candidate. Approval is the existing review action. It does not rebuild the score by itself. |
+| 5 Compatibility score | Partial | `compat-1` is a calculator. The page still shows the tailor coverage number. |
+| 6 Application dashboard | Partial | V21 snapshot and summary counts. No industry, category, or technology charts. |
+| 7 Learning roadmap | Partial | V22 ranks gaps and stores a mark. A mark is not evidence. |
+| 8 AI observability | Partial | V23 metadata, SQL totals, and counts by prompt version. No child step rows and no prompt text. |
+| 9 Evaluation report | Partial | Fixture report in `FixtureEvalTest`. Live provider suite is not wired. |
+| 10 Queue | Partial | V18–V19 claim, lease, and dead state for resume and document kinds. Embed, mail, analytics, and eval kinds have no handler. |
+| 11 Email | Partial | IMAP, confirm-before-status, assessment and scheduling labels, manual correction. No real mailbox. Sync cap is 200. |
+| 12 ML readiness | Document only | `docs/ML_READINESS.md`. No model is trained. |
+| 13 Production Kubernetes | Deferred | ADR 0009 and ADR 0010 are Proposed. Render stays the host. |
+| 14 Engineering notes | Ongoing | `docs/ENGINEERING_EXPERIENCE.md` and `docs/PHASE_AUDIT.md`. |
 
 ## Phase 1
 
@@ -70,8 +69,9 @@ Last updated: 2026-12-14. Another session should read this file, `IMPLEMENTATION
 - Buy a Render instance. The tuned image fit the free 512 MB cap, and the same cap is what the $7 plan provides. See `docs/RENDER_CAPACITY.md`.
 - Apply `deploy/kubernetes/` or set `VETTYOU_ROLE` on Render before ADR 0009 or ADR 0010 is accepted.
 - Create a paid cluster, or a `liminal-platform` repository, before the cost gates in ADR 0010 are true.
-- Describe Phase 9, Phase 11, or Phase 13 as built. Phase 12 is a document only (`docs/ML_READINESS.md`). Do not train a model.
+- Describe a phase as complete because its first slice exists. The audit is `docs/PHASE_AUDIT.md`.
+- Train a model. Phase 12 is `docs/ML_READINESS.md` only.
 
 ## Next smallest step
 
-Phase 9 fixture report. V21–V23 are in the repo. The next migration is V24. Do not edit V1–V23. Do not buy Render capacity. Rollback for V21–V23 is `docs/V21_V23_RECOVERY.md`.
+The fixture report, step counts, and mail-label correction are in the repo and are not on Neon until this commit is deployed. No new migration. Do not edit V1–V23. Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`.

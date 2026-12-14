@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { MAIL_CATEGORY_LABEL, MailApi, MailConnection, MailMessage } from '../../core/api/mail-api';
+import { MAIL_CATEGORY_LABEL, MAIL_LABELS, MailApi, MailCategory, MailConnection, MailMessage } from '../../core/api/mail-api';
 import { fieldErrorsOf, messageOf } from '../../core/auth/session';
 import { day } from '../../shared/format/dates';
 
@@ -34,6 +34,8 @@ export class MailboxConnect {
   readonly working = signal('');
 
   readonly opened = signal('');
+
+  readonly labels = MAIL_LABELS;
 
   readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
@@ -130,6 +132,24 @@ export class MailboxConnect {
       next: () => {
         this.drop(item.id);
         this.recorded.emit();
+      },
+      error: (error: unknown) => {
+        this.working.set('');
+        this.error.set(messageOf(error));
+      },
+    });
+  }
+
+  correct(item: MailMessage, category: string): void {
+    if (category === item.category) {
+      return;
+    }
+    this.error.set('');
+    this.working.set(item.id);
+    this.api.correct(item.id, category as MailCategory).subscribe({
+      next: (saved) => {
+        this.messages.update((rows) => rows.map((row) => (row.id === saved.id ? saved : row)));
+        this.working.set('');
       },
       error: (error: unknown) => {
         this.working.set('');

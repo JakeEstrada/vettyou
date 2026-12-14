@@ -249,7 +249,7 @@ Signed-in only, and only when the account email is listed in `VETTYOU_OPS_VIEWER
 | Method | Path | Result |
 | --- | --- | --- |
 | GET | `/api/v1/ops` | `200` queue, process, pool, and permit readings. `401` when signed out. `404` when the account is not a viewer. |
-| GET | `/api/v1/ops/ai` | `200` `{priceVersion, note, calls, failed, promptTokens, completionTokens, estimatedCostMicros, retries, validationFailures, recent}`. `recent` is the latest 20 calls: model, prompt version, kind, status, token counts, duration, retries, validation failures, and error code. No prompt or answer text, and no user id. `note` says the cost is an estimate from the published price, not an invoice. Same `401` / `404` rule as `/api/v1/ops`. |
+| GET | `/api/v1/ops/ai` | `200` `{priceVersion, note, calls, failed, promptTokens, completionTokens, estimatedCostMicros, retries, validationFailures, steps, recent}`. `steps` groups calls by prompt version. That version is the step name. `recent` is the latest 20 calls. No prompt, answer, or user id. Totals are a SQL aggregate, not a load of every row. `note` says the cost is an estimate, not an invoice. Same `401` / `404` rule as `/api/v1/ops`. |
 
 ### Mailbox
 
@@ -262,10 +262,11 @@ Signed-in only. One mailbox per account. The password is tested with IMAP login,
 | DELETE | `/api/v1/mail/connection` | `204`. Idempotent when none is saved. Another account's mailbox is not visible or removable. Stored messages for that account are removed. Saved application statuses stay. |
 | POST | `/api/v1/mail/sync` | Lists IMAP folders, then reads Applications received, Rejections, WINS, INBOX, and Sent (up to 200 newest). Skips Job listings (Indeed, Glassdoor, Monster) — those are ads, not applications. Folder name wins over phrase rules. `200` `{fetched, pending, messages}`. Does not write application status. `404` when no mailbox is connected. |
 | GET | `/api/v1/mail/messages` | `200` pending messages for the caller, newest first. Another account sees none. |
-| POST | `/api/v1/mail/messages/{id}/accept` | Body `{applicationId}` optional. Confirms the message. If `applicationId` is missing, uses the proposed match or creates an application from the subject and sender. Sets status from the classification. `200` the application. `404` when the message is not the caller's. |
+| POST | `/api/v1/mail/messages/{id}/accept` | Body `{applicationId}` optional. Confirms the message. If `applicationId` is missing, uses the proposed match or creates an application from the subject and sender. Sets status from the classification when that label is an application status. `422` on `category` for `assessment`, `scheduling`, or `unknown`, which do not change an application. `200` the application. `404` when the message is not the caller's. |
+| PUT | `/api/v1/mail/messages/{id}/category` | Body `{category}`. Corrects a pending label. Allowed values: `applied`, `rejected`, `moving_forward`, `interview`, `offer`, `assessment`, `scheduling`, `unknown`. Sets the classifier to `manual` and confidence to `corrected`. Does not change an application. `404` for another account. `422` when the message was already reviewed or the label is not in the list. |
 | POST | `/api/v1/mail/messages/{id}/ignore` | `204`. Leaves application status unchanged. |
 
-A pending message is `{id, sentAt, fromName, fromAddress, subject, snippet, quote, folder, section, category, reviewState, proposedApplicationId, proposedTitle, proposedCompany}`. `section` is `received`, `rejections`, `wins`, `listings`, or `other`. `quote` is copied from the message. Titles and companies are taken from a matched application or from the sender/subject, never invented.
+A pending message is `{id, sentAt, fromName, fromAddress, subject, snippet, quote, folder, section, category, reviewState, proposedApplicationId, proposedTitle, proposedCompany, confidence}`. `confidence` is `high` for a phrase match, `none` for unknown, and `corrected` after a manual label. `section` is `received`, `rejections`, `wins`, `listings`, or `other`. `quote` is copied from the message. Titles and companies are taken from a matched application or from the sender/subject, never invented.
 
 ### Agent tailoring
 
