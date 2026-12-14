@@ -14,6 +14,7 @@
         <a routerLink="/applications" routerLinkActive="active">Applications</a>
         <a routerLink="/mailbox" routerLinkActive="active">Email</a>
         <a routerLink="/scores" routerLinkActive="active">ATS global</a>
+        <a routerLink="/learning" routerLinkActive="active">Learning</a>
         <a routerLink="/capacity" routerLinkActive="active">Capacity</a>
       } @else if (session.ready()) {
         <a routerLink="/login" routerLinkActive="active">Log in</a>
@@ -29,6 +30,9 @@
     </div>
   </aside>
   <main id="main">
+    @if (startup.message(); as notice) {
+      <p class="startup" role="status">{{ notice }}</p>
+    }
     <router-outlet />
   </main>
 </div>

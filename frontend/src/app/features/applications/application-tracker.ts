@@ -89,6 +89,9 @@ export class ApplicationTracker {
   }
 
   scoreOf(row: LedgerRow): number | null {
+    if (row.application?.snappedAt) {
+      return row.estimate;
+    }
     return this.detail(row.postingId)?.score.total ?? row.estimate;
   }
 
@@ -203,7 +206,7 @@ export class ApplicationTracker {
         company: item.company || job?.company || '',
         pay: item.pay || job?.pay || '',
         preview: job?.preview || '',
-        estimate: item.estimate ?? job?.total ?? null,
+        estimate: item.snappedAt ? item.estimate : (item.estimate ?? job?.total ?? null),
         date: dateOf(item),
         status: item.status,
       };

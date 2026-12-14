@@ -44,6 +44,9 @@ export interface JobApplication {
   notes: string;
   createdAt: string;
   estimate: number | null;
+  sentResumeVersion: number | null;
+  coverLetterId: string | null;
+  snappedAt: string | null;
   events: ApplicationEvent[];
 }
 
@@ -56,6 +59,14 @@ export interface ApplicationInput {
   postingId: string | null;
   appliedAt: string | null;
   notes: string;
+  coverLetterId?: string | null;
+}
+
+export interface ApplicationSummary {
+  counts: Record<JobApplication['status'], number>;
+  unanswered: number;
+  rejectionRate: number | null;
+  note: string;
 }
 
 export interface HistoryImportResult {
@@ -70,6 +81,10 @@ export class ApplicationsApi {
 
   list(): Observable<JobApplication[]> {
     return this.http.get<JobApplication[]>('/api/v1/applications');
+  }
+
+  summary(): Observable<ApplicationSummary> {
+    return this.http.get<ApplicationSummary>('/api/v1/applications/summary');
   }
 
   create(body: ApplicationInput): Observable<JobApplication> {

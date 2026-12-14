@@ -46,21 +46,17 @@ Tenant isolation is permanent. Evidence, embeddings, applications, analytics, ro
 
 ## Phase 6 — Application intelligence
 
-**Exists.** Applications, status events, pay text, link to a posting. `no_reply` is distinct from `rejected`. Tailored resume versions are immutable.
+**Shipped for the snapshot.** V21 stores the resume id, version, score, and cover letter the first time status becomes `applied`. `GET /api/v1/applications/summary` counts every status. Unanswered (`no_reply`) stays out of the rejection rate. The page says the counts do not show why an employer decided. A later resume does not replace the saved score.
 
-**Build.** Snapshot the resume version, cover letter, and score at submit time. Dashboard counts, funnel, and breakdowns by industry, category, and technology. Unanswered stays out of the rejection rate. Charts do not say a correlation caused a rejection.
+**Not built.** Breakdowns by industry, category, and technology. Applications do not store those fields, so those charts are not implied by the counts.
 
 ## Phase 7 — Learning roadmap
 
-**Missing.**
-
-**Build.** Count required and preferred gaps across saved postings. Rank them. Let the person mark interested, learning, practicing, or completed. That mark is not evidence and does not enter the knowledge base as approved experience.
+**Shipped.** `GET /api/v1/learning` ranks required and preferred gaps on the signed-in account's postings. A gap is a requirement answered `gap`, or a judged requirement with no direct or transferable support. `PUT /api/v1/learning` saves interested, learning, practicing, or completed (V22). That mark is not a knowledge entry and does not change a score. Another account's gaps are not listed.
 
 ## Phase 8 — AI observability
 
-**Exists.** Tailor run status and error text. No token or cost columns.
-
-**Build.** `ai_runs` and step rows: provider, model, prompt version, token counts, estimated cost from a versioned price table, duration, retries, validation failures. An admin view. No resume body, mailbox body, or secrets in those rows. Ordinary accounts cannot read the admin view.
+**Shipped.** `ai_runs` (V23) records provider, model, prompt version, kind, token counts, a versioned price estimate, duration, retries, validation failures, and an error code. The price table is `openai-standard-2026-12-14`: `gpt-5-mini` at $0.25 / 1M input and $2.00 / 1M output, `text-embedding-3-small` at $0.02 / 1M. An unknown model or a missing token count stores a null cost. No prompt, answer, or secret is stored. `GET /api/v1/ops/ai` uses the same viewer list as the capacity page. Other accounts get 404. There is no separate step-row table; one provider call is one row.
 
 ## Phase 9 — Evaluation
 
@@ -80,7 +76,7 @@ Tenant isolation is permanent. Evidence, embeddings, applications, analytics, ro
 
 ## Phase 12 — Machine learning readiness
 
-**Do not train a model.** Document the columns a later model could use, the ban on target leakage, and the rule that unanswered applications are not negative labels. No Python service.
+**Documented.** `docs/ML_READINESS.md` names the columns a later model could use, the ban on target leakage, and the rule that unanswered applications are not negative labels. No model is trained. No Python service.
 
 ## Phase 13 — Production hosting, including Kubernetes
 

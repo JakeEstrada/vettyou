@@ -26,6 +26,9 @@ describe('ApplicationTracker', () => {
         notes: '',
         createdAt: '2026-01-01T00:00:00Z',
         estimate: null,
+        sentResumeVersion: null,
+        coverLetterId: null,
+        snappedAt: null,
         events: [],
       },
     ]);
@@ -146,6 +149,9 @@ describe('ApplicationTracker', () => {
       notes: '',
       createdAt: '2026-11-08T00:00:00Z',
       estimate: 83,
+      sentResumeVersion: null,
+      coverLetterId: null,
+      snappedAt: null,
       events: [],
     });
     await fixture.whenStable();
@@ -210,6 +216,9 @@ describe('ApplicationTracker', () => {
           notes: 'Saved from history.',
           createdAt: '2026-11-08T00:00:00Z',
           estimate: null,
+          sentResumeVersion: null,
+          coverLetterId: null,
+          snappedAt: null,
           events: [],
         },
       ],
@@ -253,5 +262,49 @@ describe('ApplicationTracker', () => {
     expect(fixture.nativeElement.textContent).toContain('Imported 1 job.');
     expect(fixture.nativeElement.textContent).toContain('Waiting on email');
     http.verify();
+  });
+
+  it('keeps the saved estimate after a later posting score', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ApplicationTracker],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ApplicationTracker);
+    fixture.componentRef.setInput('items', [
+      {
+        id: 'a9',
+        postingId: 'p9',
+        title: 'Nurse',
+        company: 'County Clinic',
+        location: '',
+        pay: '',
+        status: 'applied',
+        appliedAt: '2026-12-14T16:00:00Z',
+        notes: '',
+        createdAt: '2026-12-14T16:00:00Z',
+        estimate: 64,
+        sentResumeVersion: 1,
+        coverLetterId: null,
+        snappedAt: '2026-12-14T16:01:00Z',
+        events: [],
+      },
+    ]);
+    fixture.componentRef.setInput('openings', [
+      {
+        postingId: 'p9',
+        title: 'Nurse',
+        company: 'County Clinic',
+        pay: '',
+        preview: 'Provide wound care.',
+        createdAt: '2026-12-14T15:00:00Z',
+        total: 90,
+      },
+    ]);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.rows()[0].estimate).toBe(64);
+    expect(fixture.componentInstance.scoreOf(fixture.componentInstance.rows()[0])).toBe(64);
+    expect(fixture.nativeElement.textContent).toContain('64/100');
+    expect(fixture.nativeElement.textContent).not.toContain('90/100');
   });
 });

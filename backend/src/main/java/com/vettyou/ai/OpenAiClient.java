@@ -47,19 +47,23 @@ public class OpenAiClient {
 
 	private final ProviderPermit permits;
 
+	private final AiRunRecorder runs;
+
 	private final Object gate = new Object();
 
 	public OpenAiClient(@Value("${vettyou.ai.api-key:}") String apiKey, @Value("${vettyou.ai.model:}") String model,
 			@Value("${vettyou.ai.embedding-model:text-embedding-3-small}") String embeddingModel,
 			@Value("${vettyou.ai.embedding-dimensions:1536}") int embeddingDimensions,
 			@Value("${vettyou.ai.base-url:https://api.openai.com/v1}") String baseUrl,
-			@Value("${vettyou.ai.timeout-seconds:300}") int timeoutSeconds, JsonMapper json, ProviderPermit permits) {
+			@Value("${vettyou.ai.timeout-seconds:300}") int timeoutSeconds, JsonMapper json, ProviderPermit permits,
+			AiRunRecorder runs) {
 		this.apiKey = apiKey == null ? "" : apiKey.strip();
 		this.model = model == null ? "" : model.strip();
 		this.embeddingModel = embeddingModel == null ? "" : embeddingModel.strip();
 		this.embeddingDimensions = embeddingDimensions;
 		this.json = json;
 		this.permits = permits;
+		this.runs = runs;
 		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
 			.version(HttpClient.Version.HTTP_1_1)
 			.connectTimeout(Duration.ofSeconds(10))
@@ -102,18 +106,21 @@ public class OpenAiClient {
 		for (String text : inputs) {
 			input.add(text);
 		}
-		String response;
+		long started = System.nanoTime();
+		Exchange exchange;
 		synchronized (gate) {
-			response = postWithinLimit("/embeddings", json.writeValueAsString(body));
+			exchange = postWithinLimit("/embeddings", json.writeValueAsString(body), "embedding", embeddingModel, started);
 		}
 		try {
-			JsonNode data = json.readTree(response).path("data");
+			JsonNode root = json.readTree(exchange.body());
+			JsonNode data = root.path("data");
 			float[][] vectors = new float[inputs.size()][];
 			int seen = 0;
 			for (JsonNode row : data) {
 				int index = row.path("index").asInt(-1);
 				JsonNode values = row.path("embedding");
 				if (index < 0 || index >= vectors.length || !values.isArray() || values.size() != embeddingDimensions) {
+					remember("embedding", "embedding", embeddingModel, started, exchange.retries(), "failed", null, 1, "wrong_shape");
 					throw new AiException("The embedding service returned a vector of the wrong size.");
 				}
 				float[] vector = new float[embeddingDimensions];
@@ -124,12 +131,18 @@ public class OpenAiClient {
 				seen++;
 			}
 			if (seen != inputs.size()) {
+				remember("embedding", "embedding", embeddingModel, started, exchange.retries(), "failed", null, 1, "wrong_shape");
 				throw new AiException("The embedding service returned the wrong number of vectors.");
 			}
+			remember("embedding", "embedding", embeddingModel, started, exchange.retries(), "ok", root.path("usage"), 0, "");
 			return vectors;
 		}
 		catch (JacksonException ex) {
+			remember("embedding", "embedding", embeddingModel, started, exchange.retries(), "failed", null, 1, "invalid_json");
 			throw new AiException("The embedding service returned something that is not valid JSON.");
+		}
+		catch (AiException ex) {
+			throw ex;
 		}
 	}
 
@@ -151,63 +164,98 @@ public class OpenAiClient {
 
 		long started = System.nanoTime();
 		String payload = json.writeValueAsString(body);
-		String response;
+		Exchange exchange;
 		synchronized (gate) {
-			response = postWithinLimit("/chat/completions", payload);
+			exchange = postWithinLimit("/chat/completions", payload, schemaName, model, started);
 		}
 		log.info("OpenAI call done model={} ms={}", model, (System.nanoTime() - started) / 1_000_000);
 
 		try {
-			JsonNode message = json.readTree(response).path("choices").path(0).path("message");
+			JsonNode root = json.readTree(exchange.body());
+			JsonNode message = root.path("choices").path(0).path("message");
 			if (message.path("refusal").isString() && !message.path("refusal").asString().isBlank()) {
+				remember("chat", schemaName, model, started, exchange.retries(), "failed", root.path("usage"), 1, "refusal");
 				throw new AiException("The AI service declined to read this posting.");
 			}
 			JsonNode content = message.path("content");
 			if (!content.isString() || content.asString().isBlank()) {
+				remember("chat", schemaName, model, started, exchange.retries(), "failed", root.path("usage"), 1, "empty");
 				throw new AiException("The AI service returned nothing.");
 			}
-			return json.readTree(content.asString());
+			JsonNode parsed = json.readTree(content.asString());
+			remember("chat", schemaName, model, started, exchange.retries(), "ok", root.path("usage"), 0, "");
+			return parsed;
 		}
 		catch (JacksonException ex) {
+			remember("chat", schemaName, model, started, exchange.retries(), "failed", null, 1, "invalid_json");
 			throw new AiException("The AI service returned something that is not valid JSON.");
+		}
+		catch (AiException ex) {
+			throw ex;
 		}
 	}
 
-	private String postWithinLimit(String path, String payload) {
+	private Exchange postWithinLimit(String path, String payload, String promptVersion, String calledModel, long started) {
 		UUID hold = permits.tryAcquire("openai");
 		if (hold == null) {
+			remember(path.contains("embedding") ? "embedding" : "chat", promptVersion, calledModel, started, 0, "failed", null, 0,
+					"busy");
 			throw new AiException("The AI provider is at its concurrency limit. The job will be tried again.");
 		}
 		try {
-			return post(path, payload, true);
+			return post(path, payload, 0, promptVersion, calledModel, started);
 		}
 		finally {
 			permits.release(hold);
 		}
 	}
 
-	private String post(String path, String payload, boolean retry) {
+	private Exchange post(String path, String payload, int retries, String promptVersion, String calledModel, long started) {
 		try {
-			return http.post()
+			String body = http.post()
 				.uri(path)
 				.header("Authorization", "Bearer " + apiKey)
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(payload)
 				.retrieve()
 				.body(String.class);
+			return new Exchange(body, retries);
 		}
 		catch (RestClientResponseException ex) {
-			log.warn("OpenAI call failed status={} model={}", ex.getStatusCode().value(), model);
-			throw new AiException(ex.getStatusCode().value() == 429 ? "The AI service is busy or out of credit. Try again later."
-					: "The AI service answered with an error (" + ex.getStatusCode().value() + ").");
+			int status = ex.getStatusCode().value();
+			log.warn("OpenAI call failed status={} model={}", status, calledModel);
+			remember(path.contains("embedding") ? "embedding" : "chat", promptVersion, calledModel, started, retries, "failed",
+					null, 0, "http_" + status);
+			throw new AiException(status == 429 ? "The AI service is busy or out of credit. Try again later."
+					: "The AI service answered with an error (" + status + ").");
 		}
 		catch (RestClientException ex) {
-			log.warn("OpenAI call could not complete model={} retry={} error={}", model, retry, root(ex));
-			if (retry) {
-				return post(path, payload, false);
+			log.warn("OpenAI call could not complete model={} retry={} error={}", calledModel, retries, root(ex));
+			if (retries == 0) {
+				return post(path, payload, 1, promptVersion, calledModel, started);
 			}
+			remember(path.contains("embedding") ? "embedding" : "chat", promptVersion, calledModel, started, retries, "failed",
+					null, 0, reachError(ex).contains("too long") ? "timeout" : "unreachable");
 			throw new AiException(reachError(ex));
 		}
+	}
+
+	private void remember(String kind, String promptVersion, String calledModel, long started, int retries, String status,
+			JsonNode usage, int validationFailures, String errorCode) {
+		Integer promptTokens = number(usage, "prompt_tokens");
+		Integer completionTokens = number(usage, "completion_tokens");
+		runs.record(new AiObservation(calledModel, promptVersion, kind, status, promptTokens, completionTokens,
+				(int) ((System.nanoTime() - started) / 1_000_000), retries, validationFailures, errorCode));
+	}
+
+	private static Integer number(JsonNode usage, String field) {
+		if (usage == null || !usage.path(field).isNumber()) {
+			return null;
+		}
+		return usage.path(field).asInt();
+	}
+
+	private record Exchange(String body, int retries) {
 	}
 
 	/** Timeout vs a dead connection. Both arrive as {@link RestClientException}. */

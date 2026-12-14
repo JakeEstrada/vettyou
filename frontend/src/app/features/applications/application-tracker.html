@@ -65,7 +65,7 @@
               <td>{{ row.pay || '—' }}</td>
               <td>
                 @if (row.postingId) {
-                  <a class="score" [routerLink]="['/jobs', row.postingId]">
+                  <a class="score" [routerLink]="['/jobs', row.postingId]" [attr.title]="row.application?.snappedAt ? 'Vettyou estimate saved when you marked this applied' : 'Vettyou estimate'">
                     @if (scoreOf(row) !== null) {
                       {{ scoreOf(row) }}/100
                     } @else {

@@ -14,5 +14,6 @@ public record ApplicationRequest(
 		@Size(max = 32) String status,
 		UUID postingId,
 		Instant appliedAt,
-		@Size(max = 4000) String notes) {
+		@Size(max = 4000) String notes,
+		UUID coverLetterId) {
 }

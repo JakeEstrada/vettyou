@@ -37,6 +37,11 @@ public class ApplicationController {
 		return applications.list(currentUser.id(principal));
 	}
 
+	@GetMapping("/summary")
+	public ApplicationSummary summary(@AuthenticationPrincipal UserDetails principal) {
+		return applications.summary(currentUser.id(principal));
+	}
+
 	@PostMapping("/history")
 	public HistoryImportResponse importHistory(@AuthenticationPrincipal UserDetails principal,
 			@Valid @RequestBody HistoryImportRequest request) {

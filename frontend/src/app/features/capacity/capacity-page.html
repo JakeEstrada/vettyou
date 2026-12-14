@@ -92,6 +92,59 @@
       </ul>
     }
 
+    <h2>Model calls</h2>
+    @if (usage(); as calls) {
+      <p>{{ calls.note }}</p>
+      <p>Price table {{ calls.priceVersion }}.</p>
+      <dl>
+        <div>
+          <dt>Calls</dt>
+          <dd>{{ calls.calls }}</dd>
+        </div>
+        <div>
+          <dt>Failed</dt>
+          <dd>{{ calls.failed }}</dd>
+        </div>
+        <div>
+          <dt>Prompt tokens</dt>
+          <dd>{{ calls.promptTokens }}</dd>
+        </div>
+        <div>
+          <dt>Completion tokens</dt>
+          <dd>{{ calls.completionTokens }}</dd>
+        </div>
+        <div>
+          <dt>Estimated cost</dt>
+          <dd>{{ dollars(calls.estimatedCostMicros) }}</dd>
+        </div>
+      </dl>
+      @if (calls.recent.length === 0) {
+        <p>No model calls have been recorded.</p>
+      } @else {
+        <table>
+          <caption>Recent model calls. No prompt or answer text is stored.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Version</th>
+              <th scope="col">Status</th>
+              <th scope="col">Tokens</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (run of calls.recent; track run.id) {
+              <tr>
+                <th scope="row">{{ run.model }}</th>
+                <td>{{ run.promptVersion }}</td>
+                <td>{{ run.status }}</td>
+                <td>{{ run.promptTokens ?? 0 }} + {{ run.completionTokens ?? 0 }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    }
+
     <h2>Model cap</h2>
     <p>{{ reading.provider.inUse }} of {{ reading.provider.maxInFlight }} OpenAI calls are in use across workers.</p>
 

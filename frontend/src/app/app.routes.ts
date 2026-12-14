@@ -103,6 +103,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/jobs/tailored-resume-page').then((m) => m.TailoredResumePage),
       },
       {
+        path: 'learning',
+        loadComponent: () => import('./features/learning/learning-page').then((m) => m.LearningPage),
+      },
+      {
         path: 'capacity',
         loadComponent: () => import('./features/capacity/capacity-page').then((m) => m.CapacityPage),
       },

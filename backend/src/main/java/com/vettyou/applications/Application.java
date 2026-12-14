@@ -1,6 +1,7 @@
 package com.vettyou.applications;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,6 +18,9 @@ public class Application {
 
 	static final Set<String> STATUSES = Set.of("draft", "applied", "rejected", "moving_forward", "interview", "offer",
 			"withdrawn", "no_reply");
+
+	static final List<String> STATUS_ORDER = List.of("draft", "applied", "no_reply", "moving_forward", "interview",
+			"offer", "rejected", "withdrawn");
 
 	@Id
 	private UUID id;
@@ -48,6 +52,21 @@ public class Application {
 	@Column(nullable = false)
 	private String notes;
 
+	@Column(name = "sent_resume_id")
+	private UUID sentResumeId;
+
+	@Column(name = "sent_resume_version")
+	private Integer sentResumeVersion;
+
+	@Column(name = "sent_score")
+	private Integer sentScore;
+
+	@Column(name = "cover_letter_id")
+	private UUID coverLetterId;
+
+	@Column(name = "snapped_at")
+	private Instant snappedAt;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -73,6 +92,18 @@ public class Application {
 		postingId = request.postingId();
 		appliedAt = request.appliedAt();
 		notes = blank(request.notes());
+	}
+
+	/** Keeps the first sent resume, score, and cover letter. A later edit does not replace them. */
+	void snap(UUID resumeId, Integer version, Integer score, UUID letterId, Instant when) {
+		if (snappedAt != null) {
+			return;
+		}
+		sentResumeId = resumeId;
+		sentResumeVersion = version;
+		sentScore = score;
+		coverLetterId = letterId;
+		snappedAt = when;
 	}
 
 	void markFromMail(String nextStatus, Instant mailAt) {
@@ -161,6 +192,26 @@ public class Application {
 
 	public String getNotes() {
 		return notes;
+	}
+
+	public UUID getSentResumeId() {
+		return sentResumeId;
+	}
+
+	public Integer getSentResumeVersion() {
+		return sentResumeVersion;
+	}
+
+	public Integer getSentScore() {
+		return sentScore;
+	}
+
+	public UUID getCoverLetterId() {
+		return coverLetterId;
+	}
+
+	public Instant getSnappedAt() {
+		return snappedAt;
 	}
 
 	public Instant getCreatedAt() {

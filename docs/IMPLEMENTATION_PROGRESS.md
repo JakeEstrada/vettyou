@@ -1,6 +1,6 @@
 # Implementation progress
 
-Last updated: 2026-12-13. Another session should read this file, `IMPLEMENTATION_ROADMAP.md`, and `CURRENT_ARCHITECTURE.md` before editing.
+Last updated: 2026-12-14. Another session should read this file, `IMPLEMENTATION_ROADMAP.md`, and `CURRENT_ARCHITECTURE.md` before editing.
 
 ## Status
 
@@ -13,8 +13,8 @@ Last updated: 2026-12-13. Another session should read this file, `IMPLEMENTATION
 | 3 Harness stages | Done for the stages that already run | Named Java stages wrap the existing calls. No interview stage. |
 | 4 Interview | Not started | |
 | 5 Compatibility score | Calculator only | `compat-1` is tested and is not the number on the page. `MatchScorer` and `TailorScore` are unchanged. |
-| 6 Application dashboard | Not started | |
-| 7 Learning roadmap | Not started | |
+| 6 Application dashboard | Snapshot and counts | V21. The first time status is applied, the resume version, score, and cover letter stay fixed. Summary counts leave unanswered out of the rejection rate. Industry, category, and technology charts are not built. |
+| 7 Learning roadmap | Done for marks | V22. Gaps are ranked from this account's postings. A mark is not evidence. |
 | 8 AI observability | Not started | |
 | 9 Evaluation report | Not started | Existing scripted tests still stand. |
 | 4 Interview | Done | V20. Partial and missing requirements become candidate knowledge. An answer does not change the score. Theoretical stays out of the evidence index. |
@@ -64,14 +64,14 @@ Last updated: 2026-12-13. Another session should read this file, `IMPLEMENTATION
 
 ## Do not
 
-- Edit V1–V19.
+- Edit V1–V23.
 - Add Pinecone, LangChain, Redis, Kafka, or a second language.
-- Deploy this until you mean to. The next API boot applies unapplied migrations through V20 to whatever database `SPRING_DATASOURCE_URL` points at. V19 rollback is `docs/V19_RECOVERY.md`.
-- Buy a Render instance. The tuned image fit the free 512 MB cap in `docs/RENDER_CAPACITY.md`.
+- Boot the API against Neon to try a migration. A boot applies every unapplied file. V21–V23 rollback is `docs/V21_V23_RECOVERY.md`. V19 rollback is `docs/V19_RECOVERY.md`.
+- Buy a Render instance. The tuned image fit the free 512 MB cap, and the same cap is what the $7 plan provides. See `docs/RENDER_CAPACITY.md`.
 - Apply `deploy/kubernetes/` or set `VETTYOU_ROLE` on Render before ADR 0009 or ADR 0010 is accepted.
 - Create a paid cluster, or a `liminal-platform` repository, before the cost gates in ADR 0010 are true.
-- Describe phases 3–13 as built. Phase 2 is only the retrieval slice above.
+- Describe Phase 9, Phase 11, or Phase 13 as built. Phase 12 is a document only (`docs/ML_READINESS.md`). Do not train a model.
 
 ## Next smallest step
 
-Phase 6 application snapshots: save the resume version, cover letter, and score at submit time. Do not deploy a cluster. Stay on the free Render service. The next migration is V21. Do not edit V1–V20.
+Phase 9 fixture report. V21–V23 are in the repo. The next migration is V24. Do not edit V1–V23. Do not buy Render capacity. Rollback for V21–V23 is `docs/V21_V23_RECOVERY.md`.

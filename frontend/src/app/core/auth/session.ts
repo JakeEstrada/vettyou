@@ -50,6 +50,9 @@ export function apiUnreachable(error: unknown): boolean {
 }
 
 export function messageOf(error: unknown): string {
+  if (error instanceof HttpErrorResponse && (error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504)) {
+    return 'The server is still starting. Wait a moment and try again.';
+  }
   if (apiUnreachable(error)) {
     return 'Could not reach the Vettyou API.';
   }

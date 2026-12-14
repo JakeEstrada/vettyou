@@ -1,5 +1,6 @@
 package com.vettyou.applications;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -15,6 +16,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -42,6 +44,9 @@ class ApplicationIntegrationTest {
 
 	@Autowired
 	private JsonMapper json;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	@Test
 	void applicationsStayWithTheOwner() throws Exception {
@@ -167,6 +172,134 @@ class ApplicationIntegrationTest {
 		mvc.perform(get("/api/v1/applications").session(owner))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.length()").value(2));
+	}
+
+	@Test
+	void snapshotStaysFixedAndUnansweredStaysOutOfTheRate() throws Exception {
+		String nurseEmail = "nurse-snap-" + UUID.randomUUID() + "@example.com";
+		String welderEmail = "welder-snap-" + UUID.randomUUID() + "@example.com";
+		MockHttpSession nurse = register(nurseEmail);
+		MockHttpSession welder = register(welderEmail);
+		MvcResult imported = mvc.perform(post("/api/v1/applications/history").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"jobs":[{"company":"County Clinic","jobTitle":"Nurse","salaryMin":32,"salaryMax":36,"salaryUnit":"hour","jobDescription":"Provide wound care on the medical unit."}]}
+					"""))
+			.andExpect(status().isOk())
+			.andReturn();
+		var importedBody = json.readTree(imported.getResponse().getContentAsString());
+		String postingId = importedBody.get("applications").get(0).get("postingId").asString();
+		String applicationId = importedBody.get("applications").get(0).get("id").asString();
+		UUID userId = jdbc.queryForObject("select id from users where email = ?", UUID.class, nurseEmail);
+		jdbc.update("""
+				insert into tailored_resumes (id, user_id, posting_id, version, template, snapshot, plain_text, pdf, pdf_sha256, sources_hash, total)
+				values (?, ?, ?, 1, 'ats-first', '{}', 'Wound care on a medical unit.', ?, 'sha-1', 'sources-1', 64)
+				""", UUID.randomUUID(), userId, UUID.fromString(postingId), new byte[] { '%', 'P', 'D', 'F' });
+		mvc.perform(put("/api/v1/applications/" + applicationId).with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Nurse","company":"County Clinic","location":"","pay":"$32 to $36 per hour","status":"applied","postingId":"%s","appliedAt":"2026-12-14T16:00:00Z","notes":""}
+					""".formatted(postingId)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.estimate").value(64))
+			.andExpect(jsonPath("$.sentResumeVersion").value(1))
+			.andExpect(jsonPath("$.snappedAt").isNotEmpty());
+		jdbc.update("""
+				insert into tailored_resumes (id, user_id, posting_id, version, template, snapshot, plain_text, pdf, pdf_sha256, sources_hash, total)
+				values (?, ?, ?, 2, 'ats-first', '{}', 'Later draft.', ?, 'sha-2', 'sources-2', 90)
+				""", UUID.randomUUID(), userId, UUID.fromString(postingId), new byte[] { '%', 'P', 'D', 'F' });
+		mvc.perform(get("/api/v1/applications").session(nurse))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[?(@.id == '" + applicationId + "')].estimate").value(contains(64)));
+		String letter = letter(nurse, "I am writing about the nurse role.");
+		mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Nurse","company":"County Clinic","location":"","pay":"","status":"applied","appliedAt":"2026-12-14T16:00:00Z","notes":"","coverLetterId":"%s"}
+					""".formatted(letter)))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.coverLetterId").value(letter))
+			.andExpect(jsonPath("$.estimate").value(nullValue()));
+		mvc.perform(post("/api/v1/knowledge/" + letter + "/decision").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"decision\":\"rejected\"}"))
+			.andExpect(status().isOk());
+		mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Nurse","company":"Other clinic","location":"","pay":"","status":"applied","appliedAt":"2026-12-14T16:00:00Z","notes":"","coverLetterId":"%s"}
+					""".formatted(letter)))
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.fieldErrors[0].field").value("coverLetterId"));
+		MvcResult skill = mvc.perform(post("/api/v1/knowledge").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"sourceType":"skill","employer":"County Clinic","title":"Wound care","originalText":"I provided wound care on a medical unit.","technologies":"","setting":"professional"}
+					"""))
+			.andExpect(status().isCreated())
+			.andReturn();
+		String skillId = json.readTree(skill.getResponse().getContentAsString()).get("id").asString();
+		mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Nurse","company":"County Clinic","location":"","pay":"","status":"applied","appliedAt":"2026-12-14T16:00:00Z","notes":"","coverLetterId":"%s"}
+					""".formatted(skillId)))
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.fieldErrors[0].field").value("coverLetterId"));
+		String welderLetter = letter(welder, "I am writing about the welding role.");
+		mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Nurse","company":"County Clinic","location":"","pay":"","status":"applied","appliedAt":"2026-12-14T16:00:00Z","notes":"","coverLetterId":"%s"}
+					""".formatted(welderLetter)))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Welder","company":"Shop","location":"","pay":"","status":"rejected","appliedAt":"2026-12-01T16:00:00Z","notes":""}
+					"""))
+			.andExpect(status().isCreated());
+		mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"title":"Nurse","company":"Quiet clinic","location":"","pay":"","status":"no_reply","appliedAt":"2026-11-01T16:00:00Z","notes":""}
+					"""))
+			.andExpect(status().isCreated());
+		mvc.perform(get("/api/v1/applications/summary").session(nurse))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.counts.applied").value(2))
+			.andExpect(jsonPath("$.counts.rejected").value(1))
+			.andExpect(jsonPath("$.unanswered").value(1))
+			.andExpect(jsonPath("$.rejectionRate").value(100))
+			.andExpect(jsonPath("$.note", containsString("do not show why an employer decided")));
+		mvc.perform(get("/api/v1/applications/summary").session(welder))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.counts.rejected").value(0))
+			.andExpect(jsonPath("$.unanswered").value(0))
+			.andExpect(jsonPath("$.rejectionRate").value(nullValue()));
+		mvc.perform(get("/api/v1/applications").session(welder)).andExpect(jsonPath("$.length()").value(0));
+	}
+
+	private String letter(MockHttpSession session, String text) throws Exception {
+		MvcResult created = mvc.perform(post("/api/v1/knowledge").with(csrf())
+			.session(session)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("""
+					{"sourceType":"cover_letter","employer":"County Clinic","title":"Letter","originalText":"%s","technologies":"","setting":"professional"}
+					""".formatted(text)))
+			.andExpect(status().isCreated())
+			.andReturn();
+		return json.readTree(created.getResponse().getContentAsString()).get("id").asString();
 	}
 
 	private MockHttpSession register(String email) throws Exception {

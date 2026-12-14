@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Conditional;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.vettyou.ai.AiActor;
 import com.vettyou.jobs.JobReadWorker;
 import com.vettyou.tailor.TailorWorker;
 
@@ -74,10 +75,12 @@ public class WorkPoller {
 			}
 			loop.begin();
 			executor.execute(() -> {
+				AiActor.set(claimed.get().userId());
 				try {
 					run(claimed.get());
 				}
 				finally {
+					AiActor.clear();
 					loop.end();
 				}
 			});

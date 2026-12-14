@@ -29,11 +29,43 @@ export interface OpsSnapshot {
   guidelines: { id: string; status: string; reading: string; guideline: string }[];
 }
 
+export interface AiUsage {
+  priceVersion: string;
+  note: string;
+  calls: number;
+  failed: number;
+  promptTokens: number;
+  completionTokens: number;
+  estimatedCostMicros: number | null;
+  retries: number;
+  validationFailures: number;
+  recent: {
+    id: string;
+    provider: string;
+    model: string;
+    promptVersion: string;
+    kind: string;
+    status: string;
+    promptTokens: number | null;
+    completionTokens: number | null;
+    estimatedCostMicros: number | null;
+    durationMs: number;
+    retries: number;
+    validationFailures: number;
+    errorCode: string;
+    createdAt: string;
+  }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class OpsApi {
   private readonly http = inject(HttpClient);
 
   snapshot(): Observable<OpsSnapshot> {
     return this.http.get<OpsSnapshot>('/api/v1/ops');
+  }
+
+  usage(): Observable<AiUsage> {
+    return this.http.get<AiUsage>('/api/v1/ops/ai');
   }
 }

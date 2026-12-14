@@ -7,7 +7,7 @@ This maps the codebase to skills you can talk about in an interview. Status is *
 | Skill | Where | What to say |
 | --- | --- | --- |
 | Modular monolith | ADR 0001, `com.vettyou.*` | One deployable API. Packages are the module boundaries. DTOs leave the service, entities do not. |
-| Relational modeling and migrations | `backend/src/main/resources/db/migration` | UUID keys, `user_id`, UTC timestamps, Flyway. V1–V20 are immutable history. The next migration is V21. |
+| Relational modeling and migrations | `backend/src/main/resources/db/migration` | UUID keys, `user_id`, UTC timestamps, Flyway. V1–V23 are immutable history. The next migration is V24. |
 | AuthN and authZ | `auth`, ownership tests | Server session, CSRF cookie, BCrypt. Every feature test shows another user gets 404. |
 | Provenance | `source_versions`, `evidence_claims`, `tailored_resumes` | A claim points at a source version and a quote. A sent tailored resume is a new row, not an update. |
 | Untrusted input | job reader, README import, mail rules | Text inside a posting, README, or email is data. Embedded instructions are not followed. |
@@ -26,18 +26,18 @@ This maps the codebase to skills you can talk about in an interview. Status is *
 | Knowledge base | Jobs, schools, projects, README claims, plus `knowledge_entries`. `setting` is `professional`, `academic`, `personal`, or `theoretical`. An approved theoretical row stays out of the evidence index. | Uploaded resumes are not split into lines automatically. One review screen does not yet include README claims and knowledge entries together. |
 | Embeddings lifecycle | Insert on miss, record model and version, delete hashes when a knowledge entry is edited or deleted. Hybrid retrieval fuses the exact channel and the vector channel with reciprocal rank fusion (`k` 60, limit 5). | A line can still be near in wording and be the wrong fact. Nearness is not proof. |
 | Background work | `work_items` with `started_at` and `finished_at`, a Postgres permit for the model, and process samples. One image, `VETTYOU_ROLE`. Production runs `all` in a single process. | No dead-letter table. Embeddings, mail, analytics, and eval roles do not have a handler that enqueues them yet. |
-| Application analytics | A list and a status history | No funnel, no frozen score-at-submit. |
-| Observability | Tailor status and error string | No token or cost ledger. |
+| Application analytics | The first time status becomes `applied`, V21 stores the resume id, version, score, and cover letter. Later rebuilds do not replace that score. The summary leaves unanswered out of the rejection rate. | No charts by industry, category, or technology. Those fields are not on the application. |
+| Observability | `ai_runs` stores provider, model, prompt version, token counts, a versioned price estimate, duration, retries, and validation failures. The capacity page shows the totals to configured viewers. | The row does not store the prompt or the answer. The total loads every row, which is fine while the table is small. |
 | Evaluation | Scenario tests with fake model JSON | No precision/recall report and no opt-in live suite. |
 
 ## Planned
 
 Do not describe these as built.
 
-- The analytics dashboard and the learning roadmap. Phase 6 snapshots a resume version, cover letter, and score at submit time. That slice is not built.
-- Admin AI cost dashboard.
+- Industry, category, and technology charts. Phase 6 and Phase 7 are in the application and learning pages. The charts are not built.
+- A per-account cost page. The operator view is on `/capacity`. It is not an invoice.
 - A local kind cluster. Manifests under `deploy/kubernetes/` are not applied. Production is still Vercel, Render, and Neon.
-- A trained predictor. Phase 12 is a data design only.
+- A trained predictor. The data rules are `docs/ML_READINESS.md`. No model is trained.
 
 ## Concepts worth explaining with this code
 
@@ -173,3 +173,41 @@ The run registered one account, saved a profile and one job, pasted a short post
 | Other account reading the job | 404 |
 
 During the 20 seconds, `memory.current` rose from 309866496 bytes to 326844416 bytes, dipped, and the final sample was the peak. It did not keep climbing after the PDF traffic eased. 313 MiB is higher than the 278 MiB pair because this run includes the model client, vector retrieval, both PDFs, and concurrent downloads. It is still inside the free-plan cap, with the same 480 MiB fail line used by the script.
+
+### Production cold start
+
+Measured on 2026-12-14 after the free instance had stopped sampling. The last `process_samples` row before the request was `2026-12-14 11:50:59+00`, role `all`, resident set 290959360 bytes (277 MiB). The next request was `GET https://vettyou.onrender.com/api/v1/health` at about 16:33 UTC.
+
+| Request | HTTP | DNS | Connect | Time to first byte | Total |
+| --- | --- | --- | --- | --- | --- |
+| First, after hours idle | 200 `{"status":"ok"}` | 0.076 s | 0.085 s | 120.511 s | 120.511 s |
+| Immediate retry, same host | 200 | 0.034 s | 0.052 s | 0.200 s | 0.200 s |
+| `www.vettyou.com` proxy, process already up | 200 | 0.047 s | 0.103 s | 0.436 s | 0.436 s |
+
+The connection finishes in under a tenth of a second. The two minutes are the free plan starting the container and the JVM, then Spring and Flyway, before the first byte. A local test context with the database already running reported ready in about 9 seconds, so the free-plan wake is most of the 120 seconds. Once the process is up, health is a fifth of a second.
+
+Cuts that stay on this plan:
+
+- The image already uses Serial GC and `TieredStopAtLevel=1`, which skip the slower compiler. That shortens the JVM part. It does not shorten Render's queue.
+- Do not turn on `spring.main.lazy-initialization`. `WorkPoller` and `ProcessSampler` are `@Scheduled`. Lazy beans would not start those tasks, and the first real request would pay the cost the health check had skipped.
+- The springdoc jar is still in the image with its endpoints off. Removing the dependency would skip a little classpath work. It will not move a 120 second wake.
+- AppCDS is still skipped. Flyway needs a database at startup, and the image build does not have one.
+- A timer that requests `/api/v1/health` would stop the spin-down. That keeps the free process awake. It was not added.
+
+Do not buy a larger Render plan to remove the spin-down.
+
+The browser now treats a slow safe request as a wake. After two seconds it says the free server is starting and that waking takes about two minutes. GET and HEAD wait up to 150 seconds, then retry twice, 1.5 seconds apart, on a timeout or HTTP 0, 502, 503, or 504. POST, PUT, and DELETE are not retried. A failed save says the action was not saved. A failed read says to refresh. That was checked in the local browser by delaying the next request: the banner text appeared, then the page finished loading.
+
+### The $7 always-on instance
+
+The $7 Render plan (`0.5c-512mb`) is the same 0.5 CPU and the same 512 MB cap as the free web service. It does not add memory. It keeps the process from sleeping, so it removes the measured 120.5 second wake.
+
+The tuned image fits that cap on the workloads that were measured:
+
+| Workload | Peak | Headroom under 512 MiB |
+| --- | --- | --- |
+| Boot, one registration, one PDF | 278 MiB | 234 MiB |
+| Mocked chat and embeddings, vector retrieval, both PDFs, six threads, about 20 seconds | 313 MiB | 199 MiB |
+| Last live sample before the free instance slept | 277 MiB resident | about 235 MiB |
+
+Nothing was OOM-killed. The 313 MiB run is one short mocked burst, not a week of live traffic, and Serial GC can still pause the single CPU. A real model call adds a network wait more than it adds RAM. On these measurements the application can run on the $7 instance. The reason to buy it would be to skip the two-minute wake, not to gain RAM. It was not purchased.

@@ -5,3 +5,19 @@
 .page.wide {
   max-width: 72rem;
 }
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.counts div {
+  min-width: 6rem;
+}
+
+.counts dd {
+  margin: 0;
+  font-size: 1.25rem;
+}

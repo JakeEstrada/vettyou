@@ -8,6 +8,26 @@
   } @else if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   } @else {
+    @if (summary(); as counts) {
+      <h2>Recorded statuses</h2>
+      <p>{{ counts.note }}</p>
+      <dl class="counts">
+        @for (status of statuses; track status.id) {
+          <div>
+            <dt>{{ status.label }}</dt>
+            <dd>{{ counts.counts[status.id] }}</dd>
+          </div>
+        }
+      </dl>
+      <p>
+        Unanswered: {{ counts.unanswered }}. Rejection rate:
+        @if (counts.rejectionRate === null) {
+          not enough answered applications
+        } @else {
+          {{ counts.rejectionRate }}%
+        }
+      </p>
+    }
     <app-application-tracker [items]="items()" [openings]="openings()" />
   }
 </section>

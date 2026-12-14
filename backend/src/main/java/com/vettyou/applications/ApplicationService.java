@@ -3,7 +3,9 @@ package com.vettyou.applications;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -14,6 +16,8 @@ import com.vettyou.common.InvalidFieldsException;
 import com.vettyou.common.NotFoundException;
 import com.vettyou.jobs.JobPosting;
 import com.vettyou.jobs.JobPostingRepository;
+import com.vettyou.knowledge.KnowledgeEntry;
+import com.vettyou.knowledge.KnowledgeEntryRepository;
 import com.vettyou.resumes.TailoredResumeRepository;
 import com.vettyou.resumes.TailoredResumeSummary;
 
@@ -28,12 +32,15 @@ public class ApplicationService {
 
 	private final TailoredResumeRepository resumes;
 
+	private final KnowledgeEntryRepository knowledge;
+
 	public ApplicationService(ApplicationRepository applications, ApplicationStatusEventRepository events,
-			JobPostingRepository postings, TailoredResumeRepository resumes) {
+			JobPostingRepository postings, TailoredResumeRepository resumes, KnowledgeEntryRepository knowledge) {
 		this.applications = applications;
 		this.events = events;
 		this.postings = postings;
 		this.resumes = resumes;
+		this.knowledge = knowledge;
 	}
 
 	@Transactional(readOnly = true)
@@ -68,7 +75,7 @@ public class ApplicationService {
 				.save(JobPosting.fromHistory(userId, title, company, HistoryPosting.body(job)));
 			Application application = applications.save(Application.create(userId,
 					new ApplicationRequest(title, company, HistoryPosting.location(job), HistoryPosting.pay(job),
-							"draft", posting.getId(), null, HistoryPosting.notes(job))));
+							"draft", posting.getId(), null, HistoryPosting.notes(job), null)));
 			events.save(ApplicationStatusEvent.record(userId, application.getId(), application.getStatus(), ""));
 			imported.add(response(application));
 		}
@@ -82,7 +89,9 @@ public class ApplicationService {
 			throw new InvalidFieldsException("status", "Use one of the saved application statuses.");
 		}
 		requirePosting(userId, request.postingId());
-		Application application = applications.save(Application.create(userId, request));
+		Application application = Application.create(userId, request);
+		freeze(application, request.coverLetterId());
+		applications.save(application);
 		events.save(ApplicationStatusEvent.record(userId, application.getId(), application.getStatus(), ""));
 		return response(application);
 	}
@@ -97,6 +106,7 @@ public class ApplicationService {
 		requirePosting(userId, request.postingId());
 		String previous = application.getStatus();
 		application.apply(request, false);
+		freeze(application, request.coverLetterId());
 		applications.save(application);
 		if (!previous.equals(application.getStatus())) {
 			events.save(ApplicationStatusEvent.record(userId, application.getId(), application.getStatus(),
@@ -127,8 +137,9 @@ public class ApplicationService {
 		}
 		String heading = title == null || title.isBlank() ? "Email from " + (company == null ? "mailbox" : company.strip())
 				: title.strip();
-		Application application = applications
-			.save(Application.fromMail(userId, heading, company, next, mailAt, note));
+		Application application = Application.fromMail(userId, heading, company, next, mailAt, note);
+		freeze(application, null);
+		applications.save(application);
 		events.save(ApplicationStatusEvent.record(userId, application.getId(), next, note));
 		return response(application);
 	}
@@ -142,6 +153,7 @@ public class ApplicationService {
 		}
 		String previous = application.getStatus();
 		application.markFromMail(next, mailAt);
+		freeze(application, null);
 		applications.save(application);
 		if (!previous.equals(next)) {
 			events.save(ApplicationStatusEvent.record(userId, id, next, note));
@@ -163,9 +175,57 @@ public class ApplicationService {
 		}
 	}
 
+	@Transactional(readOnly = true)
+	public ApplicationSummary summary(UUID userId) {
+		Map<String, Integer> counts = new LinkedHashMap<>();
+		for (String status : Application.STATUS_ORDER) {
+			counts.put(status, 0);
+		}
+		for (Application application : applications.findByUserIdOrderByCreatedAtDesc(userId)) {
+			counts.merge(application.getStatus(), 1, Integer::sum);
+		}
+		int unanswered = counts.getOrDefault("no_reply", 0);
+		int rejected = counts.getOrDefault("rejected", 0);
+		int answered = rejected + counts.getOrDefault("moving_forward", 0) + counts.getOrDefault("interview", 0)
+				+ counts.getOrDefault("offer", 0) + counts.getOrDefault("withdrawn", 0);
+		Integer rejectionRate = answered == 0 ? null : (rejected * 100) / answered;
+		return new ApplicationSummary(counts, unanswered, rejectionRate, ApplicationSummary.NOTE);
+	}
+
 	private ApplicationResponse response(Application application) {
-		return ApplicationResponse.from(application, estimateOf(application),
+		Integer estimate = application.getSnappedAt() != null ? application.getSentScore() : estimateOf(application);
+		return ApplicationResponse.from(application, estimate,
 				events.findByApplicationIdAndUserIdOrderByCreatedAtAsc(application.getId(), application.getUserId()));
+	}
+
+	/** Records the resume version, score, and cover letter the first time the status is applied. */
+	private void freeze(Application application, UUID coverLetterId) {
+		if (!"applied".equals(application.getStatus()) || application.getSnappedAt() != null) {
+			return;
+		}
+		UUID resumeId = null;
+		Integer version = null;
+		Integer score = null;
+		if (application.getPostingId() != null) {
+			List<TailoredResumeSummary> versions = resumes.summaries(application.getPostingId(), application.getUserId());
+			if (!versions.isEmpty()) {
+				TailoredResumeSummary latest = versions.getFirst();
+				resumeId = latest.id();
+				version = latest.version();
+				score = latest.total();
+			}
+		}
+		if (coverLetterId != null) {
+			KnowledgeEntry letter = knowledge.findByIdAndUserId(coverLetterId, application.getUserId())
+				.orElseThrow(NotFoundException::new);
+			if (!"cover_letter".equals(letter.getSourceType())) {
+				throw new InvalidFieldsException("coverLetterId", "Choose a cover letter from this account.");
+			}
+			if (KnowledgeEntry.REJECTED.equals(letter.getStatus())) {
+				throw new InvalidFieldsException("coverLetterId", "A rejected cover letter cannot be the one you sent.");
+			}
+		}
+		application.snap(resumeId, version, score, coverLetterId, Instant.now());
 	}
 
 	private Integer estimateOf(Application application) {

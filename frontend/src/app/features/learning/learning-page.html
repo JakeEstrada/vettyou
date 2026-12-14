@@ -1,0 +1,38 @@
+<section class="page" aria-labelledby="learning-heading">
+  <h1 id="learning-heading">Learning</h1>
+  @if (loading()) {
+    <p class="lede" role="status">Loading…</p>
+  } @else if (missing()) {
+    <p class="lede"><a routerLink="/login">Log in</a> to see learning gaps.</p>
+  } @else {
+    <p class="lede">{{ note() }}</p>
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+    @if (gaps().length === 0) {
+      <p>No open gaps on saved postings.</p>
+    } @else {
+      <ul class="gaps">
+        @for (gap of gaps(); track key(gap)) {
+          <li>
+            <form [formGroup]="draft(gap)" (ngSubmit)="save(gap)">
+              <h2>{{ gap.skill }}</h2>
+              <p>{{ label(gap) }} · {{ gap.postings }} saved posting{{ gap.postings === 1 ? '' : 's' }}</p>
+              <label [attr.for]="key(gap)">Learning mark for {{ gap.skill }}</label>
+              <select [id]="key(gap)" formControlName="status">
+                <option value="">Choose a mark</option>
+                <option value="interested">Interested</option>
+                <option value="learning">Learning</option>
+                <option value="practicing">Practicing</option>
+                <option value="completed">Completed</option>
+              </select>
+              <button type="submit" [disabled]="draft(gap).invalid || saving() === key(gap)">
+                {{ saving() === key(gap) ? 'Saving…' : 'Save mark' }}
+              </button>
+            </form>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

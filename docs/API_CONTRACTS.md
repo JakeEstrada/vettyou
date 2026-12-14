@@ -225,12 +225,31 @@ Signed-in only. Another account's application id returns `404 NOT_FOUND`. Status
 | Method | Path | Result |
 | --- | --- | --- |
 | GET | `/api/v1/applications` | `200` the caller's applications, newest created first. |
+| GET | `/api/v1/applications/summary` | `200` `{counts, unanswered, rejectionRate, note}`. `counts` has every status, including zeros. `unanswered` is the `no_reply` count. `rejectionRate` is rejected divided by rejected + moving forward + interview + offer + withdrawn, as a whole percent, or null when that denominator is 0. Draft, applied, and no reply are not in the denominator. `note` says the counts are statuses the account saved and do not show why an employer decided. Another account's counts are not included. |
 | POST | `/api/v1/applications/history` | Body `{jobs:[{company, jobTitle, location, workArrangement, salaryMin, salaryMax, salaryCurrency, salaryUnit, employmentType, jobDescription, technicalRequirements, preferredQualifications, source, descriptionCompleteness}]}`. `200` `{imported, skipped, applications}`. Copies only stated titles, companies, salaries, and posting text into a ready posting plus a `draft` application. Skips missing titles, `reference only` rows, and duplicates. Does not run a read/match and does not change the profile. Another account cannot see the created rows. `422` when `jobs` is empty or longer than 100. |
-| POST | `/api/v1/applications` | `201` the saved row and its first status event. `422` when the title is missing or `status` is not one of the values below. A `postingId` that is not the caller's posting returns `404`. |
+| POST | `/api/v1/applications` | `201` the saved row and its first status event. `422` when the title is missing or `status` is not one of the values below. A `postingId` that is not the caller's posting returns `404`. Optional `coverLetterId` is stored only when status is `applied` and the id is this account's cover letter that is not rejected. Another account's id is `404`. A different source type, or a rejected letter, is `422` on `coverLetterId`. |
 | PUT | `/api/v1/applications/{id}` | `200`. A changed status adds an event. Same `422` / `404` rules. |
 | DELETE | `/api/v1/applications/{id}` | `204`. |
 
-An application is `{id, postingId, title, company, location, pay, status, appliedAt, notes, createdAt, estimate, events}`. `title` and `company` are copied from the posting. `pay` is the amount named in the posting, or empty — never invented. `estimate` is the latest Vettyou estimate for the linked posting, or null. It is not an employer ATS score. `status` is `draft`, `applied`, `rejected`, `moving_forward`, `interview`, `offer`, `withdrawn`, or `no_reply`. Each event is `{id, status, note, createdAt}`.
+An application is `{id, postingId, title, company, location, pay, status, appliedAt, notes, createdAt, estimate, sentResumeVersion, coverLetterId, snappedAt, events}`. `title` and `company` are copied from the posting. `pay` is the amount named in the posting, or empty — never invented. Before `snappedAt`, `estimate` is the latest Vettyou estimate for the linked posting, or null. When `snappedAt` is set, `estimate` is the score saved at that moment, even if a newer resume exists, and `sentResumeVersion` is that resume's version. It is not an employer ATS score. `status` is `draft`, `applied`, `rejected`, `moving_forward`, `interview`, `offer`, `withdrawn`, or `no_reply`. Each event is `{id, status, note, createdAt}`.
+
+### Learning
+
+Signed-in only. Gaps are requirements on the caller's saved postings. A gap is a requirement answered `gap`, or a requirement that has parts and none of those parts are `direct` or `transferable`, and that was not answered `meets`. The same skill text is counted once per importance. The list is ordered by how many postings name it, then required before preferred. Another account's postings are not included.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/v1/learning` | `200` `{gaps, note}`. Each gap is `{skill, importance, postings, mark}`. `mark` is null until saved. `note` says a mark is not experience and does not change a score. |
+| PUT | `/api/v1/learning` | Body `{skill, importance, status}`. `status` is `interested`, `learning`, `practicing`, or `completed`. `200` the gap with `mark` set. `422` on `skill` when that skill and importance are not an open gap for this account. `422` when `status` or `importance` is not one of the values above. Saving a mark does not create a knowledge entry. |
+
+### Operator capacity
+
+Signed-in only, and only when the account email is listed in `VETTYOU_OPS_VIEWERS`. An empty list means nobody. A signed-in account that is not on the list gets `404`, the same as a missing route. The response has no account id.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/v1/ops` | `200` queue, process, pool, and permit readings. `401` when signed out. `404` when the account is not a viewer. |
+| GET | `/api/v1/ops/ai` | `200` `{priceVersion, note, calls, failed, promptTokens, completionTokens, estimatedCostMicros, retries, validationFailures, recent}`. `recent` is the latest 20 calls: model, prompt version, kind, status, token counts, duration, retries, validation failures, and error code. No prompt or answer text, and no user id. `note` says the cost is an estimate from the published price, not an invoice. Same `401` / `404` rule as `/api/v1/ops`. |
 
 ### Mailbox
 

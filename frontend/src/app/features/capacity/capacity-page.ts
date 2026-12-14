@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 
-import { OpsApi, OpsSnapshot } from '../../core/api/ops-api';
+import { AiUsage, OpsApi, OpsSnapshot } from '../../core/api/ops-api';
 import { messageOf } from '../../core/auth/session';
 
 @Component({
@@ -13,6 +13,8 @@ export class CapacityPage {
   private readonly api = inject(OpsApi);
 
   readonly snapshot = signal<OpsSnapshot | null>(null);
+
+  readonly usage = signal<AiUsage | null>(null);
 
   readonly loading = signal(true);
 
@@ -26,7 +28,16 @@ export class CapacityPage {
     this.api.snapshot().subscribe({
       next: (snapshot) => {
         this.snapshot.set(snapshot);
-        this.loading.set(false);
+        this.api.usage().subscribe({
+          next: (usage) => {
+            this.usage.set(usage);
+            this.loading.set(false);
+          },
+          error: (error: unknown) => {
+            this.loading.set(false);
+            this.error.set(messageOf(error));
+          },
+        });
       },
       error: (error: unknown) => {
         this.loading.set(false);
@@ -53,6 +64,13 @@ export class CapacityPage {
       return 'none';
     }
     return `${seconds} seconds`;
+  }
+
+  dollars(micros: number | null): string {
+    if (micros == null) {
+      return 'not priced';
+    }
+    return `$${(micros / 1_000_000).toFixed(4)}`;
   }
 
   ms(value: number | null): string {

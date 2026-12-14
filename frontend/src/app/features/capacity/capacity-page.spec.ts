@@ -48,15 +48,45 @@ describe('CapacityPage', () => {
         },
       ],
     });
+    http.expectOne('/api/v1/ops/ai').flush({
+      priceVersion: 'openai-standard-2026-12-14',
+      note: 'They are not an invoice. No prompt or answer text is stored.',
+      calls: 2,
+      failed: 0,
+      promptTokens: 1000,
+      completionTokens: 100,
+      estimatedCostMicros: 250,
+      retries: 0,
+      validationFailures: 0,
+      recent: [
+        {
+          id: 'run-1',
+          provider: 'openai',
+          model: 'gpt-5-mini',
+          promptVersion: 'job_posting',
+          kind: 'chat',
+          status: 'ok',
+          promptTokens: 1000,
+          completionTokens: 100,
+          estimatedCostMicros: 250,
+          durationMs: 40,
+          retries: 0,
+          validationFailures: 0,
+          errorCode: '',
+          createdAt: '2026-12-14T16:00:00Z',
+        },
+      ],
+    });
     await fixture.whenStable();
     fixture.detectChanges();
-
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Queued');
     expect(text).toContain('4');
     expect(text).toContain('512 MB');
     expect(text).toContain('job-read');
     expect(text).not.toContain('clinic-note');
+    expect(text).toContain('not an invoice');
+    expect(text).toContain('gpt-5-mini');
     http.verify();
   });
 
