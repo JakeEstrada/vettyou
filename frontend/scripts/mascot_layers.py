@@ -2,9 +2,9 @@
 
 Usage: python3 frontend/scripts/mascot_layers.py <source.png> <out-dir> [preview-dir]
 
-Writes body.webp (no right arm), arm-rest.webp (left arm mirrored, hanging) and
-arm-wave.webp (the raised arm). All three share one canvas so they stack exactly.
-Coordinates below are for the 1080x1456 source.
+Writes body.webp (no head, no right arm), head.webp, arm-rest.webp (left arm
+mirrored, hanging) and arm-wave.webp (the raised arm). All four share one canvas
+so they stack exactly. Coordinates below are for the 1080x1456 source.
 """
 
 import sys
@@ -29,13 +29,24 @@ HAND_MEETS_LEG = (1078, 382)
 MIRROR_X = 540
 REST_SHIFT_Y = -36
 
+HEAD_SEED = (540, 400)
+# The head tapers straight into the neck; the collar starts just below this row.
+HEAD_CUT_Y = 780
+# The body keeps this many rows of neck under the head so a tilt never opens a gap.
+NECK_OVERLAP = 24
+HEAD_PIVOT = (535, 790)
+
 
 def is_skin(pixel):
     r, g, b, a = pixel
     return a > 0 and g - b >= 18 and (r + g + b) / 3 >= 70
 
 
-def flood(px, seed, box, allowed=lambda x, y: True):
+def is_opaque(pixel):
+    return pixel[3] > 0
+
+
+def flood(px, seed, box, allowed=lambda x, y: True, keep=is_skin):
     x0, y0, x1, y1 = box
     seen = {seed}
     queue = deque([seed])
@@ -43,7 +54,7 @@ def flood(px, seed, box, allowed=lambda x, y: True):
         x, y = queue.popleft()
         for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if (x0 <= nx < x1 and y0 <= ny < y1 and (nx, ny) not in seen
-                    and allowed(nx, ny) and is_skin(px[nx, ny])):
+                    and allowed(nx, ny) and keep(px[nx, ny])):
                 seen.add((nx, ny))
                 queue.append((nx, ny))
     return seen
@@ -87,26 +98,52 @@ def main():
     for x, y in rest_pixels:
         rest_px[2 * MIRROR_X - x, y + REST_SHIFT_Y] = px[x, y]
 
-    layers = {"body": finish(body), "arm-rest": finish(rest), "arm-wave": finish(wave)}
+    head_pixels = flood(body_px, HEAD_SEED, (0, 0, art.width, HEAD_CUT_Y), keep=is_opaque)
+    neck_row = [x for x, y in head_pixels if y == HEAD_CUT_Y - 1]
+    neck_left, neck_right = min(neck_row), max(neck_row)
+    head = Image.new("RGBA", art.size)
+    head_px = head.load()
+    for x, y in head_pixels:
+        r, g, b, a = body_px[x, y]
+        under_neck = y >= HEAD_CUT_Y - NECK_OVERLAP and neck_left <= x <= neck_right
+        if under_neck:
+            # Fade the head into the neck strip the body keeps, so the cut has no edge.
+            a = round(a * (HEAD_CUT_Y - y) / NECK_OVERLAP)
+        else:
+            body_px[x, y] = (0, 0, 0, 0)
+        head_px[x, y] = (r, g, b, a)
+
+    layers = {"body": finish(body), "head": finish(head), "arm-rest": finish(rest), "arm-wave": finish(wave)}
     for name, image in layers.items():
         image.save(f"{out_dir}/{name}.webp", "WEBP", quality=88, method=6)
 
-    pivot_x = ((CUFF_TOP[0] + CUFF_BOTTOM[0]) / 2 - CANVAS[0]) / (CANVAS[2] - CANVAS[0]) * 100
-    pivot_y = ((CUFF_TOP[1] + CUFF_BOTTOM[1]) / 2 - CANVAS[1]) / (CANVAS[3] - CANVAS[1]) * 100
-    print(f"size {layers['body'].size}  wave pivot {pivot_x:.1f}% {pivot_y:.1f}%")
-    print(f"wave pixels {len(wave_pixels)}  rest pixels {len(rest_pixels)}")
+    def percent(point):
+        return ((point[0] - CANVAS[0]) / (CANVAS[2] - CANVAS[0]) * 100,
+                (point[1] - CANVAS[1]) / (CANVAS[3] - CANVAS[1]) * 100)
+
+    cuff = ((CUFF_TOP[0] + CUFF_BOTTOM[0]) / 2, (CUFF_TOP[1] + CUFF_BOTTOM[1]) / 2)
+    wave_pivot, head_pivot = percent(cuff), percent(HEAD_PIVOT)
+    print(f"size {layers['body'].size}  wave pivot {wave_pivot[0]:.1f}% {wave_pivot[1]:.1f}%"
+          f"  head pivot {head_pivot[0]:.1f}% {head_pivot[1]:.1f}%")
+    print(f"wave pixels {len(wave_pixels)}  rest pixels {len(rest_pixels)}  head pixels {len(head_pixels)}")
 
     if preview_dir:
-        pivot = (round(pivot_x * OUT_WIDTH / 100), round(pivot_y * layers["body"].height / 100))
-        for label, angle in (("rest", None), ("wave-0", 0), ("wave-up", 14), ("wave-down", -10)):
-            frame = Image.new("RGBA", layers["body"].size, (5, 5, 5, 255))
+        size = layers["body"].size
+
+        def at(pivot):
+            return (round(pivot[0] * size[0] / 100), round(pivot[1] * size[1] / 100))
+
+        poses = (("rest", None, 0), ("wave-0", 0, 0), ("wave-up", 14, 0), ("wave-down", -10, 0),
+                 ("head-left", None, 4), ("head-right", None, -4), ("wave-tilt", 0, 5))
+        for label, angle, tilt in poses:
+            frame = Image.new("RGBA", size, (5, 5, 5, 255))
             if angle is None:
                 frame.alpha_composite(layers["arm-rest"])
-                frame.alpha_composite(layers["body"])
-            else:
-                frame.alpha_composite(layers["body"])
-                frame.alpha_composite(layers["arm-wave"].rotate(angle, Image.BICUBIC, center=pivot))
-            frame.resize((frame.width * 2, frame.height * 2), Image.LANCZOS).save(f"{preview_dir}/{label}.png")
+            frame.alpha_composite(layers["body"])
+            frame.alpha_composite(layers["head"].rotate(tilt, Image.BICUBIC, center=at(head_pivot)))
+            if angle is not None:
+                frame.alpha_composite(layers["arm-wave"].rotate(angle, Image.BICUBIC, center=at(wave_pivot)))
+            frame.resize((size[0] * 2, size[1] * 2), Image.LANCZOS).save(f"{preview_dir}/{label}.png")
 
 
 if __name__ == "__main__":

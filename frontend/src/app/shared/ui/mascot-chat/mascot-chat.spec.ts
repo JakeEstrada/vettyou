@@ -18,7 +18,7 @@ describe('MascotChat', () => {
     expect(toggle.getAttribute('aria-label')).toBe('Open the Vettyou helper');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(el.querySelector('[role="dialog"]')).toBeNull();
-    expect(el.querySelectorAll('.figure img').length).toBe(3);
+    expect(el.querySelectorAll('.figure img').length).toBe(4);
   });
 
   it('opens, answers a typed question, and says it is not an AI', async () => {

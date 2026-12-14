@@ -52,13 +52,14 @@
     (click)="toggle()"
   >
     @if (!open()) {
-      <span class="bubble" aria-hidden="true">Hi! Do you have any questions?</span>
+      <span class="bubble" aria-hidden="true"><span>Hi! Do you have any questions?</span></span>
     }
     <span class="glow" aria-hidden="true"></span>
     <span class="figure" aria-hidden="true">
       <img class="arm-rest" src="mascot/arm-rest.webp" alt="" width="240" height="389" />
       <img class="body" src="mascot/body.webp" alt="" width="240" height="389" />
-      <img class="arm-wave" src="mascot/arm-wave.webp" alt="" width="240" height="389" />
+      <span class="head"><img src="mascot/head.webp" alt="" width="240" height="389" /></span>
+      <span class="arm-raise"><img class="arm-wave" src="mascot/arm-wave.webp" alt="" width="240" height="389" /></span>
     </span>
   </button>
 </div>
