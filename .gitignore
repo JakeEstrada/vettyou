@@ -17,6 +17,8 @@ backend/build/
 backend/.gradle/
 *.class
 *.log
+__pycache__/
+*.pyc
 
 # Angular / Node
 frontend/node_modules/
