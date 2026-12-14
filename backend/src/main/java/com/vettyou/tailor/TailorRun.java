@@ -141,6 +141,21 @@ public class TailorRun {
 		this.error = message == null ? "" : message;
 	}
 
+	/** Keeps the saved analysis and evidence map so writing can start again without matching again. */
+	void backToMatched() {
+		this.status = MATCHED;
+		this.error = "";
+	}
+
+	/** Nothing finished before the failure, so the match runs again. */
+	void restart() {
+		this.status = ANALYZING;
+		this.error = "";
+		this.analysis = "";
+		this.matches = "";
+		this.nearest = "";
+	}
+
 	@PrePersist
 	void onCreate() {
 		Instant now = Instant.now();

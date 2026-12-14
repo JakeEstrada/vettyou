@@ -1,6 +1,8 @@
 package com.vettyou.jobs;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
@@ -10,6 +12,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.vettyou.applications.ApplicationService;
 import com.vettyou.common.InvalidFieldsException;
 import com.vettyou.common.NotFoundException;
 import com.vettyou.matching.MatchResult;
@@ -35,22 +38,64 @@ public class JobService {
 
 	private final JobReport report;
 
+	private final ApplicationService applications;
+
 	public JobService(JobPostingRepository postings, JobRequirementRepository requirements, RequirementStore store,
-			JobReadWorker worker, MatchService matching, JobReport report) {
+			JobReadWorker worker, MatchService matching, JobReport report, ApplicationService applications) {
 		this.postings = postings;
 		this.requirements = requirements;
 		this.store = store;
 		this.worker = worker;
 		this.matching = matching;
 		this.report = report;
+		this.applications = applications;
 	}
 
 	@Transactional
-	public JobPostingSummary create(UUID userId, JobPostingRequest request) {
+	public StartedPosting create(UUID userId, JobPostingRequest request) {
+		String body = request.body().strip();
+		JobLink link = sourceLink(request.sourceUrl());
+		String hash = PostingHash.of(body);
+		if (link != null) {
+			Optional<JobPosting> existing = postings.findFirstByUserIdAndCanonicalUrlAndContentHash(userId,
+					link.canonical(), hash);
+			if (existing.isPresent()) {
+				return new StartedPosting(JobPostingSummary.from(existing.get()), false);
+			}
+		}
 		limitBusy(userId);
-		JobPosting posting = postings.save(JobPosting.create(userId, request.body().strip()));
+		JobPosting posting = postings.save(JobPosting.create(userId, body));
+		if (link == null) {
+			posting.hashed(hash);
+		}
+		else {
+			int version = postings.maxPostingVersion(userId, link.canonical()) + 1;
+			posting.sourced(link, hash, version, "paste", null);
+		}
+		postings.save(posting);
+		applications.ensureDraft(userId, posting.getId(), draftTitle(posting), draftCompany(posting),
+				PostingCopy.pay(posting.getBody()));
 		runAfterCommit(posting.getId());
-		return JobPostingSummary.from(posting);
+		return new StartedPosting(JobPostingSummary.from(posting), true);
+	}
+
+	@Transactional
+	public JobImport saveFetched(UUID userId, JobLink link, JobUrlFetcher.Retrieval retrieval) {
+		String hash = PostingHash.of(retrieval.body());
+		Optional<JobPosting> existing = postings.findFirstByUserIdAndCanonicalUrlAndContentHash(userId, link.canonical(),
+				hash);
+		if (existing.isPresent()) {
+			return JobImport.duplicate(existing.get());
+		}
+		limitBusy(userId);
+		int version = postings.maxPostingVersion(userId, link.canonical()) + 1;
+		JobPosting posting = postings.save(JobPosting.create(userId, retrieval.body()));
+		posting.sourced(link, hash, version, retrieval.method(), Instant.now());
+		postings.save(posting);
+		applications.ensureDraft(userId, posting.getId(), draftTitle(posting), draftCompany(posting),
+				PostingCopy.pay(posting.getBody()));
+		runAfterCommit(posting.getId());
+		return JobImport.reading(posting);
 	}
 
 	@Transactional(readOnly = true)
@@ -77,6 +122,21 @@ public class JobService {
 	@Transactional(readOnly = true)
 	public String postingMarkdown(UUID userId, UUID id) {
 		return owned(userId, id).getBody();
+	}
+
+	/** Headings copied from the saved text and from requirement quotes. Available as soon as the paste is stored. */
+	@Transactional(readOnly = true)
+	public String structuredMarkdown(UUID userId, UUID id) {
+		JobPosting posting = owned(userId, id);
+		String company = PostingCopy.company(posting.getCompany(), posting.getBody());
+		String title = PostingCopy.title(posting.getTitle(), company, posting.getBody());
+		List<PostingMarkdown.Item> items = requirements.findByPostingIdOrderByPositionAsc(posting.getId())
+			.stream()
+			.filter(requirement -> requirement.getUserId().equals(userId))
+			.map(requirement -> new PostingMarkdown.Item(requirement.getSkill(), requirement.getKind(),
+					requirement.getImportance(), requirement.getCategory(), requirement.getQuote()))
+			.toList();
+		return PostingMarkdown.write(title, company, posting.getBody(), posting.getSourceUrl(), items);
 	}
 
 	/** Reads the posting again from scratch. Requirements are replaced, so answers are cleared. */
@@ -130,6 +190,18 @@ public class JobService {
 	@Transactional(readOnly = true)
 	public void requireOwned(UUID userId, UUID id) {
 		owned(userId, id);
+	}
+
+	/** Where the saved text came from. Empty strings for a paste without a URL. */
+	public record PostingSource(String sourceUrl, String provider, String externalJobId, int postingVersion,
+			String retrievalMethod, String contentHash) {
+	}
+
+	@Transactional(readOnly = true)
+	public PostingSource source(UUID userId, UUID id) {
+		JobPosting posting = owned(userId, id);
+		return new PostingSource(posting.getSourceUrl(), posting.getProvider(), posting.getExternalJobId(),
+				posting.getPostingVersion(), posting.getRetrievalMethod(), posting.getContentHash());
 	}
 
 	@Transactional(readOnly = true)
@@ -193,6 +265,35 @@ public class JobService {
 
 	private JobPosting owned(UUID userId, UUID id) {
 		return postings.findByIdAndUserId(id, userId).orElseThrow(NotFoundException::new);
+	}
+
+	private static JobLink sourceLink(String sourceUrl) {
+		if (sourceUrl == null || sourceUrl.isBlank()) {
+			return null;
+		}
+		try {
+			return JobUrls.parse(sourceUrl);
+		}
+		catch (InvalidFieldsException ex) {
+			throw new InvalidFieldsException("sourceUrl", ex.getMessage());
+		}
+	}
+
+	private static String draftTitle(JobPosting posting) {
+		String title = PostingCopy.title(posting.getTitle(), posting.getCompany(), posting.getBody());
+		return title.isBlank() ? "Job posting" : title;
+	}
+
+	private static String draftCompany(JobPosting posting) {
+		java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("(?im)^\\s*company\\s*:\\s*(.{1,160})$")
+			.matcher(posting.getBody());
+		if (matcher.find()) {
+			return matcher.group(1).strip();
+		}
+		return "";
+	}
+
+	record StartedPosting(JobPostingSummary summary, boolean started) {
 	}
 
 }

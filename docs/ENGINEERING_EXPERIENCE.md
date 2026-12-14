@@ -7,7 +7,7 @@ This maps the codebase to skills you can talk about in an interview. Status is *
 | Skill | Where | What to say |
 | --- | --- | --- |
 | Modular monolith | ADR 0001, `com.vettyou.*` | One deployable API. Packages are the module boundaries. DTOs leave the service, entities do not. |
-| Relational modeling and migrations | `backend/src/main/resources/db/migration` | UUID keys, `user_id`, UTC timestamps, Flyway. V1–V23 are immutable history. The next migration is V24. |
+| Relational modeling and migrations | `backend/src/main/resources/db/migration` | UUID keys, `user_id`, UTC timestamps, Flyway. V1–V25 are immutable. V24 and V25 were applied, rolled back, and re-applied on a restored Postgres 18 copy before they reached Neon (`docs/V24_V25_RECOVERY.md`). The next migration is V26. |
 | AuthN and authZ | `auth`, ownership tests | Server session, CSRF cookie, BCrypt. Every feature test shows another user gets 404. |
 | Provenance | `source_versions`, `evidence_claims`, `tailored_resumes` | A claim points at a source version and a quote. A sent tailored resume is a new row, not an update. |
 | Untrusted input | job reader, README import, mail rules | Text inside a posting, README, or email is data. Embedded instructions are not followed. |
@@ -30,6 +30,7 @@ This maps the codebase to skills you can talk about in an interview. Status is *
 | Observability | `ai_runs` stores provider, model, prompt version, token counts, a versioned price estimate, duration, retries, and validation failures. Totals and per-step counts are SQL aggregates. The step is the prompt version. The capacity page shows them to configured viewers. | There is no second table of child steps, and no prompt or answer text. Viewers are still an environment variable on Render. |
 | Evaluation | `FixtureEvalTest` reports exact-channel precision 1 and recall 5/6, citation accuracy 1, and an unsupported-claim catch rate of 1 on fixed fixtures. A posting instruction with no real quote is refused. Academic credit in `compat-1` is 0.5. `VETTYOU_EVAL_LIVE` skips the live test, and that test does not call a provider. | The live suite does not score a real model. The four rates are the Java checkers, not a model quality score. |
 | Mail labels | Phrase rules add assessment and scheduling. Confidence is high, none, or corrected. A person can correct a pending label. Those two categories do not change an application status. | No HTML sanitizer, no thread headers, and sync still stops at 200 messages per folder. No real mailbox is connected. |
+| Job URL ingestion | ADR 0011. `POST /api/v1/jobs/from-url` reads a Greenhouse or Lever public API, or JobPosting JSON-LD. The same account and URL do not start another read when the text is unchanged. A change is a new `posting_version`. `structured.md` copies stated fields. A new posting opens a draft. | Not deployed. LinkedIn, Indeed, and Workday are paste-only. No ZIP package, no per-bullet provenance screen, and `ai_runs` is not tied to the generation. |
 
 ## Planned
 

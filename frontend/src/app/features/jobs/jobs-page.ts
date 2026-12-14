@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 
 import { JobPostingApi, JobPostingSummary } from '../../core/api/job-posting-api';
+import { PackageMode } from '../../core/api/application-package-api';
 import { fieldErrorsOf, messageOf } from '../../core/auth/session';
 
 const MAX_POSTING_CHARS = 60_000;
@@ -34,11 +35,15 @@ export class JobsPage {
   readonly deleting = signal(false);
 
   readonly form = new FormGroup({
+    url: new FormControl('', { nonNullable: true }),
     body: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(MAX_POSTING_CHARS)],
+      validators: [Validators.maxLength(MAX_POSTING_CHARS)],
     }),
+    mode: new FormControl<PackageMode>('standard', { nonNullable: true }),
   });
+
+  readonly sourceUrl = signal('');
 
   constructor() {
     this.api.list().subscribe({
@@ -59,19 +64,48 @@ export class JobsPage {
 
   submit(): void {
     this.formError.set('');
-    if (this.form.invalid || this.form.controls.body.value.trim() === '') {
+    const body = this.form.controls.body.value.trim();
+    const url = this.form.controls.url.value.trim();
+    if (body === '' && url === '') {
+      this.form.markAllAsTouched();
+      this.formError.set('Paste a job posting or enter its URL.');
+      return;
+    }
+    if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     this.sending.set(true);
-    this.api.create(this.form.controls.body.value).subscribe({
-      next: (posting) => void this.router.navigate(['/jobs', posting.id]),
-      error: (error: unknown) => {
-        this.sending.set(false);
-        const fieldErrors = fieldErrorsOf(error);
-        this.formError.set(fieldErrors.length > 0 ? fieldErrors[0].message : messageOf(error));
+    if (body !== '') {
+      this.api.create(body, this.sourceUrl() || url).subscribe({
+        next: (posting) => this.open(posting.id),
+        error: (error: unknown) => this.fail(error),
+      });
+      return;
+    }
+    this.api.fromUrl(url).subscribe({
+      next: (result) => {
+        if (result.outcome === 'paste_required' || !result.posting) {
+          this.sending.set(false);
+          this.sourceUrl.set(result.canonicalUrl);
+          this.formError.set(result.message);
+          return;
+        }
+        this.open(result.posting.id);
       },
+      error: (error: unknown) => this.fail(error),
     });
+  }
+
+  private open(id: string): void {
+    const mode = this.form.controls.mode.value;
+    void this.router.navigate(['/jobs', id, 'package'], mode === 'ai' ? { queryParams: { mode } } : {});
+  }
+
+  private fail(error: unknown): void {
+    this.sending.set(false);
+    const fieldErrors = fieldErrorsOf(error);
+    this.formError.set(fieldErrors.length > 0 ? fieldErrors[0].message : messageOf(error));
   }
 
   remove(id: string): void {

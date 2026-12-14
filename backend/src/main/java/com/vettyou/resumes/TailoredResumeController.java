@@ -55,6 +55,12 @@ public class TailoredResumeController {
 		return resumes.get(currentUser.id(principal), postingId, id);
 	}
 
+	@GetMapping("/{id}/evidence")
+	public ResumeEvidence evidence(@AuthenticationPrincipal UserDetails principal, @PathVariable UUID postingId,
+			@PathVariable UUID id) {
+		return resumes.evidence(currentUser.id(principal), postingId, id);
+	}
+
 	@GetMapping("/{id}/resume.pdf")
 	public ResponseEntity<byte[]> pdf(@AuthenticationPrincipal UserDetails principal, @PathVariable UUID postingId,
 			@PathVariable UUID id) {

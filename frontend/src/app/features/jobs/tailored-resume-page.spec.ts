@@ -216,11 +216,30 @@ const resume: TailoredResume = {
       boxes: [{ x: 80, y: 400, width: 400, height: 18 }],
     },
   ],
+  origin: 'standard',
+  tailorRunId: null,
+  draftVersion: null,
 };
 
-const older: TailoredResumeSummary = { id: 'rv1', version: 1, createdAt: '2026-11-07T18:00:00Z', total: 73 };
+const older: TailoredResumeSummary = {
+  id: 'rv1',
+  version: 1,
+  createdAt: '2026-11-07T18:00:00Z',
+  total: 73,
+  origin: 'standard',
+  tailorRunId: null,
+  draftVersion: null,
+};
 
-const newer: TailoredResumeSummary = { id: 'rv2', version: 2, createdAt: '2026-11-07T19:00:00Z', total: 75 };
+const newer: TailoredResumeSummary = {
+  id: 'rv2',
+  version: 2,
+  createdAt: '2026-11-07T19:00:00Z',
+  total: 75,
+  origin: 'standard',
+  tailorRunId: null,
+  draftVersion: null,
+};
 
 describe('TailoredResumePage', () => {
   async function setup() {

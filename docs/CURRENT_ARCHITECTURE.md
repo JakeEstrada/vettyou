@@ -98,14 +98,13 @@ Mail is IMAP, not Gmail. ADR 0006 names Namecheap Private Email at `mail.private
 
 ## What is only partial
 
-- Vector retrieval is semantic only. There is no full-text search, no keyword channel, and no rank fusion.
-- The harness is one class with two collaborators, not a set of named stages.
-- Experience-discovery questions are saved on the posting. An answer is candidate knowledge and does not change the score.
-- Scores are explainable per requirement, not the weighted category model in the later phases.
-- The application list is not an analytics dashboard.
-- There is no learning roadmap, AI cost ledger, or evaluation suite beyond unit and integration tests with scripted model JSON.
-- Background work has no lease, retry budget, or dead-letter row.
-- Kubernetes is not in the repo. Production stays Vercel, Render, and Neon.
+The phase-by-phase check is `docs/PHASE_AUDIT.md`. Hybrid retrieval, the named harness, the interview, learning marks, application snapshots, the queue, and model-call metadata are in the repository. They are not finished products.
+
+Job URL ingestion (ADR 0011, V24) and the application package (V25) were restored, rolled back, and re-applied on a Postgres 18 copy of Neon before the push (`docs/V24_V25_RECOVERY.md`). Greenhouse and Lever use their public job APIs. An employer page is kept only when it contains JobPosting JSON-LD. LinkedIn, Indeed, and Workday are not fetched. `posting.md` is still the exact saved text. `structured.md` adds only quoted fields. A new posting opens a draft application.
+
+The package page (`/jobs/{id}/package`, `ApplicationPackageService`) reads the posting, its resume versions, the tailor run, interview counts, the draft or frozen application, and the owner's model-call cost. It writes nothing. It shows the qualification match, resume coverage, and PDF readability as three cards. Standard versions come from `ResumeFitter`. AI-enhanced versions come from a tailor run draft that `TailoredResumeService.buildFromDraft` re-checks against current confirmed lines before saving with `origin = ai`. The ZIP is built in memory with `java.util.zip`. V25 links `ai_runs` to the posting, tailor run, and stage; `AiActor.pin` carries the account on worker threads.
+
+Still open: a standard version does not print approved knowledge lines; `compat-1` is not on a page; the browser extension in ADR 0012 is only proposed. Kubernetes stays deferred.
 
 ## Conflicts to respect
 

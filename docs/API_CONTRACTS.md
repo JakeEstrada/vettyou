@@ -133,7 +133,8 @@ Signed-in only. Another account's posting or requirement id returns `404 NOT_FOU
 
 | Method | Path | Result |
 | --- | --- | --- |
-| POST | `/api/v1/jobs` | Body `{body}` (the pasted posting, up to 60,000 characters). `202` `{id, status: "reading", ...}`. Reading and then evidence matching run in the background; poll `GET /jobs/{id}`. `422` for an empty body. `429 RATE_LIMITED` when 3 of the caller's postings are already reading or matching. |
+| POST | `/api/v1/jobs` | Body `{body, sourceUrl?}`. `body` is the pasted posting, up to 60,000 characters. `sourceUrl` is optional and is stored with the paste; it is not fetched. `202` `{id, status: "reading", ...}` when a read starts. `200` the existing posting when that URL and the same text were already saved for this account, and no read starts. `422` for an empty body or a URL that is not https or that points at a private address. `429 RATE_LIMITED` when 3 of the caller's postings are already reading or matching. A new posting also opens a draft application. |
+| POST | `/api/v1/jobs/from-url` | Body `{url}`. `202` `{outcome: "reading", posting, duplicate: false, postingVersion, provider, sourceUrl, canonicalUrl, externalJobId}` when Greenhouse, Lever, or JobPosting JSON-LD supplied a description and a read started. `200` `{outcome: "duplicate", ...}` when this account already saved that normalized URL and the same text. `200` `{outcome: "paste_required", posting: null, message}` for LinkedIn, Indeed, Workday, a refusal, or a page with no job description. The URL is returned and nothing is invented. `422` for a missing URL, a non-https URL, or a private or loopback address. Tracking parameters are removed. ADR 0011. |
 | GET | `/api/v1/jobs` | `200` list of `{id, title, company, pay, preview, status, createdAt}`, newest first. `title` is the role named in the posting (not the company, never a placeholder). `pay` is copied from a salary/compensation/pay line when the posting names an amount; otherwise empty. `preview` is the start of the posting text. |
 | GET | `/api/v1/jobs/{id}` | `200` `{id, title, company, pay, preview, status, reader, matcher, matchedAt, evidenceChanged, error, body, createdAt, requirements, score}`. `status` is `reading`, `matching`, `ready`, or `failed` (with a plain `error`). `reader` is `openai:<model>` or `rules` when no key is set. `matcher` is `openai:<model>`, `rules`, or empty for postings read before evidence matching. `evidenceChanged` is true when the user's saved lines changed after `matchedAt`. Requirements and score are empty until `ready`. Stored judgments are re-checked against the current lines on every GET, and the score is recomputed. |
 | POST | `/api/v1/jobs/{id}/read` | `202`. Reads the saved text again, replaces the requirements (answers are cleared), and matches again. `409 CONFLICT` while it is reading or matching. `429` as above. |
@@ -142,6 +143,7 @@ Signed-in only. Another account's posting or requirement id returns `404 NOT_FOU
 | GET | `/api/v1/jobs/{id}/report.txt` | `200` `text/plain` report for sharing: score, each factor with its weight and value, both formulas, the crediting rules, every requirement with its status, weight, credit, strength, each part with its label, reason, and cited lines (and whether each line is confirmed), and the posting quote, then the posting text. `409` until the posting is `ready`. |
 | GET | `/api/v1/jobs/{id}/report.pdf` | `200` `application/pdf` (inline, `vettyou-job-match-report.pdf`) with the same lines. Characters Helvetica cannot draw print as `?`. `409` until `ready`. |
 | GET | `/api/v1/jobs/{id}/posting.md` | `200` `text/markdown` attachment `job.md` with the saved posting text. Available as soon as the paste is stored. `404` for another account. |
+| GET | `/api/v1/jobs/{id}/structured.md` | `200` `text/markdown` attachment `job-structured.md`. Headings are copied from the saved text and from requirement quotes. A heading is omitted when the posting does not state it. This does not replace `posting.md`. `404` for another account. |
 | DELETE | `/api/v1/jobs/{id}/requirements/{requirementId}` | `200` the updated posting without that requirement ("not a real requirement"). |
 | DELETE | `/api/v1/jobs/{id}` | `204`. Removes the posting, its requirements, and its tailored resumes. |
 
@@ -200,12 +202,14 @@ Signed-in only. Another account's posting or resume id returns `404 NOT_FOUND`, 
 | Method | Path | Result |
 | --- | --- | --- |
 | POST | `/api/v1/jobs/{postingId}/resumes` | No body. `201` the new version (below). `409` while the posting is reading or matching, after it failed, or when another build saved the same version number at the same moment. |
-| GET | `/api/v1/jobs/{postingId}/resumes` | `200` list of `{id, version, createdAt, total}`, newest first. |
+| GET | `/api/v1/jobs/{postingId}/resumes` | `200` list of `{id, version, createdAt, total, origin, tailorRunId, draftVersion}`, newest first. `origin` is `standard` or `ai`. |
 | GET | `/api/v1/jobs/{postingId}/resumes/{id}` | `200` the version exactly as built, with `stale` and `staleReasons` worked out now. |
+| GET | `/api/v1/jobs/{postingId}/resumes/{id}/evidence` | `200` `{resumeId, version, origin, printed, potential, note}`. Each bullet is `{section, entry, text, sources}`. Each source is `{kind, sourceId, label, quote, sourceVersion, status, setting, backs, reason}`. `quote` is the saved line. `sourceVersion` names the job write-up version, project file version, knowledge entry, or school record that holds it, looked up when the page is opened. `status` is `confirmed`, `unconfirmed`, `rejected`, or `theoretical`. `potential` lists unconfirmed matches that are not printed. `404` for another account. |
+| POST | `/api/v1/tailor-runs/{runId}/drafts/{version}/resume` | No body. Prints one AI draft as a new version with `origin: ai`. Java checks every bullet against the current saved lines again, renders the PDF, reads it back, and scores coverage with the same rules as a standard version. `201` the version. `409` when the run is not `ready`, the posting is not read, the saved lines changed since the draft was written, or a bullet cites a line that is not confirmed. `404` for another account's run or a missing draft. |
 | GET | `/api/v1/jobs/{postingId}/resumes/{id}/resume.pdf` | `200` `application/pdf`, inline, `<Name>-resume.pdf` (`resume.pdf` without a name), `Cache-Control: private, max-age=3600`. The bytes match `pdfSha256`. |
 | GET | `/api/v1/jobs/{postingId}/resumes/{id}/preview.png` | `200` `image/png` of page 1 at 100 DPI, rendered from the same PDF. Same cache header. |
 
-A version is `{id, postingId, version, template: "ats-first", createdAt, postingTitle, postingCompany, stale, staleReasons, score, evidenceTotal, evidenceTotalIfConfirmed, requirements, readability, checks, lines, leftOff, toConfirm, skills, skillsLeftOff, suggestions, workOn, document, plainText, pages, pdfSha256, highlights}`.
+A version is `{id, postingId, version, template: "ats-first", createdAt, postingTitle, postingCompany, stale, staleReasons, score, evidenceTotal, evidenceTotalIfConfirmed, requirements, readability, checks, lines, leftOff, toConfirm, skills, skillsLeftOff, suggestions, workOn, document, plainText, pages, pdfSha256, highlights, origin, tailorRunId, draftVersion}`. `tailorRunId` and `draftVersion` are null for a standard version.
 
 - `score` and `requirements` use the job match shapes above, counting only what the resume shows. `evidenceTotal` is the match page's score when the version was built.
 - `checks` are the 8 read-back checks `{key, label, passed, detail}`: `text`, `name`, `email`, `phone`, `headings`, `order`, `pages`, `characters`. `readability` is the share passed.
@@ -218,6 +222,28 @@ A version is `{id, postingId, version, template: "ats-first", createdAt, posting
 - `highlights` are the printed bullets that count toward the estimate, with boxes on the first-page PNG (`preview.png`, 850×1100 at 100 DPI, origin top-left): `{text, why, boxes: [{x, y, width, height}]}`. `why` names the posting parts that line shows. Empty when no scored line is on page 1.
 - `staleReasons` (plain sentences) are given when the posting was matched again, is being read again, failed, or when the profile, jobs, projects, schools, skills, or answers the version used changed.
 
+### Application package
+
+Signed-in only. Another account's posting or resume id returns `404`. Reading the package makes no model call, builds no version, and changes no status.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/v1/jobs/{postingId}/package?resume={id}` | `200` everything generated for the posting (below). `resume` is optional. Without it, the version frozen when the application was marked applied is used, otherwise the newest. |
+| GET | `/api/v1/jobs/{postingId}/package/missing.md` | `200` `text/markdown` attachment `Missing_Qualifications.md`: requirements the confirmed record does not show, grouped by reason, and unconfirmed matching lines. It says to add a line only if the person has done it. `409` before the posting is read. |
+| GET | `/api/v1/jobs/{postingId}/package.zip?resume={id}` | `200` `application/zip` with `Resume.pdf`, `Job.md` (structured), `Job_Original.md` (the exact saved text), `Compatibility_Report.pdf`, `Missing_Qualifications.md`, `Cover_Letter.md` only when the application froze an approved cover letter, and `SHA256SUMS.txt` for every other file. `409` before the posting is read or when no version exists. |
+
+A package is `{postingId, title, company, pay, status, error, reader, matcher, source, qualification, coverage, readability, versions, selectedResumeId, missing, unconfirmedMatches, interview, evidenceChanged, staleReasons, canRegenerate, aiAvailable, aiRun, application, coverLetter, aiUsage, documents, note}`.
+
+- `source` is `{sourceUrl, provider, externalJobId, postingVersion, retrievalMethod, contentHash}`.
+- `qualification` and `coverage` are `{name, total, explanation, score, version, origin}`. `qualification` is the posting against all confirmed evidence. `coverage` is what the selected version prints and adds a readability factor, so the two have different bases. `readability` is `{passed, total, pages, checks, explanation, version}`, a count of read-back checks, not a 0–100 score. `note` says these are Vettyou estimates, not an employer's ATS score or a hiring probability, and not before-and-after numbers.
+- `versions` are `{id, version, origin, createdAt, coverage, sent}`. `sent` marks the version frozen at applied.
+- `interview` is `{open, answered, dismissed, waiting, approved, rejected}`. `waiting` answers are candidates and do not count yet.
+- `canRegenerate` is true when the posting is read and either no version exists or the saved evidence changed since the newest version or the last match.
+- `aiRun` is the newest tailor run `{id, status, error, drafts, latestDraft, printed}`. `printed` lists drafts already printed as versions.
+- `application` is the draft or sent application `{id, status, snappedAt, sentResumeId, sentResumeVersion, sentScore}`.
+- `aiUsage` is this account's model calls for this posting (the generation shape under Operator capacity), or null.
+- `documents` are `{file, url, ready, note}`.
+
 ### Applications
 
 Signed-in only. Another account's application id returns `404 NOT_FOUND`. Status will later come from the mailbox; the UI does not take a manual status. Mail does not write these rows yet.
@@ -227,7 +253,7 @@ Signed-in only. Another account's application id returns `404 NOT_FOUND`. Status
 | GET | `/api/v1/applications` | `200` the caller's applications, newest created first. |
 | GET | `/api/v1/applications/summary` | `200` `{counts, unanswered, rejectionRate, note}`. `counts` has every status, including zeros. `unanswered` is the `no_reply` count. `rejectionRate` is rejected divided by rejected + moving forward + interview + offer + withdrawn, as a whole percent, or null when that denominator is 0. Draft, applied, and no reply are not in the denominator. `note` says the counts are statuses the account saved and do not show why an employer decided. Another account's counts are not included. |
 | POST | `/api/v1/applications/history` | Body `{jobs:[{company, jobTitle, location, workArrangement, salaryMin, salaryMax, salaryCurrency, salaryUnit, employmentType, jobDescription, technicalRequirements, preferredQualifications, source, descriptionCompleteness}]}`. `200` `{imported, skipped, applications}`. Copies only stated titles, companies, salaries, and posting text into a ready posting plus a `draft` application. Skips missing titles, `reference only` rows, and duplicates. Does not run a read/match and does not change the profile. Another account cannot see the created rows. `422` when `jobs` is empty or longer than 100. |
-| POST | `/api/v1/applications` | `201` the saved row and its first status event. `422` when the title is missing or `status` is not one of the values below. A `postingId` that is not the caller's posting returns `404`. Optional `coverLetterId` is stored only when status is `applied` and the id is this account's cover letter that is not rejected. Another account's id is `404`. A different source type, or a rejected letter, is `422` on `coverLetterId`. |
+| POST | `/api/v1/applications` | `201` the saved row and its first status event. `422` when the title is missing or `status` is not one of the values below. A `postingId` that is not the caller's posting returns `404`. `409` when that posting already has an application; open the existing one instead. Optional `coverLetterId` is stored only when status is `applied` and the id is this account's cover letter that is not rejected. Another account's id is `404`. A different source type, or a rejected letter, is `422` on `coverLetterId`. |
 | PUT | `/api/v1/applications/{id}` | `200`. A changed status adds an event. Same `422` / `404` rules. |
 | DELETE | `/api/v1/applications/{id}` | `204`. |
 
@@ -249,7 +275,9 @@ Signed-in only, and only when the account email is listed in `VETTYOU_OPS_VIEWER
 | Method | Path | Result |
 | --- | --- | --- |
 | GET | `/api/v1/ops` | `200` queue, process, pool, and permit readings. `401` when signed out. `404` when the account is not a viewer. |
-| GET | `/api/v1/ops/ai` | `200` `{priceVersion, note, calls, failed, promptTokens, completionTokens, estimatedCostMicros, retries, validationFailures, steps, recent}`. `steps` groups calls by prompt version. That version is the step name. `recent` is the latest 20 calls. No prompt, answer, or user id. Totals are a SQL aggregate, not a load of every row. `note` says the cost is an estimate, not an invoice. Same `401` / `404` rule as `/api/v1/ops`. |
+| GET | `/api/v1/ops/ai` | `200` `{priceVersion, note, calls, failed, promptTokens, completionTokens, estimatedCostMicros, retries, validationFailures, steps, recent, generations}`. `steps` groups calls by prompt version. That version is the step name. `recent` is the latest 20 calls. No prompt, answer, or user id. Totals are a SQL aggregate, not a load of every row. `note` says the cost is an estimate, not an invoice. Same `401` / `404` rule as `/api/v1/ops`. |
+
+`generations` are the 20 most recent postings with model calls, across accounts and without an account id: `{postingId, tailorRuns, calls, failed, promptTokens, completionTokens, estimatedCostMicros, embeddingCostMicros, retryCostMicros, retries, validationFailures, modelMs, spanMs, firstAt, lastAt, stages}`. `retryCostMicros` is the cost of calls that needed a retry. `spanMs` runs from the first call's start to the last call's end. Each stage is `{stage, calls, promptTokens, completionTokens, estimatedCostMicros, modelMs, validationFailures}`. Stages are `posting_read`, `evidence_match`, `tailor_match`, `tailor_write`, and `tailor_review`. Calls made before V25 have no posting and no stage.
 
 ### Mailbox
 
@@ -274,8 +302,11 @@ Signed-in only. Another account's posting or run id returns `404`. This run is s
 
 | Method | Path | Result |
 | --- | --- | --- |
-| POST | `/api/v1/jobs/{id}/tailor-runs` | `202` a run with `status: analyzing`. The page polls `GET`. |
+| POST | `/api/v1/jobs/{id}/tailor-runs` | `202` a run with `status: analyzing`. When a run for this posting is still analyzing, writing, or reviewing, that run is returned and nothing new starts. When the posting was read by the model, its saved requirements are reused instead of reading the posting again. The page polls `GET`. |
+| GET | `/api/v1/jobs/{id}/tailor-runs/latest` | `200` the newest run for this posting, or `204` when there is none. |
 | GET | `/api/v1/tailor-runs/{id}` | `200` `{id, postingId, status, error, matches, drafts, createdAt, updatedAt}`. `matches` is the requirement table. `drafts` is empty until a draft exists. |
+| POST | `/api/v1/tailor-runs/{id}/cancel` | `200`. Stops a working run and keeps what finished: drafts that exist leave it `ready`, a finished match leaves it `matched`, and a run still analyzing becomes `failed` with a message. `409` when the run is not working. |
+| POST | `/api/v1/tailor-runs/{id}/retry` | `202`. Only for a `failed` run. It resumes from the last finished step: `ready` with existing drafts, `matched` with a finished match, otherwise a new analysis. `409` otherwise. |
 | POST | `/api/v1/tailor-runs/{id}/drafts` | `202` only when `status` is `matched`. Writes, reviews, and revises up to two times. `409` otherwise. |
 | PUT | `/api/v1/tailor-runs/{id}/drafts` | Body `{bullets:[{employer, title, dates, text, sourceIds}]}`. `200` a new manual version when `status` is `ready`. `422` when a bullet changes employer, title, dates, or adds a number the cited line does not contain. |
 | POST | `/api/v1/tailor-runs/{id}/drafts/{version}/review` | `202` reviews that version only and rescores it. Does not write another draft. |

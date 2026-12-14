@@ -119,6 +119,22 @@ export function postingMarkdownUrl(id: string): string {
   return `/api/v1/jobs/${id}/posting.md`;
 }
 
+export function structuredPostingUrl(id: string): string {
+  return `/api/v1/jobs/${id}/structured.md`;
+}
+
+export interface JobImport {
+  outcome: 'reading' | 'duplicate' | 'paste_required';
+  posting: JobPostingSummary | null;
+  duplicate: boolean;
+  postingVersion: number;
+  provider: string;
+  sourceUrl: string;
+  canonicalUrl: string;
+  externalJobId: string;
+  message: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class JobPostingApi {
   private readonly http = inject(HttpClient);
@@ -127,8 +143,12 @@ export class JobPostingApi {
     return this.http.get<JobPostingSummary[]>('/api/v1/jobs');
   }
 
-  create(body: string): Observable<JobPostingSummary> {
-    return this.http.post<JobPostingSummary>('/api/v1/jobs', { body });
+  create(body: string, sourceUrl = ''): Observable<JobPostingSummary> {
+    return this.http.post<JobPostingSummary>('/api/v1/jobs', sourceUrl ? { body, sourceUrl } : { body });
+  }
+
+  fromUrl(url: string): Observable<JobImport> {
+    return this.http.post<JobImport>('/api/v1/jobs/from-url', { url });
   }
 
   get(id: string): Observable<JobPosting> {

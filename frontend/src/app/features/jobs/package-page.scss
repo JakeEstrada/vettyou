@@ -1,0 +1,195 @@
+@use "../../../styles/detail";
+
+.page {
+  max-width: 72rem;
+}
+
+.company {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.notice {
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--color-copper);
+  font-size: 0.9rem;
+}
+
+.notice p,
+.notice ul {
+  margin: 0.25rem 0;
+}
+
+.measures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 900px) {
+  .measures {
+    grid-template-columns: 1fr;
+  }
+}
+
+.measure {
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+}
+
+.measure h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.number {
+  margin: 0.4rem 0 0;
+  font-size: 2.4rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--color-copper);
+}
+
+.label {
+  margin: 0 0 var(--space-1);
+  font-weight: 560;
+}
+
+.explain,
+.formula {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.read-checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.read-checks li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+
+.read-checks .mark {
+  color: var(--color-copper);
+}
+
+.read-checks .failed .mark {
+  color: var(--color-danger);
+}
+
+.read-checks .detail {
+  display: block;
+  color: var(--color-muted);
+}
+
+.modes {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+}
+
+.modes label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.modes strong {
+  display: block;
+}
+
+.modes .disabled {
+  opacity: 0.6;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: var(--space-1) 0;
+}
+
+.drafts li,
+.versions li,
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.versions li.current {
+  border-left: 3px solid var(--color-copper);
+  padding-left: 0.5rem;
+}
+
+.lines {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+
+.lines .text {
+  margin: 0;
+}
+
+.lines .why {
+  margin: 0.2rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.lines summary {
+  cursor: pointer;
+}
+
+.lines summary .hint {
+  display: block;
+  margin: 0.2rem 0 0;
+}
+
+.proof {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.5rem 0 0.5rem 1rem;
+  font-size: 0.85rem;
+}
+
+.proof div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.proof dt {
+  color: var(--color-muted);
+}
+
+.proof dd {
+  margin: 0;
+}
+
+.back-item {
+  display: inline-block;
+  margin-right: 0.5rem;
+}
+
+.importance {
+  margin-left: 0.3rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}

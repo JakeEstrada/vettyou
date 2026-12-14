@@ -12,4 +12,8 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID> 
 
 	Optional<Application> findByIdAndUserId(UUID id, UUID userId);
 
+	boolean existsByUserIdAndPostingId(UUID userId, UUID postingId);
+
+	Optional<Application> findFirstByUserIdAndPostingIdOrderByCreatedAtAsc(UUID userId, UUID postingId);
+
 }

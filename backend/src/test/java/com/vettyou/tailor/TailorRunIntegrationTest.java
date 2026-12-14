@@ -62,6 +62,9 @@ class TailorRunIntegrationTest {
 	@Autowired
 	private EvidenceCatalog evidence;
 
+	@Autowired
+	private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
 	@MockitoBean
 	private OpenAiClient ai;
 
@@ -72,6 +75,7 @@ class TailorRunIntegrationTest {
 		when(ai.enabled()).thenReturn(true);
 		when(ai.embeddingsEnabled()).thenReturn(true);
 		when(ai.model()).thenReturn("test-model");
+		when(ai.embeddingModel()).thenReturn("text-embedding-3-small");
 		when(ai.embed(any())).thenAnswer(invocation -> {
 			List<String> inputs = invocation.getArgument(0);
 			float[][] vectors = new float[inputs.size()][];
@@ -149,6 +153,142 @@ class TailorRunIntegrationTest {
 		assertThat(ready.get("drafts").get(1).get("records").get("required").get("possible").asDouble()).isEqualTo(3);
 		assertThat(ready.get("drafts").get(0).get("findings").toString()).contains("omitted");
 		assertThat(ready.get("drafts").get(0).get("findings").toString()).contains("unsupported");
+
+		waitForResume(owner, postingId);
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/drafts/2/resume").with(csrf()).session(other))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/drafts/9/resume").with(csrf()).session(owner))
+			.andExpect(status().isNotFound());
+		MvcResult printed = mvc.perform(post("/api/v1/tailor-runs/" + runId + "/drafts/2/resume").with(csrf())
+			.session(owner))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.origin").value("ai"))
+			.andExpect(jsonPath("$.tailorRunId").value(runId))
+			.andExpect(jsonPath("$.draftVersion").value(2))
+			.andExpect(jsonPath("$.score.label").value(org.hamcrest.Matchers.containsString("Vettyou")))
+			.andReturn();
+		JsonNode aiVersion = json.readTree(printed.getResponse().getContentAsString());
+		String aiResumeId = aiVersion.get("id").asString();
+		assertThat(aiVersion.get("plainText").asString()).contains("Wrote design docs for the team before each release.");
+		assertThat(aiVersion.get("plainText").asString()).doesNotContain("Elasticsearch");
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/resumes/" + aiResumeId + "/resume.pdf").session(owner))
+			.andExpect(status().isOk());
+
+		MvcResult shown = mvc.perform(get("/api/v1/jobs/" + postingId + "/resumes/" + aiResumeId + "/evidence")
+			.session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.origin").value("ai"))
+			.andReturn();
+		JsonNode trail = json.readTree(shown.getResponse().getContentAsString());
+		assertThat(trail.get("printed")).hasSize(2);
+		for (JsonNode bullet : trail.get("printed")) {
+			assertThat(bullet.get("sources")).isNotEmpty();
+			JsonNode proof = bullet.get("sources").get(0);
+			assertThat(proof.get("status").asString()).isEqualTo("confirmed");
+			assertThat(proof.get("sourceVersion").asString()).contains("Job write-up version 1");
+			assertThat(proof.get("quote").asString()).isNotBlank();
+		}
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/resumes/" + aiResumeId + "/evidence").session(other))
+			.andExpect(status().isNotFound());
+
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/package").session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.aiAvailable").value(true))
+			.andExpect(jsonPath("$.aiRun.id").value(runId))
+			.andExpect(jsonPath("$.aiRun.printed[0]").value(2))
+			.andExpect(jsonPath("$.coverage.origin").value("ai"))
+			.andExpect(jsonPath("$.versions[0].origin").value("ai"));
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/tailor-runs/latest").session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.id").value(runId));
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/tailor-runs/latest").session(other))
+			.andExpect(status().isNotFound());
+
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/cancel").with(csrf()).session(owner))
+			.andExpect(status().isConflict());
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/retry").with(csrf()).session(owner))
+			.andExpect(status().isConflict());
+		jdbc.update("update tailor_runs set status = 'writing' where id = ?", UUID.fromString(runId));
+		mvc.perform(post("/api/v1/jobs/" + postingId + "/tailor-runs").with(csrf()).session(owner))
+			.andExpect(status().isAccepted())
+			.andExpect(jsonPath("$.id").value(runId))
+			.andExpect(jsonPath("$.status").value("writing"));
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/cancel").with(csrf()).session(other))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/cancel").with(csrf()).session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("ready"))
+			.andExpect(jsonPath("$.drafts.length()").value(2));
+		jdbc.update("update tailor_runs set status = 'failed', error = 'Timed out' where id = ?",
+				UUID.fromString(runId));
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/retry").with(csrf()).session(other))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/retry").with(csrf()).session(owner))
+			.andExpect(status().isAccepted())
+			.andExpect(jsonPath("$.status").value("ready"))
+			.andExpect(jsonPath("$.drafts.length()").value(2));
+		Integer runs = jdbc.queryForObject("select count(*) from tailor_runs where posting_id = ?", Integer.class,
+				UUID.fromString(postingId));
+		assertThat(runs).isEqualTo(1);
+	}
+
+	@Test
+	void aDraftCitingAnUnconfirmedLineIsNotPrinted() throws Exception {
+		AtomicReference<String> claimLine = new AtomicReference<>("none");
+		when(ai.enabled()).thenReturn(true);
+		when(ai.embeddingsEnabled()).thenReturn(false);
+		when(ai.model()).thenReturn("test-model");
+		when(ai.embeddingModel()).thenReturn("text-embedding-3-small");
+		when(ai.structured(anyString(), anyString(), anyString(), any())).thenAnswer(invocation -> {
+			String schema = invocation.getArgument(2);
+			return json.readTree(switch (schema) {
+				case "job_analysis" -> """
+						{"requirements":[{"group":"required","text":"Kubernetes","quote":"Kubernetes"}]}
+						""";
+				case "evidence_map" -> """
+						{"matches":[{"requirementId":"R1","support":"supported","explanation":"The project names it.","evidence":[{"sourceId":"%s","text":"Kubernetes"}]}]}
+						""".formatted(claimLine.get());
+				case "resume_draft" -> """
+						{"bullets":[{"employer":"","title":"Pantry","dates":"","text":"Deployed on Kubernetes.","sourceIds":["%s"]}]}
+						""".formatted(claimLine.get());
+				case "draft_review" -> "{\"overlookedEvidence\":false,\"findings\":[]}";
+				default -> "{\"title\":\"Platform Engineer\",\"company\":\"Contoso\",\"requirements\":[]}";
+			});
+		});
+		MockHttpSession owner = register("tailor-unconfirmed-" + UUID.randomUUID() + "@example.com");
+		mvc.perform(post("/api/v1/projects/import").with(csrf())
+			.session(owner)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"fileName\":\"README.md\",\"body\":\"# Pantry\\nDeployed on Kubernetes.\"}"))
+			.andExpect(status().isCreated());
+		for (SourceLine line : evidence.lines(userId(owner))) {
+			if ("project".equals(line.kind()) && line.text().contains("Kubernetes")) {
+				claimLine.set(line.id());
+			}
+		}
+		assertThat(claimLine.get()).isNotEqualTo("none");
+		MvcResult createdJob = mvc.perform(post("/api/v1/jobs").with(csrf())
+			.session(owner)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(java.util.Map.of("body", "Platform Engineer at Contoso\nRequired: Kubernetes"))))
+			.andExpect(status().isAccepted())
+			.andReturn();
+		String postingId = json.readTree(createdJob.getResponse().getContentAsString()).get("id").asString();
+		MvcResult started = mvc.perform(post("/api/v1/jobs/" + postingId + "/tailor-runs").with(csrf()).session(owner))
+			.andExpect(status().isAccepted())
+			.andReturn();
+		String runId = json.readTree(started.getResponse().getContentAsString()).get("id").asString();
+		waitFor(owner, runId, "matched");
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/drafts").with(csrf()).session(owner))
+			.andExpect(status().isAccepted());
+		waitFor(owner, runId, "ready");
+		mvc.perform(post("/api/v1/tailor-runs/" + runId + "/drafts/1/resume").with(csrf()).session(owner))
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("not confirmed")));
+		Integer aiVersions = jdbc.queryForObject(
+				"select count(*) from tailored_resumes where posting_id = ? and origin = 'ai'", Integer.class,
+				UUID.fromString(postingId));
+		assertThat(aiVersions).isZero();
 	}
 
 	private static String nearestText(JsonNode run, String requirement) {
@@ -191,6 +331,19 @@ class TailorRunIntegrationTest {
 			Thread.sleep(50);
 		}
 		throw new AssertionError("Run did not reach " + status);
+	}
+
+	private void waitForResume(MockHttpSession session, String postingId) throws Exception {
+		for (int i = 0; i < 100; i++) {
+			MvcResult result = mvc.perform(get("/api/v1/jobs/" + postingId + "/resumes").session(session))
+				.andExpect(status().isOk())
+				.andReturn();
+			if (!json.readTree(result.getResponse().getContentAsString()).isEmpty()) {
+				return;
+			}
+			Thread.sleep(50);
+		}
+		throw new AssertionError("The standard version was not built");
 	}
 
 	private UUID userId(MockHttpSession session) throws Exception {

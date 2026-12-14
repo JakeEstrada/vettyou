@@ -14,6 +14,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import com.vettyou.ai.AiActor;
 import com.vettyou.ai.OpenAiClient;
 import com.vettyou.matching.Judgments;
 import com.vettyou.matching.MatchService;
@@ -112,14 +113,20 @@ public class JobReadWorker {
 		}
 		try {
 			if (JobPosting.READING.equals(posting.getStatus())) {
-				JobReader.Result result = reader.read(posting.getBody());
+				JobReader.Result result;
+				try (AiActor.Pinned pinned = AiActor.pin(posting.getUserId(), postingId, null, "posting_read")) {
+					result = reader.read(posting.getBody());
+				}
 				transactions.executeWithoutResult(status -> saveRead(postingId, result));
 			}
 			Matching work = transactions.execute(status -> {
 				store.ensureParts(postingId);
 				return new Matching(role(postings.findById(postingId).orElse(posting)), store.inputs(postingId));
 			});
-			Judgments judgments = matching.judge(posting.getUserId(), work.role(), work.inputs());
+			Judgments judgments;
+			try (AiActor.Pinned pinned = AiActor.pin(posting.getUserId(), postingId, null, "evidence_match")) {
+				judgments = matching.judge(posting.getUserId(), work.role(), work.inputs());
+			}
 			transactions.executeWithoutResult(status -> saveMatch(postingId, judgments));
 			buildResumeQuietly(posting.getUserId(), postingId);
 		}

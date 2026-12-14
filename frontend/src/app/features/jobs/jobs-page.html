@@ -1,8 +1,9 @@
 <section class="page" aria-labelledby="jobs-heading">
   <h1 id="jobs-heading">Job match</h1>
   <p class="lede">
-    Paste a job posting. We split each requirement into its parts, look for your own lines that show each part, and
-    give a Vettyou estimate.
+    Paste a job URL or the job description. Vettyou reads a public Greenhouse, Lever, or JobPosting page. LinkedIn,
+    Indeed, and Workday ask you to paste the description. The result is a Vettyou estimate, a tailored resume, and a
+    draft application.
   </p>
   @if (missing()) {
     <p class="lede"><a routerLink="/login">Log in</a> to match a job.</p>
@@ -11,11 +12,12 @@
   } @else {
     <form class="form wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label>
-        Job posting
+        Job posting URL
+        <input type="url" formControlName="url" autocomplete="off" placeholder="https://" />
+      </label>
+      <label>
+        Job description
         <textarea formControlName="body" class="posting" placeholder="Paste the whole posting here"></textarea>
-        @if (form.controls.body.touched && form.controls.body.errors?.['required']) {
-          <span class="field-error">Paste the job posting.</span>
-        }
         @if (form.controls.body.errors?.['maxlength']) {
           <span class="field-error">That posting is too long. Keep it under 60,000 characters.</span>
         }
@@ -28,10 +30,26 @@
         Your saved job, project, and school lines are then sent to OpenAI to find the ones that show each part. Your
         name and contact details are not sent, and every quote it returns is checked word for word.
       </p>
+      <fieldset class="modes">
+        <legend>Resume</legend>
+        <label>
+          <input type="radio" value="standard" formControlName="mode" />
+          <span><strong>Standard</strong>: your saved lines, picked and ordered by Vettyou's rules, word for word.</span>
+        </label>
+        <label>
+          <input type="radio" value="ai" formControlName="mode" />
+          <span>
+            <strong>AI-enhanced</strong>: a model rewrites your saved lines for this posting and a second pass reviews
+            them. You choose which draft to print. Costs model calls.
+          </span>
+        </label>
+      </fieldset>
       @if (formError()) {
         <p class="form-error" role="alert">{{ formError() }}</p>
       }
-      <button type="submit" [disabled]="sending()">{{ sending() ? 'Sending…' : 'Read posting' }}</button>
+      <button type="submit" [disabled]="sending()">
+        {{ sending() ? 'Sending…' : 'Generate Application Package' }}
+      </button>
     </form>
 
     @if (postings().length > 0) {

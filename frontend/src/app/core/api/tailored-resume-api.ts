@@ -17,7 +17,7 @@ export type LineReason = '' | 'space' | 'not_needed' | 'too_long' | 'note' | 'co
 
 /** One of the person's own lines and what it does for this posting. */
 export interface ResumeLine {
-  kind: 'job' | 'project';
+  kind: 'job' | 'project' | 'knowledge' | 'school';
   sourceId: string;
   label: string;
   text: string;
@@ -91,11 +91,48 @@ export const PREVIEW_WIDTH = 850;
 
 export const PREVIEW_HEIGHT = 1100;
 
+/** `standard` is built by Vettyou's rules; `ai` prints a reviewed AI draft. Both are checked by the same Java code. */
+export type ResumeOrigin = 'standard' | 'ai';
+
 export interface TailoredResumeSummary {
   id: string;
   version: number;
   createdAt: string;
   total: number | null;
+  origin: ResumeOrigin;
+  tailorRunId: string | null;
+  draftVersion: number | null;
+}
+
+/** Where one printed bullet came from, resolved when it is shown. */
+export interface EvidenceProof {
+  kind: ResumeLine['kind'];
+  sourceId: string;
+  label: string;
+  quote: string;
+  sourceVersion: string;
+  status: 'confirmed' | 'unconfirmed' | 'rejected' | 'theoretical';
+  setting: string;
+  backs: LineBacking[];
+  reason: string;
+}
+
+export interface EvidenceBullet {
+  section: string;
+  entry: string;
+  text: string;
+  sources: EvidenceProof[];
+}
+
+export interface ResumeEvidence {
+  resumeId: string;
+  version: number;
+  origin: ResumeOrigin;
+  /** Bullets printed on the PDF. */
+  printed: EvidenceBullet[];
+  /** Matches that stay off the resume until the person confirms them. */
+  potential: EvidenceBullet[];
+  note: string;
 }
 
 /** One saved version, exactly as built. It never changes; building again makes a new version. */
@@ -131,6 +168,9 @@ export interface TailoredResume {
   pdfSha256: string;
   /** Printed bullets that count toward the estimate, with boxes on `preview.png`. */
   highlights: ResumeHighlight[];
+  origin: ResumeOrigin;
+  tailorRunId: string | null;
+  draftVersion: number | null;
 }
 
 export function resumeFileUrl(postingId: string, id: string, file: 'resume.pdf' | 'preview.png'): string {
@@ -152,5 +192,15 @@ export class TailoredResumeApi {
   /** Builds and saves a new version from the person's current data. */
   build(postingId: string): Observable<TailoredResume> {
     return this.http.post<TailoredResume>(`/api/v1/jobs/${postingId}/resumes`, null);
+  }
+
+  /** The saved line, source version, and confirmation status behind every printed bullet. */
+  evidence(postingId: string, id: string): Observable<ResumeEvidence> {
+    return this.http.get<ResumeEvidence>(`/api/v1/jobs/${postingId}/resumes/${id}/evidence`);
+  }
+
+  /** Prints one reviewed AI draft as a new version. Java checks every bullet against the saved lines again. */
+  printDraft(runId: string, draftVersion: number): Observable<TailoredResume> {
+    return this.http.post<TailoredResume>(`/api/v1/tailor-runs/${runId}/drafts/${draftVersion}/resume`, null);
   }
 }

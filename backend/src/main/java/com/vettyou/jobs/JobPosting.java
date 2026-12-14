@@ -52,6 +52,30 @@ public class JobPosting {
 	@Column(name = "matched_at")
 	private Instant matchedAt;
 
+	@Column(name = "source_url", nullable = false)
+	private String sourceUrl;
+
+	@Column(name = "canonical_url", nullable = false)
+	private String canonicalUrl;
+
+	@Column(nullable = false)
+	private String provider;
+
+	@Column(name = "external_job_id", nullable = false)
+	private String externalJobId;
+
+	@Column(name = "content_hash", nullable = false)
+	private String contentHash;
+
+	@Column(name = "retrieved_at")
+	private Instant retrievedAt;
+
+	@Column(name = "retrieval_method", nullable = false)
+	private String retrievalMethod;
+
+	@Column(name = "posting_version", nullable = false)
+	private int postingVersion;
+
 	@Column(nullable = false)
 	private String error;
 
@@ -73,6 +97,7 @@ public class JobPosting {
 		posting.reader = "";
 		posting.matcher = "";
 		posting.evidenceHash = "";
+		posting.clearSource();
 		posting.startReading();
 		return posting;
 	}
@@ -87,9 +112,36 @@ public class JobPosting {
 		posting.reader = "history";
 		posting.matcher = "";
 		posting.evidenceHash = "";
+		posting.clearSource();
 		posting.status = READY;
 		posting.error = "";
 		return posting;
+	}
+
+	void clearSource() {
+		sourceUrl = "";
+		canonicalUrl = "";
+		provider = "";
+		externalJobId = "";
+		contentHash = "";
+		retrievedAt = null;
+		retrievalMethod = "";
+		postingVersion = 1;
+	}
+
+	void hashed(String hash) {
+		contentHash = hash == null ? "" : hash;
+	}
+
+	void sourced(JobLink link, String hash, int version, String method, Instant retrieved) {
+		sourceUrl = link.sourceUrl();
+		canonicalUrl = link.canonical();
+		provider = link.provider();
+		externalJobId = link.externalJobId();
+		contentHash = hash;
+		retrievedAt = retrieved;
+		retrievalMethod = method == null ? "" : method;
+		postingVersion = version;
 	}
 
 	void startReading() {
@@ -187,6 +239,34 @@ public class JobPosting {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	public String getSourceUrl() {
+		return sourceUrl;
+	}
+
+	public String getCanonicalUrl() {
+		return canonicalUrl;
+	}
+
+	public String getProvider() {
+		return provider;
+	}
+
+	public String getExternalJobId() {
+		return externalJobId;
+	}
+
+	public String getContentHash() {
+		return contentHash;
+	}
+
+	public int getPostingVersion() {
+		return postingVersion;
+	}
+
+	public String getRetrievalMethod() {
+		return retrievalMethod;
 	}
 
 }

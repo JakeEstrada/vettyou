@@ -236,7 +236,9 @@ describe('JobMatchPage', () => {
     expect(text).toContain('“Owned systems from requirements discovery”');
     expect(text).toContain('not confirmed yet');
     expect(text).toContain('Download job.md');
+    expect(text).toContain('Download structured job.md');
     expect(element.querySelector('a[href="/api/v1/jobs/jp1/posting.md"]')).toBeTruthy();
+    expect(element.querySelector('a[href="/api/v1/jobs/jp1/structured.md"]')).toBeTruthy();
     expect(text).not.toContain('ATS score:');
 
     const meets = Array.from(element.querySelectorAll('button')).filter((button) =>
@@ -244,8 +246,10 @@ describe('JobMatchPage', () => {
     );
     expect(meets.map((button) => button.textContent)).toEqual([expect.stringContaining('Authorized to work in the US')]);
     expect(Array.from(element.querySelectorAll('.share a')).map((link) => link.getAttribute('href'))).toEqual([
+      '/jobs/jp1/package',
       '/jobs/jp1/resume',
       '/jobs/jp1/tailor',
+      '/jobs/jp1/interview',
       '/jobs/jp1/report',
     ]);
     http.verify();

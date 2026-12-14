@@ -32,8 +32,9 @@ For a resume-oriented brief of the stack, architecture, and skills this repo dem
 | --- | --- |
 | **Evidence library** | Enter experience in your own words, upload project READMEs, approve or reject extracted claims with source quotes |
 | **Resume Studio** | Generate a base resume from approved evidence only, switch templates, preview and export PDF |
-| **Job Analyzer** | Paste a job posting, extract required vs preferred qualifications with quotes from the original text |
+| **Job Analyzer** | Paste a job URL or description. Greenhouse, Lever, and JobPosting JSON-LD can be read. LinkedIn, Indeed, and Workday ask for a paste. Requirements keep quotes from the saved text |
 | **Tailoring** | Build a job-specific resume from true bullets, with an explainable match score and two recommendation lists |
+| **Application package** | One page per posting: Standard or AI-enhanced versions, qualification match, resume coverage, and PDF readability shown separately, Show evidence for each bullet, rematch after an approved answer, and a ZIP of every file |
 | **Application tracker** | Track status, notes, the exact PDF sent, and the score at send time |
 | **Mailbox connect** | IMAP (Namecheap Private Email). Applied/rejected is saved only after you confirm a message |
 | **Insights** *(later)* | Outcome counts and recurring skill gaps, always with sample sizes |

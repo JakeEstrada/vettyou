@@ -266,7 +266,7 @@ Further templates: data-driven library. Templates may control optional photo and
 ## 6. Feature C — job description intelligence engine
 
 ### Input and storage
-Accept pasted job-description text. Store the exact posting separately from AI interpretations. Optional pasted outside review is stored as a separate document, never merged into source posting and never treated as evidence about the applicant. Create an application even if company is missing; use the job title/placeholder and ask for the employer later.
+Accept a job URL or pasted job-description text. Store the exact retrieved or pasted posting separately from AI interpretations. A Greenhouse or Lever public API, or JobPosting JSON-LD on an employer page, may supply that text. LinkedIn, Indeed, and Workday are not fetched; the URL is kept and the person pastes the description. A private address, a blocked page, or a page without a job description does not become invented text. The same account and the same normalized URL do not start another read when the text is unchanged. A changed posting is a new version and does not overwrite the previous row. Optional pasted outside review is stored as a separate document, never merged into source posting and never treated as evidence about the applicant. Create an application even if company is missing; use the job title/placeholder and ask for the employer later. A new posting opens a draft and is not marked applied.
 
 ### Structured extraction
 Use an LLM to propose structured JSON in an explicit schema. Validate with JSON Schema / Java DTO validation. Use deterministic regex/rule extraction as cross-checks for hard fields such as salaries, job location, years, credentials, and modality, but avoid pretending regex alone understands the job.
@@ -497,6 +497,7 @@ Define DTO validation, authentication, scoping, rate limits, error codes, pagina
 4. **Resume Studio:** base resume content, template picker, live preview, edit, PDF export, source links.
 5. **Analyze Job:** pasted description, stored posting, parsed structured requirements, missing fields and corrections.
 6. **Tailor Resume:** role-to-evidence matrix, proposed content changes, score breakdown, missing vs hidden skills, preview, approve/export.
+   - **Application package** (`/jobs/{id}/package`): one page per posting. Standard or AI-enhanced generation. Qualification match, resume coverage, and PDF readability shown as three separate Vettyou estimates that are never presented as before-and-after numbers. Show evidence per printed bullet. Rematch and a new version after an approved answer, leaving the sent version and its frozen score untouched. A ZIP of every file. The owner's own model-call cost for that posting.
 7. **Applications:** filterable list with status, date, company, resume snapshot, and notes.
 8. **Application Details:** posting, resume at send time, match explanations, correspondence, history.
 9. **Mailbox:** opt-in connection, sync status, matched/unmatched messages, correction workflow.

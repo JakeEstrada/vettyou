@@ -10,7 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface TailoredResumeRepository extends JpaRepository<TailoredResume, UUID> {
 
-	@Query("select new com.vettyou.resumes.TailoredResumeSummary(r.id, r.version, r.createdAt, r.total) "
+	@Query("select new com.vettyou.resumes.TailoredResumeSummary(r.id, r.version, r.createdAt, r.total, r.origin, "
+			+ "r.tailorRunId, r.draftVersion) "
 			+ "from TailoredResume r where r.postingId = :postingId and r.userId = :userId order by r.version desc")
 	List<TailoredResumeSummary> summaries(@Param("postingId") UUID postingId, @Param("userId") UUID userId);
 

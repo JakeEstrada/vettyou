@@ -58,13 +58,25 @@ public class AiRun {
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
+	@Column(name = "posting_id")
+	private UUID postingId;
+
+	@Column(name = "tailor_run_id")
+	private UUID tailorRunId;
+
+	@Column(nullable = false)
+	private String stage;
+
 	protected AiRun() {
 	}
 
-	static AiRun record(UUID userId, AiObservation observation) {
+	static AiRun record(UUID userId, AiObservation observation, UUID postingId, UUID tailorRunId, String stage) {
 		AiRun run = new AiRun();
 		run.id = UUID.randomUUID();
 		run.userId = userId;
+		run.postingId = postingId;
+		run.tailorRunId = tailorRunId;
+		run.stage = stage == null ? "" : stage;
 		run.provider = "openai";
 		run.model = observation.model() == null ? "" : observation.model();
 		run.promptVersion = observation.promptVersion() == null ? "" : observation.promptVersion();
@@ -135,6 +147,18 @@ public class AiRun {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	public UUID getPostingId() {
+		return postingId;
+	}
+
+	public UUID getTailorRunId() {
+		return tailorRunId;
+	}
+
+	public String getStage() {
+		return stage;
 	}
 
 }

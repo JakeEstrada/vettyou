@@ -32,16 +32,28 @@ public class JobController {
 
 	private final JobService jobs;
 
-	public JobController(CurrentUser currentUser, JobService jobs) {
+	private final JobIngestion ingestion;
+
+	public JobController(CurrentUser currentUser, JobService jobs, JobIngestion ingestion) {
 		this.currentUser = currentUser;
 		this.jobs = jobs;
+		this.ingestion = ingestion;
 	}
 
 	@PostMapping
-	@ResponseStatus(HttpStatus.ACCEPTED)
-	public JobPostingSummary create(@AuthenticationPrincipal UserDetails principal,
+	public ResponseEntity<JobPostingSummary> create(@AuthenticationPrincipal UserDetails principal,
 			@Valid @RequestBody JobPostingRequest request) {
-		return jobs.create(currentUser.id(principal), request);
+		JobService.StartedPosting saved = jobs.create(currentUser.id(principal), request);
+		HttpStatus status = saved.started() ? HttpStatus.ACCEPTED : HttpStatus.OK;
+		return ResponseEntity.status(status).body(saved.summary());
+	}
+
+	@PostMapping("/from-url")
+	public ResponseEntity<JobImport> fromUrl(@AuthenticationPrincipal UserDetails principal,
+			@Valid @RequestBody JobUrlRequest request) {
+		JobImport result = ingestion.importUrl(currentUser.id(principal), request.url());
+		HttpStatus status = "reading".equals(result.outcome()) ? HttpStatus.ACCEPTED : HttpStatus.OK;
+		return ResponseEntity.status(status).body(result);
 	}
 
 	@GetMapping
@@ -76,6 +88,16 @@ public class JobController {
 		return ResponseEntity.ok()
 			.header(HttpHeaders.CONTENT_DISPOSITION,
 					ContentDisposition.attachment().filename("job.md").build().toString())
+			.body(body);
+	}
+
+	@GetMapping(value = "/{id}/structured.md", produces = "text/markdown;charset=UTF-8")
+	public ResponseEntity<String> structuredMarkdown(@AuthenticationPrincipal UserDetails principal,
+			@PathVariable UUID id) {
+		String body = jobs.structuredMarkdown(currentUser.id(principal), id);
+		return ResponseEntity.ok()
+			.header(HttpHeaders.CONTENT_DISPOSITION,
+					ContentDisposition.attachment().filename("job-structured.md").build().toString())
 			.body(body);
 	}
 

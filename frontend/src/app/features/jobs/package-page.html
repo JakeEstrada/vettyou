@@ -1,0 +1,403 @@
+<section class="page" aria-labelledby="package-heading">
+  <a class="back" routerLink="/jobs">← All postings</a>
+  @if (missing()) {
+    <h1 id="package-heading">Application package</h1>
+    <p class="lede">This posting was not found. <a routerLink="/login">Log in</a> or open it from your postings.</p>
+  } @else if (loading()) {
+    <h1 id="package-heading">Application package</h1>
+    <p class="lede" role="status">Loading…</p>
+  } @else if (pkg(); as p) {
+    <h1 id="package-heading">
+      {{ p.title || 'Application package' }}
+      @if (p.company) {
+        <span class="company">at {{ p.company }}</span>
+      }
+    </h1>
+    <p class="hint">
+      @if (p.source.sourceUrl) {
+        From <a [href]="p.source.sourceUrl" rel="noopener noreferrer" target="_blank">{{ p.source.sourceUrl }}</a>,
+      }
+      posting version {{ p.source.postingVersion }}, read by {{ p.reader || 'nothing yet' }}.
+      <a [routerLink]="['/jobs', p.postingId]">Requirement by requirement</a>
+    </p>
+
+    @if (busy()) {
+      <p class="notice" role="status">
+        {{ p.status === 'reading' ? 'Reading the posting…' : 'Checking your saved evidence against it…' }}
+        The resume is built when this finishes.
+      </p>
+    } @else if (p.status === 'failed') {
+      <p class="form-error" role="alert">{{ p.error || 'This posting could not be read.' }}</p>
+    }
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="section">
+      <h2>Scores</h2>
+      <p class="hint">{{ p.note }}</p>
+      <div class="measures">
+        <article class="measure" aria-labelledby="qualification-heading">
+          <h3 id="qualification-heading">Qualification match</h3>
+          <p class="number">{{ measureNumber(p.qualification) }}</p>
+          <p class="label">{{ p.qualification?.score?.label ?? 'Vettyou estimate' }}</p>
+          @if (p.qualification; as q) {
+            <p class="explain">{{ q.explanation }}</p>
+            <p class="formula">{{ q.score.formula }}</p>
+          }
+        </article>
+        <article class="measure" aria-labelledby="coverage-heading">
+          <h3 id="coverage-heading">Resume coverage</h3>
+          <p class="number">{{ measureNumber(p.coverage) }}</p>
+          <p class="label">
+            {{ p.coverage?.score?.label ?? 'Vettyou estimate' }}@if (p.coverage; as c) {, version {{ c.version }}
+              ({{ c.origin === 'ai' ? 'AI-enhanced' : 'standard' }})}
+          </p>
+          @if (p.coverage; as c) {
+            <p class="explain">{{ c.explanation }}</p>
+            <p class="formula">{{ c.score.formula }}</p>
+          } @else {
+            <p class="explain">No resume version has been built yet.</p>
+          }
+        </article>
+        <article class="measure" aria-labelledby="readability-heading">
+          <h3 id="readability-heading">PDF readability</h3>
+          @if (p.readability; as r) {
+            <p class="number">{{ r.passed }} of {{ r.total }}</p>
+            <p class="label">checks passed, version {{ r.version }}, {{ r.pages }} page{{ r.pages === 1 ? '' : 's' }}</p>
+            <p class="explain">{{ r.explanation }}</p>
+            <ul class="read-checks">
+              @for (check of r.checks; track check.key) {
+                <li [class.failed]="!check.passed">
+                  <span class="mark" aria-hidden="true">{{ check.passed ? '✓' : '✗' }}</span>
+                  <span>
+                    {{ check.label }}<span class="sr-only">: {{ check.passed ? 'passed' : 'failed' }}</span>
+                    @if (check.detail) {
+                      <span class="detail">{{ check.detail }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="number">Not checked yet</p>
+          }
+        </article>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>How to write this resume</h2>
+      <fieldset class="modes">
+        <legend>Generation mode</legend>
+        <label>
+          <input type="radio" value="standard" [formControl]="mode" />
+          <span>
+            <strong>Standard</strong>
+            Vettyou's rules pick and order your saved lines word for word. No model writes resume text.
+          </span>
+        </label>
+        <label [class.disabled]="!p.aiAvailable">
+          <input type="radio" value="ai" [formControl]="mode" [attr.disabled]="p.aiAvailable ? null : true" />
+          <span>
+            <strong>AI-enhanced</strong>
+            A model rewrites your saved lines for this posting and a second pass reviews them. Java checks every bullet
+            against the line it cites before it can print. This costs model calls.
+            @if (!p.aiAvailable) {
+              <em>Not configured on this server.</em>
+            }
+          </span>
+        </label>
+      </fieldset>
+
+      @if (mode.value === 'ai' && p.aiAvailable) {
+        <div class="ai-run" aria-live="polite">
+          @if (run(); as r) {
+            <p>
+              AI run: <span class="tag" [class.warn]="r.status === 'failed'">{{ r.status }}</span>
+              @if (r.drafts.length > 0) {
+                {{ r.drafts.length }} draft{{ r.drafts.length === 1 ? '' : 's' }} written.
+              }
+              <a [routerLink]="['/jobs', p.postingId, 'tailor']">Open the match table and drafts</a>
+            </p>
+            <div class="toolbar">
+              @if (runBusy()) {
+                <button type="button" class="btn ghost" [disabled]="working() !== ''" (click)="cancelAi()">
+                  {{ working() === 'cancel' ? 'Stopping…' : 'Stop this run' }}
+                </button>
+              }
+              @if (r.status === 'failed') {
+                <button type="button" class="btn" [disabled]="working() !== ''" (click)="retryAi()">
+                  {{ working() === 'retry' ? 'Retrying…' : 'Retry from the last finished step' }}
+                </button>
+              }
+              @if (r.status === 'matched') {
+                <button type="button" class="btn" [disabled]="working() !== ''" (click)="write()">
+                  {{ working() === 'write' ? 'Starting…' : 'Write and review drafts' }}
+                </button>
+              }
+            </div>
+            @if (r.status === 'ready' && r.drafts.length > 0) {
+              <ul class="list drafts">
+                @for (draft of r.drafts; track draft.version) {
+                  <li>
+                    <span>
+                      Draft {{ draft.version }}
+                      <span class="hint">{{ draft.origin }}, {{ draft.bullets.length }} bullets,
+                        {{ draft.findings.length }} review finding{{ draft.findings.length === 1 ? '' : 's' }}</span>
+                    </span>
+                    @if (printed(draft.version)) {
+                      <span class="tag">printed</span>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn small"
+                        [disabled]="working() !== ''"
+                        (click)="print(draft.version)"
+                      >
+                        {{ working() === 'print-' + draft.version ? 'Printing…' : 'Print as a resume version' }}
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <button type="button" class="btn" [disabled]="working() !== '' || p.status !== 'ready'" (click)="startAi()">
+              {{ working() === 'ai' ? 'Starting…' : 'Write an AI-enhanced version' }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="section">
+      <h2>Resume versions</h2>
+      @if (p.versions.length === 0) {
+        @if (p.status === 'ready') {
+          <p>No version has been built yet.</p>
+          <button type="button" class="btn" [disabled]="working() !== ''" (click)="build()">
+            {{ working() === 'build' ? 'Building…' : 'Build the standard version' }}
+          </button>
+        } @else {
+          <p>The first version is built once the posting is read.</p>
+        }
+      } @else {
+        <ul class="list versions">
+          @for (version of p.versions; track version.id) {
+            <li [class.current]="version.id === p.selectedResumeId">
+              <button
+                type="button"
+                class="btn ghost small"
+                [attr.aria-pressed]="version.id === p.selectedResumeId"
+                (click)="selectVersion(version.id)"
+              >
+                Version {{ version.version }}
+              </button>
+              <span class="tag">{{ version.origin === 'ai' ? 'AI-enhanced' : 'standard' }}</span>
+              @if (version.sent) {
+                <span class="tag">sent, frozen</span>
+              }
+              <span class="hint">{{ version.createdAt | date: 'medium' }}, coverage {{ version.coverage ?? 'not scored' }}</span>
+            </li>
+          }
+        </ul>
+        @if (p.staleReasons.length > 0) {
+          <div class="notice">
+            <p>Your record changed since the version shown was built:</p>
+            <ul>
+              @for (reason of p.staleReasons; track reason) {
+                <li>{{ reason }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (p.canRegenerate) {
+          <p class="hint">
+            Your saved evidence changed. Rematching re-checks the posting and builds a new version. Earlier versions,
+            and the one you sent, stay exactly as they are.
+          </p>
+          <button type="button" class="btn" [disabled]="working() !== '' || busy()" (click)="rematch()">
+            {{ working() === 'rematch' ? 'Rematching…' : 'Rematch and build a new version' }}
+          </button>
+        }
+        <p>
+          <a [routerLink]="['/jobs', p.postingId, 'resume']">Open the resume page with preview</a>
+        </p>
+
+        <button
+          type="button"
+          class="btn ghost"
+          [attr.aria-expanded]="evidence() != null"
+          aria-controls="evidence-panel"
+          [disabled]="working() === 'evidence' || !p.selectedResumeId"
+          (click)="toggleEvidence()"
+        >
+          {{ evidence() ? 'Hide evidence' : working() === 'evidence' ? 'Loading…' : 'Show evidence for every bullet' }}
+        </button>
+        @if (evidence(); as trail) {
+          <div id="evidence-panel" class="evidence">
+            <p class="hint">{{ trail.note }}</p>
+            <ul class="lines">
+              @for (bullet of trail.printed; track $index) {
+                <li>
+                  <details>
+                    <summary>
+                      <span class="text">{{ bullet.text }}</span>
+                      <span class="hint">{{ bullet.section }}@if (bullet.entry) {, {{ bullet.entry }}}</span>
+                    </summary>
+                    @for (proof of bullet.sources; track $index) {
+                      <dl class="proof">
+                        <div>
+                          <dt>Source</dt>
+                          <dd>{{ proof.label }}</dd>
+                        </div>
+                        <div>
+                          <dt>Saved text</dt>
+                          <dd>“{{ proof.quote }}”</dd>
+                        </div>
+                        <div>
+                          <dt>Version</dt>
+                          <dd>{{ proof.sourceVersion }}</dd>
+                        </div>
+                        <div>
+                          <dt>Status</dt>
+                          <dd><span class="tag" [class.warn]="proof.status !== 'confirmed'">{{ proof.status }}</span></dd>
+                        </div>
+                        @if (proof.backs.length > 0) {
+                          <div>
+                            <dt>Shows</dt>
+                            <dd>
+                              @for (back of proof.backs; track $index) {
+                                <span class="back-item">{{ back.part || back.requirement }} ({{ back.support }})</span>
+                              }
+                            </dd>
+                          </div>
+                        }
+                        <div>
+                          <dt>Why it is here</dt>
+                          <dd>{{ proof.reason }}</dd>
+                        </div>
+                      </dl>
+                    }
+                  </details>
+                </li>
+              }
+            </ul>
+            @if (trail.potential.length > 0) {
+              <h3>Potential matches, not on the resume</h3>
+              <p class="hint">These match the posting but are not confirmed, so they are not printed.</p>
+              <ul class="lines">
+                @for (bullet of trail.potential; track $index) {
+                  <li>
+                    <p class="text">{{ bullet.text }}</p>
+                    @for (proof of bullet.sources; track $index) {
+                      <p class="why">{{ proof.label }}, {{ proof.sourceVersion }}: <span class="tag warn">{{ proof.status }}</span></p>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      }
+    </div>
+
+    <div class="section">
+      <h2>Missing qualifications</h2>
+      @if (p.missing.length === 0) {
+        <p>{{ p.status === 'ready' ? 'Your saved record shows every requirement Vettyou read from this posting.' : 'Not read yet.' }}</p>
+      } @else {
+        <ul class="lines">
+          @for (item of p.missing; track $index) {
+            <li>
+              <p class="text">
+                <strong>{{ item.requirement }}</strong>@if (item.part) {: {{ item.part }}}
+                <span class="importance">{{ item.group }}</span>
+              </p>
+              <p class="why">{{ statusLabel(item.status) }}. {{ item.reason }}</p>
+            </li>
+          }
+        </ul>
+      }
+      @if (p.unconfirmedMatches > 0) {
+        <p class="hint">
+          {{ p.unconfirmedMatches }} unconfirmed line{{ p.unconfirmedMatches === 1 ? '' : 's' }} on your record match this
+          posting. Confirm them to let them print.
+        </p>
+      }
+      <p>
+        Interview: {{ p.interview.open }} open, {{ p.interview.waiting }} answer{{ p.interview.waiting === 1 ? '' : 's' }}
+        waiting for your review, {{ p.interview.approved }} approved.
+        <a [routerLink]="['/jobs', p.postingId, 'interview']">Answer questions about the gaps</a>
+      </p>
+      @if (p.interview.waiting > 0) {
+        <p class="hint">
+          Answers count only after you approve them on the <a routerLink="/knowledge">knowledge page</a>. Then rematch to
+          build a new version.
+        </p>
+      }
+    </div>
+
+    <div class="section">
+      <h2>Downloads</h2>
+      @if (zip(); as z) {
+        @if (z.ready) {
+          <a class="btn" [href]="z.url" download>Download everything (ZIP)</a>
+          <p class="hint">
+            Uses {{ selectedVersion() ? 'version ' + selectedVersion()!.version : 'the newest version' }}. Includes a
+            SHA-256 list of every file{{ p.coverLetter?.status === 'approved' ? ' and the cover letter you sent' : '' }}.
+          </p>
+        } @else {
+          <p class="hint">{{ z.note }}</p>
+        }
+      }
+      <ul class="list files">
+        @for (doc of files(); track doc.file) {
+          <li>
+            @if (doc.ready) {
+              <a [href]="doc.url" download>{{ doc.file }}</a>
+            } @else {
+              <span>{{ doc.file }}</span> <span class="hint">{{ doc.note }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="section">
+      <h2>Application</h2>
+      @if (p.application; as a) {
+        @if (a.snappedAt) {
+          <p>
+            Marked {{ a.status }}. Version {{ a.sentResumeVersion }} and its estimate ({{ a.sentScore ?? 'not scored' }})
+            were frozen on {{ a.snappedAt | date: 'medium' }}. New versions never change them.
+          </p>
+        } @else {
+          <p>
+            A draft application is saved ({{ a.status }}). When you send it, mark it applied on the
+            <a routerLink="/applications">applications page</a>. Vettyou never marks it for you.
+          </p>
+        }
+      } @else {
+        <p>No application is linked to this posting yet.</p>
+      }
+    </div>
+
+    @if (p.aiUsage; as u) {
+      <div class="section">
+        <h2>Model usage for this posting</h2>
+        <p class="hint">Estimated from published prices. Not an invoice. No prompt or answer text is stored.</p>
+        <p>
+          {{ u.calls }} call{{ u.calls === 1 ? '' : 's' }}, {{ u.promptTokens }} + {{ u.completionTokens }} tokens,
+          {{ dollars(u.estimatedCostMicros) }}, {{ seconds(u.spanMs) }} from first call to last.
+        </p>
+        <ul class="list">
+          @for (stage of u.stages; track stage.stage) {
+            <li>{{ stage.stage || 'unlabeled' }}: {{ stage.calls }} call{{ stage.calls === 1 ? '' : 's' }}, {{ dollars(stage.estimatedCostMicros) }}</li>
+          }
+        </ul>
+      </div>
+    }
+  }
+</section>

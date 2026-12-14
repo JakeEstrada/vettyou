@@ -31,7 +31,10 @@ public class AiRunRecorder {
 			if (userId == null) {
 				return;
 			}
-			runs.save(AiRun.record(userId, observation));
+			AiActor.Scope scope = AiActor.scope();
+			boolean pinned = scope != null && userId.equals(scope.userId());
+			runs.save(AiRun.record(userId, observation, pinned ? scope.postingId() : null,
+					pinned ? scope.tailorRunId() : null, pinned ? scope.stage() : ""));
 		}
 		catch (RuntimeException ex) {
 			log.warn("Could not record an AI run: {}", ex.getClass().getSimpleName());

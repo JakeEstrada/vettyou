@@ -141,6 +141,46 @@
           </tbody>
         </table>
       }
+      @if (calls.generations.length > 0) {
+        <table>
+          <caption>
+            Cost by generation: every model call made for one posting, grouped by stage. No account is named and no
+            prompt text is stored.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Last call</th>
+              <th scope="col">Stages</th>
+              <th scope="col">Calls</th>
+              <th scope="col">Tokens</th>
+              <th scope="col">Estimated cost</th>
+              <th scope="col">Embeddings</th>
+              <th scope="col">Retried calls</th>
+              <th scope="col">Validation failures</th>
+              <th scope="col">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (generation of calls.generations; track generation.postingId) {
+              <tr>
+                <th scope="row">{{ generation.lastAt }}</th>
+                <td>
+                  @for (stage of generation.stages; track stage.stage) {
+                    <span class="stage">{{ stage.stage || 'unlabeled' }} ×{{ stage.calls }} {{ dollars(stage.estimatedCostMicros) }}</span>
+                  }
+                </td>
+                <td>{{ generation.calls }} ({{ generation.failed }} failed, {{ generation.retries }} retries)</td>
+                <td>{{ generation.promptTokens }} + {{ generation.completionTokens }}</td>
+                <td>{{ dollars(generation.estimatedCostMicros) }}</td>
+                <td>{{ dollars(generation.embeddingCostMicros) }}</td>
+                <td>{{ dollars(generation.retryCostMicros) }}</td>
+                <td>{{ generation.validationFailures }}</td>
+                <td>{{ seconds(generation.spanMs) }} total, {{ seconds(generation.modelMs) }} in model calls</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
       @if (calls.recent.length === 0) {
         <p>No model calls have been recorded.</p>
       } @else {

@@ -18,6 +18,8 @@ import com.vettyou.templates.ResumeDocument;
  * what.</li>
  * <li>{@code lines} are on the resume; {@code leftOff} are not, with a reason; {@code toConfirm} are project lines that
  * would help once confirmed.</li>
+ * <li>{@code origin} is {@code standard} or {@code ai}; an {@code ai} version names the tailor run and draft it
+ * printed.</li>
  * </ul>
  */
 public record TailoredResumeResponse(
@@ -47,5 +49,8 @@ public record TailoredResumeResponse(
 		String plainText,
 		int pages,
 		String pdfSha256,
-		List<ResumeHighlight> highlights) {
+		List<ResumeHighlight> highlights,
+		String origin,
+		UUID tailorRunId,
+		Integer draftVersion) {
 }

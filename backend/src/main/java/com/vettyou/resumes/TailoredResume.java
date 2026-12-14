@@ -59,7 +59,28 @@ public class TailoredResume {
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
+	/** {@code standard} is Java's line selection (ADR 0005); {@code ai} prints a checked AI draft (ADR 0007). */
+	@Column(nullable = false)
+	private String origin = "standard";
+
+	@Column(name = "tailor_run_id")
+	private UUID tailorRunId;
+
+	@Column(name = "draft_version")
+	private Integer draftVersion;
+
 	protected TailoredResume() {
+	}
+
+	static TailoredResume fromDraft(UUID userId, UUID postingId, int version, String template, String snapshot,
+			String plainText, byte[] pdf, String pdfSha256, String sourcesHash, Integer total, Instant matchedAt,
+			UUID tailorRunId, int draftVersion) {
+		TailoredResume resume = create(userId, postingId, version, template, snapshot, plainText, pdf, pdfSha256,
+				sourcesHash, total, matchedAt);
+		resume.origin = "ai";
+		resume.tailorRunId = tailorRunId;
+		resume.draftVersion = draftVersion;
+		return resume;
 	}
 
 	static TailoredResume create(UUID userId, UUID postingId, int version, String template, String snapshot,
@@ -137,6 +158,18 @@ public class TailoredResume {
 
 	public Instant getCreatedAt() {
 		return createdAt;
+	}
+
+	public String getOrigin() {
+		return origin;
+	}
+
+	public UUID getTailorRunId() {
+		return tailorRunId;
+	}
+
+	public Integer getDraftVersion() {
+		return draftVersion;
 	}
 
 }

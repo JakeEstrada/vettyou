@@ -74,8 +74,24 @@ export interface TailorRun {
 export class TailorApi {
   private readonly http = inject(HttpClient);
 
+  /** Starts a run, or returns the one already working on this posting. */
   start(postingId: string): Observable<TailorRun> {
     return this.http.post<TailorRun>(`/api/v1/jobs/${postingId}/tailor-runs`, {});
+  }
+
+  /** The newest run for this posting, or null when there is none. */
+  latest(postingId: string): Observable<TailorRun | null> {
+    return this.http.get<TailorRun | null>(`/api/v1/jobs/${postingId}/tailor-runs/latest`);
+  }
+
+  /** Stops a working run and keeps what already finished. */
+  cancel(id: string): Observable<TailorRun> {
+    return this.http.post<TailorRun>(`/api/v1/tailor-runs/${id}/cancel`, {});
+  }
+
+  /** Picks a failed run up from its last finished step. */
+  retry(id: string): Observable<TailorRun> {
+    return this.http.post<TailorRun>(`/api/v1/tailor-runs/${id}/retry`, {});
   }
 
   get(id: string): Observable<TailorRun> {

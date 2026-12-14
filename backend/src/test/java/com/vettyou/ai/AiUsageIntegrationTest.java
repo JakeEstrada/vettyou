@@ -48,6 +48,20 @@ class AiUsageIntegrationTest {
 		MockHttpSession nurse = register("nurse-ops@example.com");
 		MockHttpSession welder = register("welder-ops-" + UUID.randomUUID() + "@example.com");
 		UUID welderId = jdbc.queryForObject("select id from users where email like 'welder-ops-%'", UUID.class);
+		MvcResult posted = mvc.perform(post("/api/v1/jobs").with(csrf())
+			.session(welder)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"body\":\"Pipe Welder at Harbor Fabrication\\nRequired: TIG welding on stainless pipe\"}"))
+			.andExpect(status().isAccepted())
+			.andReturn();
+		String postingId = com.jayway.jsonpath.JsonPath.read(posted.getResponse().getContentAsString(), "$.id");
+		try (AiActor.Pinned read = AiActor.pin(welderId, UUID.fromString(postingId), null, "posting_read")) {
+			recorder.record(new AiObservation("gpt-5-mini", "job_posting", "chat", "ok", 1000, 100, 40, 1, 1, ""));
+		}
+		try (AiActor.Pinned match = AiActor.pin(welderId, UUID.fromString(postingId), null, "evidence_match")) {
+			recorder.record(new AiObservation("text-embedding-3-small", "evidence_embedding", "embedding", "ok", 500,
+					null, 10, 0, 0, ""));
+		}
 		AiActor.set(welderId);
 		try {
 			recorder.record(new AiObservation("gpt-5-mini", "job_posting", "chat", "ok", 1000, 100, 40, 1, 0, ""));
@@ -55,6 +69,17 @@ class AiUsageIntegrationTest {
 		finally {
 			AiActor.clear();
 		}
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/package").session(welder))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.aiUsage.calls").value(2))
+			.andExpect(jsonPath("$.aiUsage.promptTokens").value(1500))
+			.andExpect(jsonPath("$.aiUsage.retries").value(1))
+			.andExpect(jsonPath("$.aiUsage.validationFailures").value(1))
+			.andExpect(jsonPath("$.aiUsage.embeddingCostMicros").isNumber())
+			.andExpect(jsonPath("$.aiUsage.retryCostMicros").isNumber())
+			.andExpect(jsonPath("$.aiUsage.stages[0].stage").value("posting_read"))
+			.andExpect(jsonPath("$.aiUsage.stages[1].stage").value("evidence_match"));
+		mvc.perform(get("/api/v1/jobs/" + postingId + "/package").session(nurse)).andExpect(status().isNotFound());
 		Integer textColumns = jdbc.queryForObject("""
 				select count(*) from information_schema.columns
 				where table_name = 'ai_runs'
@@ -63,14 +88,19 @@ class AiUsageIntegrationTest {
 		mvc.perform(get("/api/v1/ops/ai").session(welder)).andExpect(status().isNotFound());
 		mvc.perform(get("/api/v1/ops/ai").session(nurse))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.calls").value(1))
-			.andExpect(jsonPath("$.promptTokens").value(1000))
+			.andExpect(jsonPath("$.calls").value(3))
+			.andExpect(jsonPath("$.promptTokens").value(2500))
 			.andExpect(jsonPath("$.recent[0].model").value("gpt-5-mini"))
 			.andExpect(jsonPath("$.steps[0].promptVersion").value("job_posting"))
-			.andExpect(jsonPath("$.steps[0].calls").value(1))
+			.andExpect(jsonPath("$.steps[0].calls").value(2))
 			.andExpect(jsonPath("$.recent[0].promptVersion").value("job_posting"))
 			.andExpect(jsonPath("$.note", containsString("not an invoice")))
-			.andExpect(jsonPath("$.recent[0].userId").doesNotExist());
+			.andExpect(jsonPath("$.recent[0].userId").doesNotExist())
+			.andExpect(jsonPath("$.generations.length()").value(1))
+			.andExpect(jsonPath("$.generations[0].postingId").value(postingId))
+			.andExpect(jsonPath("$.generations[0].calls").value(2))
+			.andExpect(jsonPath("$.generations[0].stages.length()").value(2))
+			.andExpect(jsonPath("$.generations[0].userId").doesNotExist());
 		org.assertj.core.api.Assertions.assertThat(textColumns).isZero();
 	}
 

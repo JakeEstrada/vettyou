@@ -9,8 +9,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.vettyou.common.InvalidFieldsException;
 import com.vettyou.common.NotFoundException;
@@ -82,6 +84,20 @@ public class ApplicationService {
 		return new HistoryImportResponse(imported.size(), skipped, imported);
 	}
 
+	/** Opens a draft for a posting that does not have one yet. Does not mark it applied. */
+	@Transactional
+	public void ensureDraft(UUID userId, UUID postingId, String title, String company, String pay) {
+		if (applications.existsByUserIdAndPostingId(userId, postingId)) {
+			return;
+		}
+		String heading = title == null || title.isBlank() ? "Job posting" : title.strip();
+		Application application = Application.create(userId,
+				new ApplicationRequest(heading, company == null ? "" : company, "", pay == null ? "" : pay, "draft",
+						postingId, null, "", null));
+		applications.save(application);
+		events.save(ApplicationStatusEvent.record(userId, application.getId(), application.getStatus(), ""));
+	}
+
 	@Transactional
 	public ApplicationResponse create(UUID userId, ApplicationRequest request) {
 		String status = Application.statusOf(request.status(), "draft");
@@ -89,6 +105,10 @@ public class ApplicationService {
 			throw new InvalidFieldsException("status", "Use one of the saved application statuses.");
 		}
 		requirePosting(userId, request.postingId());
+		if (request.postingId() != null && applications.existsByUserIdAndPostingId(userId, request.postingId())) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"This posting already has an application. Open it from the applications page.");
+		}
 		Application application = Application.create(userId, request);
 		freeze(application, request.coverLetterId());
 		applications.save(application);

@@ -92,7 +92,8 @@
           </dl>
           <p class="formula"><span>How it adds up:</span> {{ posting.score.formula }}</p>
           <p class="share">
-            <a class="btn" [routerLink]="['/jobs', posting.id, 'resume']">Tailored resume</a>
+            <a class="btn" [routerLink]="['/jobs', posting.id, 'package']">Application package</a>
+            <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'resume']">Tailored resume</a>
             <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'tailor']">Tailor with agents</a>
             <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'interview']">Ask about gaps</a>
             <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'report']">Report to share (PDF or text)</a>
@@ -196,6 +197,8 @@
         <h2 id="posting-heading">The posting</h2>
         <p>
           <a [href]="markdownUrl(posting.id)">Download job.md</a>
+          ·
+          <a [href]="structuredUrl(posting.id)">Download structured job.md</a>
         </p>
         <details>
           <summary>{{ posting.reader === 'history' ? 'Show the saved posting' : 'Show the text you pasted' }}</summary>

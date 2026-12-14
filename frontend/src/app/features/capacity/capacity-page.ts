@@ -79,4 +79,8 @@ export class CapacityPage {
     }
     return `${value} ms`;
   }
+
+  seconds(ms: number): string {
+    return `${(ms / 1000).toFixed(1)} s`;
+  }
 }

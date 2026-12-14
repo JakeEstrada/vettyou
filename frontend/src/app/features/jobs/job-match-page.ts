@@ -14,6 +14,7 @@ import {
   PostingStatus,
   RequirementMatch,
   ScoreFactor,
+  structuredPostingUrl,
 } from '../../core/api/job-posting-api';
 import { fieldErrorsOf, messageOf } from '../../core/auth/session';
 import { TailoredResume, TailoredResumeApi } from '../../core/api/tailored-resume-api';
@@ -72,6 +73,8 @@ export class JobMatchPage {
   readonly picked = signal('');
 
   readonly markdownUrl = postingMarkdownUrl;
+
+  readonly structuredUrl = structuredPostingUrl;
 
   readonly busy = computed(() => BUSY.includes(this.posting()?.status ?? 'ready'));
 

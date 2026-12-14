@@ -124,7 +124,15 @@ export class TailoredResumePage {
         this.picked.set('');
         this.resume.set(resume);
         this.versions.update((versions) => [
-          { id: resume.id, version: resume.version, createdAt: resume.createdAt, total: resume.score.total },
+          {
+            id: resume.id,
+            version: resume.version,
+            createdAt: resume.createdAt,
+            total: resume.score.total,
+            origin: resume.origin,
+            tailorRunId: resume.tailorRunId,
+            draftVersion: resume.draftVersion,
+          },
           ...versions,
         ]);
         this.version.setValue(resume.id, { emitEvent: false });

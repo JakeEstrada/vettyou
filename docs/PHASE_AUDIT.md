@@ -1,6 +1,6 @@
 # Roadmap audit
 
-Checked 2026-12-14 against the code and the tests, then deployed as commit `5311a87`. Neon is still Flyway V1–V23, all successful. A phase is not complete because a first slice exists. Production is the free Render service. Nothing in this audit buys capacity or applies `deploy/kubernetes/`.
+Checked 2026-12-14 against the code and the tests. Before this deploy, production Neon was Flyway V1–V23. V24 (job URL ingestion) and V25 (application package links) ship in the same push. The Postgres 18 backup, restore, and migration round trip are in `docs/V24_V25_RECOVERY.md`. The production check after the push is in `docs/PROGRESS.md`. A phase is not complete because a first slice exists. Production is the free Render service. Nothing in this audit buys capacity or applies `deploy/kubernetes/`.
 
 ## Phase 1 — Professional knowledge base
 
@@ -42,13 +42,13 @@ Checked 2026-12-14 against the code and the tests, then deployed as commit `5311
 
 **Partial.** The names wrap the calls that already existed. There is no interview stage inside the harness. The interview is a separate API.
 
-**Missing.** A stage trace that is more than the prompt version stored on `ai_runs`.
+**Missing.** A full trace. V25 stores the stage name, posting, and tailor run on each `ai_runs` row. It does not store a `work_items` id.
 
 **Tests.** `TailorWorkflowTest`, `TailorRunIntegrationTest`.
 
-**Production.** The harness is in the deployed image.
+**Production.** The harness is in the deployed image. The V25 stage link ships with this push.
 
-**Left.** Do not add a framework. A later trace can point a model row at a work item. That link is not built.
+**Left.** Do not add a framework. A model row is not linked to a work item.
 
 ## Phase 4 — Experience discovery interview
 
@@ -56,15 +56,15 @@ Checked 2026-12-14 against the code and the tests, then deployed as commit `5311
 
 **Completed.** V20 and `/api/v1/jobs/{id}/interview`. The browser flow saved a candidate and approved it on Review. The frozen score and the live resume score stayed put.
 
-**Partial.** Approving a line does not by itself rebuild a match.
+**Partial.** Approving a line still does not rebuild a match by itself. The application package page now says the evidence changed and offers Rematch, which re-checks the posting and builds a new resume version. The sent version and its frozen score stay put. A standard version prints only job and project lines, so an approved answer raises the qualification match but is printed only on an AI-enhanced version.
 
 **Missing.** An interview stage inside the harness. That was a phase 3 boundary, not a second interview product.
 
-**Tests.** `InterviewQuestionsTest`, `InterviewIntegrationTest`, `interview-page.spec.ts`.
+**Tests.** `InterviewQuestionsTest`, `InterviewIntegrationTest`, `interview-page.spec.ts`, `ApplicationPackageIntegrationTest` (waiting answer, approval, rematch, new version, sent version unchanged), `package-page.spec.ts`.
 
-**Production.** Live since the interview deploy. Checked again on a throwaway database, not by spending a model call.
+**Production.** Live since the interview deploy. Rematch from the package page ships with this push.
 
-**Left.** A rebuild after approval, only if a later task asks for it.
+**Left.** Printing an approved answer on a standard version needs a resume section for lines without a job heading. That is not built.
 
 ## Phase 5 — Compatibility score
 
@@ -72,15 +72,15 @@ Checked 2026-12-14 against the code and the tests, then deployed as commit `5311
 
 **Completed.** `CompatibilityScore` version `compat-1`. Direct or supported is 1. Transferable, partial, and academic are 0.5. Missing is 0. Unverified and eligibility are excluded.
 
-**Partial.** The tailor page still shows the coverage score. `compat-1` is not that number.
+**Partial.** The application package page shows three separate cards: qualification match (the posting's match score), resume coverage (printed lines of one version, with a readability factor), and PDF readability (checks passed out of eight). Each card says what it measures. The page says they are not before-and-after numbers. `compat-1` is not one of the three.
 
-**Missing.** A page that shows `compat-1` beside the coverage score. It was intentionally not added.
+**Missing.** A page that shows `compat-1`. It was intentionally not added.
 
-**Tests.** `CompatibilityScoreTest`. The fixture report checks that academic plus direct averages to 0.75 under the required weight.
+**Tests.** `CompatibilityScoreTest`, `ApplicationPackageIntegrationTest`, `package-page.spec.ts`. The fixture report checks that academic plus direct averages to 0.75 under the required weight.
 
-**Production.** The calculator is in the image. The page number is unchanged.
+**Production.** The calculator is in the image. The three cards ship with this push.
 
-**Left.** Leave the page number alone unless a task asks to show both.
+**Left.** Leave `compat-1` off the page unless a task asks for it.
 
 ## Phase 6 — Application intelligence
 
@@ -88,7 +88,7 @@ Checked 2026-12-14 against the code and the tests, then deployed as commit `5311
 
 **Completed.** V21. The first applied status stores the resume id, version, score, and cover letter. Later rebuilds do not replace them. The summary leaves draft, applied, and no reply out of the rejection rate. The page says the counts do not show why an employer decided.
 
-**Partial.** The blueprint also describes search, filters, kanban, a detail timeline, and manual status with an audit log. The list and the summary exist. Kanban does not.
+**Partial.** The blueprint also describes search, filters, kanban, a detail timeline, and manual status with an audit log. The list and the summary exist. Kanban does not. A second application for the same posting now returns 409. The package page shows the draft or the frozen snapshot and never marks an application applied.
 
 **Missing.** Industry, category, and technology charts. Applications do not store those fields.
 
@@ -120,15 +120,35 @@ Checked 2026-12-14 against the code and the tests, then deployed as commit `5311
 
 **Completed.** V23 `ai_runs` has those fields and no prompt or answer column. `GET /api/v1/ops/ai` uses the same viewer list as capacity. Totals are a SQL aggregate. Calls are grouped by prompt version, and that version is the step shown on the capacity page.
 
-**Partial.** One provider call is one row. The step is not a child table and is not tied to a `work_items` id.
+**Partial.** One provider call is one row. V25 adds `posting_id`, `tailor_run_id`, and `stage` (`posting_read`, `evidence_match`, `tailor_match`, `tailor_write`, `tailor_review`). The operator view groups cost by generation and stage. The package page shows the owner's calls, tokens, and estimated cost for that posting only. Background reads now pin the account on the worker thread. Before this, inline background calls recorded no row.
 
-**Missing.** A per-account cost page. The operator view is process-wide and is not an invoice. `VETTYOU_OPS_VIEWERS` is still empty on Render, so the page data is 404 until that variable is set.
+**Missing.** An invoice. Both views are estimates from the versioned price table. `VETTYOU_OPS_VIEWERS` is still empty on Render, so the operator data is 404 until that variable is set.
 
-**Tests.** `ModelPricesTest`, `AiUsageIntegrationTest`, `capacity-page.spec.ts`.
+**Tests.** `ModelPricesTest`, `AiUsageIntegrationTest` (stage, posting link, generation grouping, other account 404), `capacity-page.spec.ts`.
 
-**Production.** V23 is applied. Step grouping is in `5311a87`. A missing message on the new label route returns "Resource was not found" rather than "No static resource". `VETTYOU_OPS_VIEWERS` is still empty, so `/api/v1/ops/ai` is 404.
+**Production.** V23 is applied. V25 ships with this push. `VETTYOU_OPS_VIEWERS` is still empty, so `/api/v1/ops/ai` is 404.
 
-**Left.** Do not store prompts. Do not add a child table until a call needs more than one step. Set the viewer variable on Render without putting the address in git.
+**Left.** Do not store prompts. Rows written before V25 have no posting or stage. Set the viewer variable on Render without putting the address in git.
+
+## Application package and job ingestion
+
+Labels: **local** means built and tested here but not yet on production. **Planned** means written down and not built.
+
+| Part | State | Notes |
+| --- | --- | --- |
+| Job URL import (ADR 0011, V24) | Local, ships with this push | Greenhouse and Lever public APIs, JobPosting JSON-LD on a public page. LinkedIn, Indeed, and Workday return `paste_required`. No crawling, no login, no CAPTCHA handling. The original URL and the text as received are kept. |
+| Package page `/jobs/{id}/package` | Local, ships with this push | Reads only. Shows the posting, source, three separate measures, versions, missing qualifications, potential matches, interview counts, downloads, and application status. |
+| Standard or AI-enhanced | Local, ships with this push | Chosen on the jobs page and the package page. AI-enhanced is disabled when the server has no model key. AI drafts are printed only after the person picks one, and only if every bullet still cites a confirmed line. |
+| Show evidence | Local, ships with this push | Each printed bullet shows its saved line, source version, and status. Source version is resolved when the page opens. |
+| Rematch and new version | Local, ships with this push | After an approved answer. The sent version, its score, and its letter stay frozen. |
+| ZIP | Local, ships with this push | Resume, job, original job, report, missing qualifications, frozen cover letter, and SHA-256 list. |
+| Cost per generation (V25) | Local, ships with this push | Operator table and the owner's own totals. Estimates, not an invoice. |
+| AI-enhanced in a browser | Not exercised | Covered by integration tests with a mocked model. The local browser run had no key, so the option was disabled as designed. |
+| Browser extension (ADR 0012) | Planned | Proposed. One Manifest V3 codebase for Chromium and Firefox. The only permission is `contextMenus`. It sends the text the person selected and the page URL to the Vettyou jobs page, which posts it with the existing session. It stops on LinkedIn and Indeed. No content scripts, no host permissions, no background collection. Needs a legal read of the board terms before it is built. |
+
+**Tests.** `ApplicationPackageIntegrationTest`, `TailorRunIntegrationTest`, `AiUsageIntegrationTest`, `JobUrlTest`, `JobUrlIntegrationTest`, `package-page.spec.ts`, `jobs-page.spec.ts`. Backend 187 run, 0 failures, 1 skipped. Frontend 66 passed.
+
+**Left.** A standard version cannot print approved knowledge lines. Two builds at the same moment can collide on a version number and return a retryable 409. Postings saved before V24 have empty source fields.
 
 ## Phase 9 — Evaluation
 

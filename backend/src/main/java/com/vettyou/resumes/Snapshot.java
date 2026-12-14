@@ -6,7 +6,10 @@ import com.vettyou.matching.MatchResult;
 import com.vettyou.matching.ResumeSkill;
 import com.vettyou.templates.ResumeDocument;
 
-/** Everything a version showed when it was built, stored as JSON so it reads the same later. */
+/**
+ * Everything a version showed when it was built, stored as JSON so it reads the same later. {@code drafted} is set
+ * only for a printed AI draft: each bullet with the saved lines it cites. Older snapshots read it as null.
+ */
 record Snapshot(
 		int format,
 		String postingTitle,
@@ -24,5 +27,11 @@ record Snapshot(
 		List<ResumeSkill> skillsLeftOff,
 		List<ResumeSuggestion> suggestions,
 		List<WorkOnItem> workOn,
-		int pages) {
+		int pages,
+		List<DraftLine> drafted) {
+
+	/** One printed AI bullet: where it sits and the saved lines it was checked against. */
+	record DraftLine(String section, String entry, String text, List<ResumeLine> sources) {
+	}
+
 }

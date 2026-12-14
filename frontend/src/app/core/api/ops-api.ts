@@ -29,6 +29,37 @@ export interface OpsSnapshot {
   guidelines: { id: string; status: string; reading: string; guideline: string }[];
 }
 
+/** Model calls behind one stage of one generation, such as `posting_read` or `tailor_write`. */
+export interface AiStage {
+  stage: string;
+  calls: number;
+  promptTokens: number;
+  completionTokens: number;
+  estimatedCostMicros: number | null;
+  modelMs: number;
+  validationFailures: number;
+}
+
+/** Every model call made for one posting. `spanMs` runs from the first call's start to the last call's end. */
+export interface AiGeneration {
+  postingId: string;
+  tailorRuns: number;
+  calls: number;
+  failed: number;
+  promptTokens: number;
+  completionTokens: number;
+  estimatedCostMicros: number | null;
+  embeddingCostMicros: number | null;
+  retryCostMicros: number | null;
+  retries: number;
+  validationFailures: number;
+  modelMs: number;
+  spanMs: number;
+  firstAt: string;
+  lastAt: string;
+  stages: AiStage[];
+}
+
 export interface AiUsage {
   priceVersion: string;
   note: string;
@@ -62,6 +93,8 @@ export interface AiUsage {
     errorCode: string;
     createdAt: string;
   }[];
+  /** The 20 most recent generations, across accounts, with no account id. */
+  generations: AiGeneration[];
 }
 
 @Injectable({ providedIn: 'root' })

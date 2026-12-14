@@ -85,10 +85,43 @@ describe('CapacityPage', () => {
           createdAt: '2026-12-14T16:00:00Z',
         },
       ],
+      generations: [
+        {
+          postingId: 'posting-1',
+          tailorRuns: 1,
+          calls: 2,
+          failed: 0,
+          promptTokens: 1000,
+          completionTokens: 100,
+          estimatedCostMicros: 250,
+          embeddingCostMicros: 10,
+          retryCostMicros: null,
+          retries: 0,
+          validationFailures: 1,
+          modelMs: 1500,
+          spanMs: 4200,
+          firstAt: '2026-12-14T15:59:56Z',
+          lastAt: '2026-12-14T16:00:00Z',
+          stages: [
+            {
+              stage: 'posting_read',
+              calls: 1,
+              promptTokens: 900,
+              completionTokens: 100,
+              estimatedCostMicros: 240,
+              modelMs: 1400,
+              validationFailures: 1,
+            },
+          ],
+        },
+      ],
     });
     await fixture.whenStable();
     fixture.detectChanges();
     const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Cost by generation');
+    expect(text).toContain('posting_read');
+    expect(text).toContain('4.2 s total');
     expect(text).toContain('Queued');
     expect(text).toContain('4');
     expect(text).toContain('512 MB');

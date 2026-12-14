@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
@@ -66,6 +68,21 @@ public class EvidenceCatalog {
 			}
 		}
 		return List.copyOf(lines);
+	}
+
+	/** Keys of saved lines that are not confirmed yet, such as a project line whose claims are still candidates. */
+	public Set<String> unconfirmedKeys(UUID userId) {
+		return EvidenceIndex.of(loader.load(userId))
+			.lines()
+			.stream()
+			.filter(line -> !line.confirmed())
+			.map(EvidenceLine::key)
+			.collect(Collectors.toSet());
+	}
+
+	/** The key {@link MatchService#scoreResume} expects for this line. */
+	public static String key(SourceLine line) {
+		return EvidenceLine.key(line.kind(), line.sourceId(), line.text());
 	}
 
 }

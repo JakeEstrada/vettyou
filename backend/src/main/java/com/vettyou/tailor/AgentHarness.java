@@ -27,7 +27,13 @@ public class AgentHarness {
 	}
 
 	public TailorWorkflow.MatchStage match(UUID userId, String posting, List<SourceLine> lines) {
-		List<RequirementItem> requirements = parser.parse(posting);
+		return match(userId, posting, lines, List.of());
+	}
+
+	/** {@code read} is a posting analysis already checked against this posting; empty means read it now. */
+	public TailorWorkflow.MatchStage match(UUID userId, String posting, List<SourceLine> lines,
+			List<RequirementItem> read) {
+		List<RequirementItem> requirements = read.isEmpty() ? parser.parse(posting) : read;
 		List<VectorHit> nearest = retriever.retrieve(userId, requirements, lines);
 		List<RequirementMatch> matches = matcher.match(posting, requirements, lines, nearest);
 		return new TailorWorkflow.MatchStage(requirements, matches, nearest);
