@@ -28,7 +28,20 @@ export class InterviewPage {
   readonly drafts = new Map<string, FormGroup<{ setting: FormControl<string>; originalText: FormControl<string> }>>();
 
   constructor() {
-    this.open();
+    this.refresh();
+  }
+
+  /** A GET receives the CSRF cookie. The POST that opens questions follows only after that. */
+  refresh(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.list(this.postingId).subscribe({
+      next: () => this.open(),
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.error.set(this.problem(error));
+      },
+    });
   }
 
   open(): void {

@@ -24,6 +24,10 @@ export interface InterviewAnswer {
 export class InterviewApi {
   private readonly http = inject(HttpClient);
 
+  list(postingId: string): Observable<InterviewQuestion[]> {
+    return this.http.get<InterviewQuestion[]>(`/api/v1/jobs/${postingId}/interview`);
+  }
+
   open(postingId: string): Observable<InterviewQuestion[]> {
     return this.http.post<InterviewQuestion[]>(`/api/v1/jobs/${postingId}/interview`, {});
   }

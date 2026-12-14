@@ -23,7 +23,21 @@ describe('InterviewPage', () => {
 
   it('saves an answer as a candidate and does not describe a score change', async () => {
     const { fixture, http } = await setup();
-    http.expectOne('/api/v1/jobs/jp1/interview').flush([
+    http.expectOne({ method: 'GET', url: '/api/v1/jobs/jp1/interview' }).flush([
+      {
+        id: 'q1',
+        postingId: 'jp1',
+        requirementId: 'wound',
+        requirementText: 'Provide wound care',
+        support: 'missing',
+        question: 'The posting says "Provide wound care". That work is not in your saved record.',
+        status: 'open',
+        setting: null,
+        knowledgeEntryId: null,
+        knowledgeStatus: null,
+      },
+    ]);
+    http.expectOne({ method: 'POST', url: '/api/v1/jobs/jp1/interview' }).flush([
       {
         id: 'q1',
         postingId: 'jp1',
@@ -70,9 +84,25 @@ describe('InterviewPage', () => {
 
   it('hides another account’s posting', async () => {
     const { fixture, http } = await setup();
-    http.expectOne('/api/v1/jobs/jp1/interview').flush('missing', { status: 404, statusText: 'Not Found' });
+    http.expectOne({ method: 'GET', url: '/api/v1/jobs/jp1/interview' }).flush(
+      { message: 'Resource was not found' },
+      { status: 404, statusText: 'Not Found' },
+    );
+    http.expectNone({ method: 'POST', url: '/api/v1/jobs/jp1/interview' });
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('not on this account');
+    http.verify();
+  });
+
+  it('asks a signed-out visitor to authenticate and does not post', async () => {
+    const { fixture, http } = await setup();
+    http.expectOne({ method: 'GET', url: '/api/v1/jobs/jp1/interview' }).flush(
+      { message: 'Authentication is required' },
+      { status: 401, statusText: 'Unauthorized' },
+    );
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Authentication is required');
+    http.expectNone({ method: 'POST', url: '/api/v1/jobs/jp1/interview' });
     http.verify();
   });
 });

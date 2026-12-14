@@ -36,7 +36,9 @@ Older notes below name a real resume used while the product was being built. Tho
 - **Done:** Documented the 380 MiB to 278 MiB configuration in `docs/ENGINEERING_EXPERIENCE.md`. The sustained probe (`backend/scripts/mem_sustain.py`) on the tuned image peaked at 313 MiB during concurrent PDF downloads, mocked chat and embeddings, and tailored-resume generation. Not OOM-killed. Neon was Flyway V14. A Postgres 18 custom dump was restored onto a throwaway database and the row counts matched (1 user, 1 posting, 1 tailored resume). That dump stays outside the repo.
 - **Decisions:** The sustained run passed and V19 stays backward compatible, so the completed build can go to the existing free Render service. Do not buy capacity. Do not apply the Kubernetes manifests. Do not change `VETTYOU_ROLE`.
 - **Tests run / results:** Sustained probe printed `SUSTAIN_OK`. Report PDF 200, resume PDF 200, tailor `ready`, 722 concurrent responses all 200, second account 404. Dump restore printed `RESTORE_OK`.
-- **Next step:** After the free-plan boot applies V15–V20, check health, a synthetic sign-in, and cross-account 404. Then Phase 6. The next migration is V21. Do not edit V1–V20.
+- **Verified on production:** Render health 200. `www.vettyou.com/api/v1/health` 200 through the proxy. Vercel production is the pushed commit. Two synthetic accounts registered. One created a candidate knowledge row; the other received 404 on that row and did not see it in its list. The row was deleted. A missing interview returned 404. `/api/v1/ops` returned 404 because no operator viewers are configured. The existing account was not signed into.
+- **Follow-up:** The signed-out interview page posted immediately and showed the CSRF 403. It now GETs first, so a visitor sees “Authentication is required” and the POST waits until that GET succeeds.
+- **Next step:** Phase 6 application snapshots. The next migration is V21. Do not edit V1–V20. Do not buy Render capacity.
 
 ### 2026-12-14: Memory tuning, V19 recovery, interview
 
