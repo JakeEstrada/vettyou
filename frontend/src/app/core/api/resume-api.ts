@@ -15,6 +15,7 @@ export interface ResumeImport {
   projects: ResumeAdded[];
   schools: ResumeAdded[];
   skipped: string[];
+  reviewLines: ResumeAdded[];
 }
 
 @Injectable({ providedIn: 'root' })

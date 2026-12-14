@@ -16,7 +16,7 @@ class MatchServiceFallbackTest {
 
 	@Test
 	void unreachableAiFallsBackToRulesSoAResumeCanStillBeBuilt() {
-		Library library = MatchFixtures.jake();
+		Library library = MatchFixtures.developer();
 		LibraryLoader loader = mock(LibraryLoader.class);
 		when(loader.load(MatchFixtures.USER)).thenReturn(library);
 		OpenAiClient ai = mock(OpenAiClient.class);

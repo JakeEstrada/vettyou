@@ -40,7 +40,7 @@ class JobReportTest {
 			"Transferable: automation. Not shown: task generation.", null, null, false, 1.0, 0.25, 0.5, 0.6,
 			List.of(new PartMatch("automation", "workflow automation", "transferable", "transferable",
 					"Business automation, not data pipelines.", 0.5, 2,
-					List.of(new EvidenceCite("project", UUID.randomUUID(), "Liminnality",
+					List.of(new EvidenceCite("project", UUID.randomUUID(), "Fieldnotes",
 							"automated stage transitions", "Automated stage transitions", false))),
 					new PartMatch("task generation", "task generation", "none", "not_shown", "", 0.5, 1, List.of())));
 
@@ -86,7 +86,7 @@ class JobReportTest {
 				"## Responsibilities (1)", "Status: Transferable or partial evidence. Weight 1.000, credit 0.250 (if "
 						+ "confirmed 0.500), strength 0.600.",
 				"Part: automation - Transferable (weight 0.500), same idea in 2 items.",
-				"Evidence (project, Liminnality, not confirmed yet): \"automated stage transitions\"",
+				"Evidence (project, Fieldnotes, not confirmed yet): \"automated stage transitions\"",
 				"Group value: 0.2500 / 1.0000 = 0.2500 now; 0.5000 / 1.0000 = 0.5000 if confirmed.",
 				"## The posting as pasted", "task generation 🦀")
 			.doesNotContain("ATS score:", "\n\n\n");
@@ -98,7 +98,7 @@ class JobReportTest {
 
 		try (PDDocument document = Loader.loadPDF(pdf)) {
 			String text = new PDFTextStripper().getText(document);
-			assertThat(text).contains("Vettyou job match report", "Evidence (project, Liminnality, not confirmed yet)",
+			assertThat(text).contains("Vettyou job match report", "Evidence (project, Fieldnotes, not confirmed yet)",
 					"task generation ?");
 		}
 	}

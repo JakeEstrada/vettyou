@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
+import com.vettyou.knowledge.KnowledgeResponse;
 import com.vettyou.profile.EducationResponse;
 import com.vettyou.profile.ExperienceText;
 
@@ -31,6 +32,10 @@ public class EvidenceCatalog {
 		for (EducationResponse school : library.schools()) {
 			schools.put(school.id(), school);
 		}
+		Map<UUID, KnowledgeResponse> knowledge = new HashMap<>();
+		for (KnowledgeResponse entry : library.knowledge()) {
+			knowledge.put(entry.id(), entry);
+		}
 		List<SourceLine> lines = new ArrayList<>();
 		for (EvidenceLine line : EvidenceIndex.of(library).lines()) {
 			if ("job".equals(line.kind())) {
@@ -39,15 +44,25 @@ public class EvidenceCatalog {
 					continue;
 				}
 				lines.add(new SourceLine(line.ref(), "job", job.employer(), job.title(), job.dates(), line.text(),
-						line.heading()));
+						line.heading(), line.sourceId()));
 			}
 			else if ("school".equals(line.kind())) {
 				EducationResponse school = schools.get(line.sourceId());
 				String institution = school == null ? line.label() : school.institution();
-				lines.add(new SourceLine(line.ref(), "school", institution, line.text(), "", line.text(), true));
+				lines.add(new SourceLine(line.ref(), "school", institution, line.text(), "", line.text(), true,
+						line.sourceId(), "academic"));
 			}
 			else if ("project".equals(line.kind())) {
-				lines.add(new SourceLine(line.ref(), "project", "", line.label(), "", line.text(), false));
+				lines.add(new SourceLine(line.ref(), "project", "", line.label(), "", line.text(), false,
+						line.sourceId(), library.projectSetting(line.sourceId())));
+			}
+			else if ("knowledge".equals(line.kind())) {
+				KnowledgeResponse entry = knowledge.get(line.sourceId());
+				String employer = entry == null ? "" : entry.employer();
+				String title = entry == null ? line.label() : entry.title();
+				String dates = entry == null ? "" : entry.dates();
+				lines.add(new SourceLine(line.ref(), "knowledge", employer, title, dates, line.text(), false,
+						line.sourceId(), entry == null ? null : entry.setting()));
 			}
 		}
 		return List.copyOf(lines);

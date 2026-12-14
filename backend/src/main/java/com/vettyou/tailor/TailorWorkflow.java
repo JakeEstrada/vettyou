@@ -13,15 +13,24 @@ public final class TailorWorkflow {
 
 	private static final int REVISIONS = 2;
 
-	private final TailorAgents agents;
+	private final JobParser parser;
+
+	private final ExperienceMatcher matcher;
+
+	private final ResumeWriter writer;
+
+	private final RecruiterReviewer reviewer;
 
 	public TailorWorkflow(TailorAgents agents) {
-		this.agents = agents;
+		this.parser = new JobParser(agents);
+		this.matcher = new ExperienceMatcher(agents);
+		this.writer = new ResumeWriter(agents);
+		this.reviewer = new RecruiterReviewer(agents);
 	}
 
 	public MatchStage match(String posting, List<SourceLine> lines) {
-		List<RequirementItem> requirements = agents.analyze(posting);
-		return new MatchStage(requirements, agents.match(posting, requirements, lines));
+		List<RequirementItem> requirements = parser.parse(posting);
+		return new MatchStage(requirements, matcher.match(posting, requirements, lines));
 	}
 
 	public WriteResult write(String posting, List<RequirementItem> requirements, List<RequirementMatch> matches,
@@ -30,17 +39,17 @@ public final class TailorWorkflow {
 		List<DraftVersion> versions = new ArrayList<>();
 		List<Finding> feedback = List.of();
 		for (int pass = 0; pass <= REVISIONS; pass++) {
-			List<DraftBullet> bullets = agents.write(requirements, current, lines, feedback);
-			Review review = agents.review(posting, requirements, current, lines, bullets);
+			List<DraftBullet> bullets = writer.write(requirements, current, lines, feedback);
+			Review review = reviewer.review(posting, requirements, current, lines, bullets);
 			versions.add(new DraftVersion(bullets, review,
-					TailorScore.records(requirements, current),
-					TailorScore.draft(requirements, current, bullets, review.findings())));
-			feedback = TailorChecks.actionable(review.findings());
+					ScoringEngine.records(requirements, current),
+					ScoringEngine.draft(requirements, current, bullets, review.findings())));
+			feedback = FeedbackAnalyzer.actionable(review.findings());
 			if (feedback.isEmpty() || pass == REVISIONS) {
 				break;
 			}
 			if (review.overlookedEvidence()) {
-				current = agents.match(posting, requirements, lines);
+				current = matcher.match(posting, requirements, lines);
 			}
 		}
 		return new WriteResult(current, List.copyOf(versions));
@@ -48,15 +57,19 @@ public final class TailorWorkflow {
 
 	public DraftVersion review(String posting, List<RequirementItem> requirements, List<RequirementMatch> matches,
 			List<SourceLine> lines, List<DraftBullet> bullets) {
-		Review review = agents.review(posting, requirements, matches, lines, bullets);
-		return new DraftVersion(bullets, review, TailorScore.records(requirements, matches),
-				TailorScore.draft(requirements, matches, bullets, review.findings()));
+		Review review = reviewer.review(posting, requirements, matches, lines, bullets);
+		return new DraftVersion(bullets, review, ScoringEngine.records(requirements, matches),
+				ScoringEngine.draft(requirements, matches, bullets, review.findings()));
 	}
 
 	public record MatchStage(List<RequirementItem> requirements, List<RequirementMatch> matches, List<VectorHit> nearest) {
 
 		public MatchStage(List<RequirementItem> requirements, List<RequirementMatch> matches) {
 			this(requirements, matches, List.of());
+		}
+
+		public List<Gap> gaps() {
+			return GapAnalyzer.analyze(requirements, matches);
 		}
 	}
 

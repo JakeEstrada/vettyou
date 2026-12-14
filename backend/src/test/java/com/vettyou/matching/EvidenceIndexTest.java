@@ -5,7 +5,7 @@ import static com.vettyou.matching.MatchFixtures.LIMINNALITY;
 import static com.vettyou.matching.MatchFixtures.NANOHUB;
 import static com.vettyou.matching.MatchFixtures.confirmed;
 import static com.vettyou.matching.MatchFixtures.feature;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static com.vettyou.matching.MatchFixtures.skill;
 import static com.vettyou.matching.MatchFixtures.withClaims;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,7 +20,7 @@ import com.vettyou.evidence.ClaimView;
 
 class EvidenceIndexTest {
 
-	private final Library jake = jake();
+	private final Library jake = developer();
 
 	private EvidenceLine line(EvidenceIndex index, String start) {
 		return index.lines().stream().filter(line -> line.text().startsWith(start)).findFirst().orElseThrow();
@@ -33,11 +33,11 @@ class EvidenceIndexTest {
 		EvidenceLine title = index.lines().getFirst();
 		assertThat(title.ref()).isEqualTo("E1");
 		assertThat(title.text()).isEqualTo("Freelance Full-Stack Developer");
-		assertThat(title.label()).isEqualTo("Freelance Full-Stack Developer at Liminal Innovations, 2025-05 to present");
+		assertThat(title.label()).isEqualTo("Freelance Full-Stack Developer at Northwind Studio, 2025-05 to present");
 		assertThat(line(index, "Owned systems").group()).isEqualTo("job:" + LIMINAL);
 		assertThat(line(index, "Owned systems").confirmed()).isTrue();
-		assertThat(line(index, "B.S. Computer Science").label()).isEqualTo("Cal State Fullerton");
-		assertThat(line(index, "Engineered a 12-stage").label()).isEqualTo("Liminnality");
+		assertThat(line(index, "B.S. Computer Science").label()).isEqualTo("State University");
+		assertThat(line(index, "Engineered a 12-stage").label()).isEqualTo("Fieldnotes");
 		assertThat(line(index, "Engineered a 12-stage").confirmed()).isFalse();
 		assertThat(index.lines()).noneMatch(line -> line.text().startsWith("- "));
 	}
@@ -47,7 +47,7 @@ class EvidenceIndexTest {
 		EvidenceIndex index = EvidenceIndex.of(jake);
 
 		assertThat(line(index, "Identified the scheduling").group()).isEqualTo("project:" + LIMINNALITY);
-		assertThat(line(index, "Built the Liminnality acquisition funnel").group()).isEqualTo("project:" + LIMINNALITY);
+		assertThat(line(index, "Built the Fieldnotes acquisition funnel").group()).isEqualTo("project:" + LIMINNALITY);
 	}
 
 	@Test
@@ -87,7 +87,7 @@ class EvidenceIndexTest {
 	void theFingerprintChangesWithWordingButNotWithConfirmation() {
 		String before = EvidenceIndex.of(jake).fingerprint();
 		Library edited = new Library(jake.claims(), jake.projectNames(),
-				List.of(MatchFixtures.job(LIMINAL, "Liminal Innovations", "Freelance Full-Stack Developer",
+				List.of(MatchFixtures.job(LIMINAL, "Northwind Studio", "Freelance Full-Stack Developer",
 						LocalDate.of(2025, 5, 1), null, true, "- Designed REST APIs for three clients")),
 				jake.schools(), jake.profile());
 

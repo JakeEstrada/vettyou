@@ -2,7 +2,7 @@ package com.vettyou.matching;
 
 import static com.vettyou.matching.MatchFixtures.find;
 import static com.vettyou.matching.MatchFixtures.item;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static com.vettyou.matching.MatchFixtures.part;
 import static com.vettyou.matching.MatchFixtures.run;
 import static com.vettyou.matching.MatchFixtures.said;
@@ -105,7 +105,7 @@ class CrossingHurdlesRegressionTest {
 				said("R12.3", "direct", "Work directly with businesses to understand their operations") };
 	}
 
-	private final MatchResult result = run(jake(), posting(), modelAnswer(said("R10.3", "none")));
+	private final MatchResult result = run(developer(), posting(), modelAnswer(said("R10.3", "none")));
 
 	@Test
 	void deployedSoftwareWorkSupportsCodingFundamentals() {
@@ -151,9 +151,9 @@ class CrossingHurdlesRegressionTest {
 		assertThat(analytical.credit()).isCloseTo(2.0 / 3, within(1e-9));
 		assertThat(find(result, "Track and optimize pipeline health").status()).isEqualTo("not_shown");
 
-		Said invented = MatchFixtures.saidOn("R10.3", "direct", "Built the Liminnality acquisition funnel",
+		Said invented = MatchFixtures.saidOn("R10.3", "direct", "Built the Fieldnotes acquisition funnel",
 				"Improved pipeline throughput by 40% using delivery metrics");
-		MatchResult claimed = run(jake(), posting(), modelAnswer(invented));
+		MatchResult claimed = run(developer(), posting(), modelAnswer(invented));
 		PartMatch metrics = part(find(claimed, "Strong analytical and problem-solving"), "using metrics to drive improvements");
 		assertThat(metrics.status()).isEqualTo("not_shown");
 		assertThat(metrics.reason()).isEqualTo(EvidenceMatcher.NO_QUOTE);
@@ -162,7 +162,7 @@ class CrossingHurdlesRegressionTest {
 
 	@Test
 	void aMetricsFeatureTheModelCallsDirectIsNotUsingMetrics() {
-		MatchResult claimed = run(jake(), posting(), with(modelAnswer(said("R10.3", "none")),
+		MatchResult claimed = run(developer(), posting(), with(modelAnswer(said("R10.3", "none")),
 				said("R10.3", "direct", "admin metrics and site engagement analytics"),
 				said("R5.2", "direct", "admin metrics and site engagement analytics")));
 		PartMatch metrics = part(find(claimed, "Strong analytical and problem-solving"),
@@ -177,7 +177,7 @@ class CrossingHurdlesRegressionTest {
 
 	@Test
 	void aMeasuredResultCanSupportMetricsOnceConfirmed() {
-		MatchResult shown = run(jake(), posting(),
+		MatchResult shown = run(developer(), posting(),
 				modelAnswer(said("R10.3", "transferable", "cut a two-hour manual process to about two minutes")));
 		PartMatch metrics = part(find(shown, "Strong analytical and problem-solving"),
 				"using metrics to drive improvements");

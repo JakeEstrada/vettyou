@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +19,10 @@ import com.vettyou.matching.Judgments;
 import com.vettyou.matching.MatchService;
 import com.vettyou.matching.RequirementInput;
 import com.vettyou.resumes.TailoredResumeService;
+import com.vettyou.worker.ProcessRole;
+import com.vettyou.worker.WorkKinds;
+import com.vettyou.worker.WorkQueue;
+import com.vettyou.worker.WorkerLoop;
 
 import jakarta.annotation.PreDestroy;
 
@@ -26,7 +31,7 @@ import jakarta.annotation.PreDestroy;
  * {@code reading} runs both steps; {@code matching} only re-checks the saved requirements.
  */
 @Component
-class JobReadWorker {
+public class JobReadWorker {
 
 	private static final Logger log = LoggerFactory.getLogger(JobReadWorker.class);
 
@@ -44,22 +49,55 @@ class JobReadWorker {
 
 	private final ObjectProvider<TailoredResumeService> tailoredResumes;
 
-	JobReadWorker(JobPostingRepository postings, RequirementStore store, JobReader reader, MatchService matching,
-			TransactionTemplate transactions, ObjectProvider<TailoredResumeService> tailoredResumes) {
+	private final ProcessRole process;
+
+	private final WorkQueue queue;
+
+	private final WorkerLoop loop;
+
+	public JobReadWorker(JobPostingRepository postings, RequirementStore store, JobReader reader, MatchService matching,
+			TransactionTemplate transactions, ObjectProvider<TailoredResumeService> tailoredResumes, ProcessRole process,
+			WorkQueue queue, WorkerLoop loop) {
 		this.postings = postings;
 		this.store = store;
 		this.reader = reader;
 		this.matching = matching;
 		this.transactions = transactions;
 		this.tailoredResumes = tailoredResumes;
+		this.process = process;
+		this.queue = queue;
+		this.loop = loop;
 	}
 
-	void submit(UUID postingId) {
-		executor.execute(() -> run(postingId));
+	public void submit(UUID postingId) {
+		if (process.enqueues()) {
+			postings.findById(postingId).ifPresent(posting -> queue.enqueue(posting.getUserId(), WorkKinds.JOB_READ,
+					postingId.toString(), WorkKinds.JOB_READ + ":" + postingId, 3));
+			return;
+		}
+		if (!process.inline()) {
+			return;
+		}
+		loop.begin();
+		executor.execute(() -> {
+			try {
+				run(postingId);
+			}
+			finally {
+				loop.end();
+			}
+		});
+	}
+
+	public void execute(UUID postingId) {
+		run(postingId);
 	}
 
 	@EventListener(ApplicationReadyEvent.class)
 	void resumeUnfinished() {
+		if (!process.inline() && !process.enqueues()) {
+			return;
+		}
 		List<JobPosting> waiting = postings.findByStatusIn(List.of(JobPosting.READING, JobPosting.MATCHING));
 		waiting.forEach(posting -> submit(posting.getId()));
 		if (!waiting.isEmpty()) {
@@ -143,7 +181,17 @@ class JobReadWorker {
 
 	@PreDestroy
 	void stop() {
-		executor.shutdownNow();
+		loop.close();
+		executor.shutdown();
+		try {
+			if (!executor.awaitTermination(20, TimeUnit.SECONDS)) {
+				executor.shutdownNow();
+			}
+		}
+		catch (InterruptedException ex) {
+			executor.shutdownNow();
+			Thread.currentThread().interrupt();
+		}
 	}
 
 }

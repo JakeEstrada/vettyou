@@ -90,6 +90,7 @@ export class ProjectPage {
     summary: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(4000)] }),
     repoUrl: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] }),
     liveUrl: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] }),
+    setting: new FormControl<'professional' | 'academic' | 'personal'>('professional', { nonNullable: true }),
   });
 
   readonly readme = new FormGroup({
@@ -234,6 +235,7 @@ export class ProjectPage {
       summary: project.summary,
       repoUrl: project.repoUrl,
       liveUrl: project.liveUrl,
+      setting: project.setting ?? 'professional',
     });
   }
 

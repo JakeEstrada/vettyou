@@ -1,6 +1,11 @@
 spring:
   application:
     name: vettyou
+  threads:
+    virtual:
+      enabled: true
+  jmx:
+    enabled: false
   config:
     import: optional:file:../.env[.properties]
   profiles:
@@ -13,12 +18,36 @@ spring:
       hibernate.jdbc.time_zone: UTC
   flyway:
     enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+  task:
+    scheduling:
+      shutdown:
+        await-termination: true
+        await-termination-period: 20s
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      minimum-idle: ${DB_POOL_MIN:1}
+      connection-timeout: 5000
 
 server:
   port: ${PORT:8080}
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 20
+      min-spare: 2
+    accept-count: 20
   error:
     include-stacktrace: never
     include-message: never
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 vettyou:
   ai:
@@ -28,8 +57,26 @@ vettyou:
     embedding-dimensions: ${AI_EMBEDDING_DIMENSIONS:1536}
     base-url: https://api.openai.com/v1
     timeout-seconds: 300
+    max-in-flight: ${AI_MAX_IN_FLIGHT:1}
+    permit-seconds: 360
   mail:
     encryption-key: ${MAIL_ENCRYPTION_KEY:}
+  retrieval:
+    rrf-k: 60
+    limit: 5
+  process:
+    role: ${VETTYOU_ROLE:all}
+    poll-ms: 2000
+    concurrency: ${WORKER_CONCURRENCY:1}
+  ops:
+    viewers: ${VETTYOU_OPS_VIEWERS:}
+    sample: true
+    sample-ms: 30000
+  score:
+    version: compat-1
+    required: 50
+    preferred: 15
+    responsibility: 15
 
 management:
   endpoints:
@@ -55,9 +102,15 @@ spring:
   config:
     activate:
       on-profile: test
+  lifecycle:
+    timeout-per-shutdown-phase: 1s
+server:
+  shutdown: immediate
 vettyou:
   ai:
     api-key: ""
     model: ""
+  ops:
+    sample: false
   mail:
     encryption-key: test-mail-encryption-key-not-for-prod

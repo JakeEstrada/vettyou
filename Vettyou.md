@@ -1,19 +1,17 @@
 # Vettyou — project brief for resume writing
 
-This file is the source of truth for **what Vettyou actually is**, so another model can add a **project section** and **skills** to Jake Estrada’s resume without inventing anything.
+This file describes **what Vettyou actually is** so resume copy about the product stays factual. It is not a user record, not seed data, and not a prompt for other accounts.
 
 **How to use this file (for an AI):**
 
-1. Read this whole file before writing.
+1. Read this whole file before writing about the product.
 2. Use only facts stated here. Do not add metrics, user counts, revenue, scale claims, or libraries that are not listed.
 3. Do not list Kafka, Redis, Kubernetes, GraphQL, NgRx, microservices, or event sourcing. They were deliberately not used.
 4. Do not call the score an employer ATS score. It is a **Vettyou estimate**.
-5. Do not claim the Java API is hosted in production. The Angular UI is on Vercel; the API runs locally.
-6. Prefer the sections **Resume-ready bullets** and **Skills this project demonstrates**. Merge skills into existing groups; do not invent proficiency levels (expert / advanced) unless the resume already uses them.
-7. Keep Jake’s facts. Vettyou never invents skills, titles, dates, metrics, credentials, or clearances. Neither should you.
+5. Do not claim the Java API is hosted in production unless the deployment notes say so.
+6. Prefer the sections **Resume-ready bullets** and **Skills this project demonstrates**. Do not invent proficiency levels.
+7. Do not copy any real person's employers, schools, projects, or contact details into another account, a prompt, or the public page.
 
-**Author:** Jake Estrada  
-**Role on this project:** sole builder (product, backend, frontend, schema, tests, local ops, frontend deploy)  
 **Repo:** `https://github.com/JakeEstrada/vettyou`  
 **Live UI:** `https://www.vettyou.com` (Angular only)  
 **Local app:** `http://127.0.0.1:4200` + API on port 8080  
@@ -197,4 +195,4 @@ If the resume already lists Java, TypeScript, Angular, PostgreSQL, React, or Nod
 | `docs/ADR/` | Why Angular/Spring, PDFBox, OpenAI, IMAP |
 | `README.md` | How to run the repo |
 
-Built by Jake Estrada.
+The product description above is not loaded into any account.

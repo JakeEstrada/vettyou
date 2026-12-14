@@ -1,0 +1,108 @@
+<section class="page">
+  <h1>Capacity</h1>
+  <p class="lede">
+    These readings show how busy the queue, the database pool, and the model cap are. They are guidelines for when a
+    second worker or a larger instance is worth the cost. They do not move the application off Render.
+  </p>
+
+  @if (loading()) {
+    <p role="status">Loading…</p>
+  } @else if (missing()) {
+    <p class="form-error" role="alert">Sign in to view capacity.</p>
+  } @else if (hidden()) {
+    <p>This account does not have the capacity view.</p>
+  } @else if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  } @else if (snapshot(); as reading) {
+    <h2>Queue</h2>
+    <dl>
+      <div>
+        <dt>Queued</dt>
+        <dd>{{ reading.queue.queued }}</dd>
+      </div>
+      <div>
+        <dt>Running</dt>
+        <dd>{{ reading.queue.running }}</dd>
+      </div>
+      <div>
+        <dt>Dead</dt>
+        <dd>{{ reading.queue.dead }}</dd>
+      </div>
+      <div>
+        <dt>Oldest wait</dt>
+        <dd>{{ wait(reading.queue.oldestQueuedSeconds) }}</dd>
+      </div>
+      <div>
+        <dt>Finished in the last hour</dt>
+        <dd>{{ reading.queue.doneLastHour }}</dd>
+      </div>
+      <div>
+        <dt>Typical run</dt>
+        <dd>{{ ms(reading.queue.p50Ms) }}</dd>
+      </div>
+      <div>
+        <dt>Slow run</dt>
+        <dd>{{ ms(reading.queue.p95Ms) }}</dd>
+      </div>
+    </dl>
+
+    <h2>Workloads</h2>
+    @if (reading.kinds.length === 0) {
+      <p>Nothing is waiting.</p>
+    } @else {
+      <table>
+        <caption>Queued and running jobs by kind</caption>
+        <thead>
+          <tr>
+            <th scope="col">Kind</th>
+            <th scope="col">Queued</th>
+            <th scope="col">Running</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (kind of reading.kinds; track kind.kind) {
+            <tr>
+              <th scope="row">{{ kind.kind }}</th>
+              <td>{{ kind.queued }}</td>
+              <td>{{ kind.running }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    <h2>Processes</h2>
+    @if (reading.processes.length === 0) {
+      <p>No process has reported in the last two minutes.</p>
+    } @else {
+      <ul class="processes">
+        @for (process of reading.processes; track process.role + process.heapUsedMb) {
+          <li>
+            <p>{{ process.role }}</p>
+            <p>
+              Heap {{ process.heapUsedMb }} / {{ process.heapMaxMb }} MB. Resident
+              {{ process.rssMb == null ? 'not sampled' : process.rssMb + ' MB' }}. CPU {{ cpu(process.cpuLoad) }}.
+            </p>
+            <p>
+              Pool {{ process.poolActive }} active, {{ process.poolIdle }} idle, {{ process.poolWaiting }} waiting, max
+              {{ process.poolMax }}. In flight {{ process.inFlight }}.
+            </p>
+          </li>
+        }
+      </ul>
+    }
+
+    <h2>Model cap</h2>
+    <p>{{ reading.provider.inUse }} of {{ reading.provider.maxInFlight }} OpenAI calls are in use across workers.</p>
+
+    <h2>Guidelines</h2>
+    <ul class="guidelines">
+      @for (note of reading.guidelines; track note.id) {
+        <li>
+          <p><span class="tag">{{ note.status }}</span> {{ note.reading }}</p>
+          <p>{{ note.guideline }}</p>
+        </li>
+      }
+    </ul>
+  }
+</section>

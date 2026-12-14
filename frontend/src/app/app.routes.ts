@@ -27,6 +27,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/resume/resume-page').then((m) => m.ResumePage),
       },
       {
+        path: 'review',
+        loadComponent: () => import('./features/review/review-page').then((m) => m.ReviewPage),
+      },
+      {
+        path: 'knowledge',
+        loadComponent: () => import('./features/knowledge/knowledge-page').then((m) => m.KnowledgePage),
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
       },
@@ -87,8 +95,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/tailor/tailor-page').then((m) => m.TailorPage),
       },
       {
+        path: 'jobs/:id/interview',
+        loadComponent: () => import('./features/interview/interview-page').then((m) => m.InterviewPage),
+      },
+      {
         path: 'jobs/:id/resume',
         loadComponent: () => import('./features/jobs/tailored-resume-page').then((m) => m.TailoredResumePage),
+      },
+      {
+        path: 'capacity',
+        loadComponent: () => import('./features/capacity/capacity-page').then((m) => m.CapacityPage),
       },
       {
         path: 'account',

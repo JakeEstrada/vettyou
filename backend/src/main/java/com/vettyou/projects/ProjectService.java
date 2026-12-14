@@ -110,7 +110,7 @@ public class ProjectService {
 			.map(ProjectResponse.Source::from)
 			.toList();
 		return new ProjectResponse(project.getId(), project.getName(), project.getSummary(), project.getRepoUrl(),
-				project.getLiveUrl(), versions, evidence.forProject(project.getId()));
+				project.getLiveUrl(), project.getSetting(), versions, evidence.forProject(project.getId()));
 	}
 
 }

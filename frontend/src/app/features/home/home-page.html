@@ -4,69 +4,69 @@
     <p class="lede" role="status">Loading…</p>
   } @else if (missing()) {
     <div class="landing">
-      <header class="intro">
-        <p class="eyebrow">Evidence-grounded resumes</p>
-        <h1 id="home-heading">A resume from what you can prove.</h1>
-        <p class="lede">
-          Paste a job. Vettyou lines it up with the work you wrote and the READMEs you uploaded. It never invents a
-          skill, title, date, or number. The score is a Vettyou estimate, not an employer ATS score.
-        </p>
-        <p class="actions">
-          <a class="btn" routerLink="/register">Create an account</a>
-          <a class="btn ghost" routerLink="/login">Log in</a>
-        </p>
-      </header>
+      <section class="hero">
+        <div class="copy">
+          <h1 id="home-heading">Paste the job. Keep what you can prove.</h1>
+          <p class="lede">
+            Vettyou tracks every application, tailors a resume from your own experience, and names the requirements you
+            still don't have. It never invents a skill, title, date, or number.
+          </p>
+          <a class="lime" routerLink="/register">Create an account <span aria-hidden="true">→</span></a>
+        </div>
 
-      <div class="demo" aria-hidden="true">
-        <div class="boards">
-          <article class="card job-card">
-            <p class="card-kicker">Job posting</p>
-            <h2>Staff engineer</h2>
+        <div class="shot">
+          <article class="posting">
+            <p class="kicker">Sample posting</p>
+            <h2>County clinic</h2>
+            <p class="role">Registered nurse</p>
             <ul>
-              <li class="need hit">Java</li>
-              <li class="need hit">PostgreSQL</li>
-              <li class="need miss">Secret clearance</li>
+              <li class="hit">Care for assigned patients</li>
+              <li class="hit">Record medications given</li>
+              <li class="hit">Teach a new nurse the unit routine</li>
+              <li class="miss">Flight nursing</li>
+              <li class="miss">A charge nurse role before this one</li>
             </ul>
           </article>
-          <article class="card mini-sheet">
+          <article class="sheet">
             <header>
-              <p class="who">Your name</p>
-              <p class="what">The work you described</p>
+              <p class="who">Sample record</p>
+              <p class="where">Not a real person</p>
             </header>
+            <p class="jobline"><strong>Registered nurse</strong> · County clinic</p>
             <ul>
-              <li class="line match">A Java service you wrote on the job</li>
-              <li class="line match">PostgreSQL from a project README</li>
-              <li class="line skip">A line that does not speak to this posting</li>
+              <li>Cared for assigned patients on a medical unit</li>
+              <li>Recorded medications and flagged unclear orders</li>
+              <li>Taught a new nurse the unit routine</li>
             </ul>
-            <p class="score"><span>67</span>/100 <em>Vettyou estimate</em></p>
+            <p class="from">Your account starts empty.</p>
+          </article>
+          <aside class="guide">
+            <p class="kicker">Still open</p>
+            <p class="missing">You're missing flight nursing, and a prior charge nurse role.</p>
+            <p class="note">A Vettyou estimate of this draft, not an employer ATS score.</p>
+            <a class="lime" routerLink="/register">Create an account</a>
+            <a class="lime quiet" routerLink="/login">Log in</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="band">
+        <h2>Show the work you can prove</h2>
+        <div class="cards">
+          <article>
+            <h3>Track the roles</h3>
+            <p>Each pasted posting stays on one list, from the first save through the application.</p>
+          </article>
+          <article>
+            <h3>Tailor from your record</h3>
+            <p>The draft uses lines you already wrote. Employers, titles, dates, and numbers stay as you entered them.</p>
+          </article>
+          <article>
+            <h3>Leave the gaps visible</h3>
+            <p>A requirement with no support stays missing. Nothing is filled in to make the page look stronger.</p>
           </article>
         </div>
-        <p class="caption">
-          <span class="c1">You write the work in your words.</span>
-          <span class="c2">A posting is about the job, not about you.</span>
-          <span class="c3">Copper marks only the lines you can back up.</span>
-          <span class="c4">Unproven requirements stay unmatched. Nothing is invented.</span>
-        </p>
-      </div>
-      <p class="sr-only">
-        Animation: a job posting is compared with your resume. Matching lines get copper marks. A requirement you
-        cannot back up stays unmatched. The number is a Vettyou estimate.
-      </p>
-
-      <ol class="beats">
-        <li>
-          <strong>Write it once.</strong>
-          Jobs, projects, and READMEs stay yours. Claims are candidates until you approve them.
-        </li>
-        <li>
-          <strong>Paste a posting.</strong>
-          Requirements stay on the job. They are never treated as evidence about you.
-        </li>
-        <li>
-          <strong>Tailor from proof.</strong>
-          A new PDF for that application. Templates change look, not facts. Sent copies stay as they were.
-        </li>
-      </ol>
+      </section>
     </div>
   } @else if (error()) {
     <h1 id="home-heading" class="sr-only">Home</h1>

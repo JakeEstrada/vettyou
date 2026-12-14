@@ -19,8 +19,14 @@ describe('HomePage', () => {
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('A resume from what you can prove.');
-    expect(text).toContain('Vettyou estimate');
+    expect(text).toContain('Paste the job. Keep what you can prove.');
+    expect(text).toContain('Sample record');
+    expect(text).toContain('Registered nurse');
+    expect(text).toContain("You're missing flight nursing");
+    expect(text).toContain('Not a real person');
+    expect(text).not.toContain('Jake Estrada');
+    expect(text).toContain('never invents');
+    expect(text).toContain('not an employer ATS score');
     expect(text).toContain('Create an account');
     expect(text).toContain('Log in');
     expect(text).toContain('never invents');
@@ -36,7 +42,7 @@ describe('HomePage', () => {
     const fixture = TestBed.createComponent(HomePage);
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/v1/profile').flush({
-      displayName: 'Jake Estrada',
+      displayName: 'Sample User',
       email: '',
       phone: '',
       location: '',

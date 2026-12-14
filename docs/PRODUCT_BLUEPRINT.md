@@ -16,6 +16,8 @@ A person enters professional experience in their own words and uploads project w
 
 **Product promise:** The system can select, emphasize, reorganize, and faithfully rewrite supported claims. It must never invent experience, skills, credentials, responsibilities, clearances, dates, or metrics to please a job posting.
 
+**Tenancy:** Every account has its own evidence, embeddings, applications, analytics, learning roadmap, and prompts. One person's employers, schools, projects, or contact details are never defaults, seed data, or training data for anyone else. Personalization is retrieval for the signed-in user. The product is for every profession.
+
 **Product boundaries:** This is not an actual employer ATS system, does not have privileged access to employers' internal rankings, cannot guarantee interviews, and should never present a score as an employer-generated outcome. It calculates its own explainable estimate of requirement coverage and parseability.
 
 **Primary user:** A job seeker with existing professional history and project documentation. Start as a single-user experience with a real multi-user data model for later expansion.
@@ -370,7 +372,7 @@ A `No reply` label should be user-configurable or manually applied after a defin
 
 ## 9. Feature F — private-email integration and classification
 
-The user currently uses a private email account at `contact@jakeestrada.org` for job applications, **not Gmail**. Do not assume the Gmail API. First verify the actual hosting provider and supported authentication method. Build a mailbox-provider abstraction, starting with **IMAP over TLS** if supported; a provider-specific API can later implement the same interface.
+Job mail is a private mailbox the signed-in person connects, **not Gmail by default**. Do not assume the Gmail API. The first supported host is Namecheap Private Email over IMAP/TLS. Each account supplies its own address. No address is shared or used as a sample for other accounts.
 
 ### Integration steps
 1. Opt-in only; user supplies provider/server settings or completes supported OAuth authorization.

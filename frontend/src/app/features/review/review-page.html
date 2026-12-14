@@ -1,0 +1,36 @@
+<section class="page">
+  <h1>Review</h1>
+  <p class="lede">
+    Project claims and extra evidence stay here until you approve them. Approving adds a line only to this account.
+    A rejected line stays rejected.
+  </p>
+
+  @if (loading()) {
+    <p role="status">Loading…</p>
+  } @else if (missing()) {
+    <p class="form-error" role="alert">Sign in to review your record.</p>
+  } @else {
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+    @if (items().length === 0) {
+      <p>Nothing is waiting. New accounts start empty.</p>
+    } @else {
+      <ul class="list">
+        @for (item of items(); track item.source + item.id) {
+          <li>
+            <p>
+              <span class="tag">{{ item.detail }}</span>
+              {{ item.label }}
+            </p>
+            <p>{{ item.text }}</p>
+            <p class="actions">
+              <button type="button" class="btn small" (click)="decide(item, 'approved')">Approve</button>
+              <button type="button" class="btn ghost small" (click)="decide(item, 'rejected')">Reject</button>
+            </p>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

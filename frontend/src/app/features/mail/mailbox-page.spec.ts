@@ -20,7 +20,7 @@ describe('MailboxPage', () => {
     fixture.detectChanges();
     http.expectOne('/api/v1/mail/connection').flush({
       connected: true,
-      email: 'contact@jakeestrada.org',
+      email: 'name@example.com',
       host: 'mail.privateemail.com',
       port: 993,
       verifiedAt: '2026-11-08T00:00:00Z',
@@ -31,7 +31,7 @@ describe('MailboxPage', () => {
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Email');
     expect(text).toContain('Read mail');
-    expect(text).toContain('contact@jakeestrada.org');
+    expect(text).toContain('name@example.com');
     expect(text).not.toContain('Applications received');
     expect(text).not.toContain('Rejections');
     expect(text).not.toContain('WINS');

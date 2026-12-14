@@ -16,6 +16,8 @@ public interface EvidenceClaimRepository extends JpaRepository<EvidenceClaim, UU
 
 	List<EvidenceClaim> findByUserIdOrderByCreatedAtAscLineNumberAsc(UUID userId);
 
+	List<EvidenceClaim> findByUserIdAndStatusOrderByCreatedAtAsc(UUID userId, String status);
+
 	List<EvidenceClaim> findByUserIdAndKindAndNameIgnoreCase(UUID userId, String kind, String name);
 
 }

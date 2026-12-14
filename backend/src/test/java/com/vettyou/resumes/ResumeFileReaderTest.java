@@ -25,7 +25,7 @@ class ResumeFileReaderTest {
 				content.beginText();
 				content.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), 12);
 				content.newLineAtOffset(72, 720);
-				content.showText("Jane Estrada");
+				content.showText("Avery Chen");
 				content.endText();
 			}
 			ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -35,7 +35,7 @@ class ResumeFileReaderTest {
 
 		String text = reader.text(new ResumeUploadRequest("Jane Resume.PDF", Base64.getEncoder().encodeToString(pdf), "base64"));
 
-		assertTrue(text.contains("Jane Estrada"));
+		assertTrue(text.contains("Avery Chen"));
 	}
 
 }

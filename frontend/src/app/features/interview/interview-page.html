@@ -1,0 +1,61 @@
+<section class="page" aria-labelledby="interview-heading">
+  <p class="back"><a [routerLink]="['/jobs', postingId]">← Job posting</a></p>
+  <header>
+    <h1 id="interview-heading">Related work</h1>
+    <p class="lede">
+      These questions are for requirements your record only partly covers, or does not cover. An answer is saved as a
+      candidate. It is not approved, and it does not change your Vettyou estimate.
+    </p>
+  </header>
+
+  @if (loading()) {
+    <p role="status">Looking through this posting…</p>
+  } @else if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  } @else if (questions().length === 0) {
+    <p>Nothing to ask. Covered requirements stay off this list.</p>
+    <button type="button" class="btn" (click)="open()">Check again</button>
+  } @else {
+    <ul class="questions">
+      @for (question of questions(); track question.id) {
+        <li>
+          <h2>{{ question.support === 'partial' ? 'Partly covered' : 'Not in your record' }}</h2>
+          <p>{{ question.question }}</p>
+          @if (question.status === 'open') {
+            <form [formGroup]="draft(question.id)" (ngSubmit)="answer(question)">
+              <label>
+                What kind of experience is this?
+                <select formControlName="setting">
+                  <option value="professional">Professional</option>
+                  <option value="academic">Academic</option>
+                  <option value="personal">Personal</option>
+                  <option value="theoretical">Theoretical</option>
+                </select>
+              </label>
+              <label>
+                Describe the related work in your own words
+                <textarea formControlName="originalText" rows="4" [attr.aria-invalid]="draft(question.id).controls.originalText.invalid && draft(question.id).controls.originalText.touched"></textarea>
+              </label>
+              @if (draft(question.id).controls.originalText.invalid && draft(question.id).controls.originalText.touched) {
+                <p class="form-error" role="alert">Write the related work before saving.</p>
+              }
+              <p class="actions">
+                <button type="submit" class="btn" [disabled]="saving() === question.id">Save as a candidate</button>
+                <button type="button" class="btn ghost" [disabled]="saving() === question.id" (click)="dismiss(question)">
+                  This is not related work
+                </button>
+              </p>
+            </form>
+          } @else if (question.status === 'answered') {
+            <p>
+              Saved as a {{ question.setting }} candidate. Approving it is a separate step.
+              <a routerLink="/review">Review</a>
+            </p>
+          } @else {
+            <p>Dismissed. Nothing was added to your record.</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

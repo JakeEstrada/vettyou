@@ -10,7 +10,7 @@ import { SchoolPage } from './school-page';
 const schools: Education[] = [
   {
     id: 'e1',
-    institution: 'California State University, Fullerton',
+    institution: 'State University',
     credential: 'B.S.',
     fieldOfStudy: 'Computer Science',
     startDate: null,
@@ -18,7 +18,7 @@ const schools: Education[] = [
   },
   {
     id: 'e2',
-    institution: 'Saddleback College',
+    institution: 'Harbor College',
     credential: 'A.A.',
     fieldOfStudy: 'Mathematics',
     startDate: null,
@@ -49,7 +49,7 @@ describe('SchoolPage', () => {
 
     expect(page.degree()).toBe('A.A., Mathematics');
     expect(page.when()).toBe('Dec 2023');
-    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Saddleback College');
+    expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Harbor College');
     http.verify();
   });
 

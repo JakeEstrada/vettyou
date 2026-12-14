@@ -11,6 +11,8 @@ public interface TailorRunRepository extends JpaRepository<TailorRun, UUID> {
 
 	Optional<TailorRun> findByIdAndUserId(UUID id, UUID userId);
 
+	Optional<TailorRun> findFirstByUserIdAndPostingIdOrderByCreatedAtDesc(UUID userId, UUID postingId);
+
 	List<TailorRun> findByStatusIn(Collection<String> statuses);
 
 }

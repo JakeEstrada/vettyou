@@ -197,6 +197,15 @@
       <form class="form wide" [formGroup]="details" (ngSubmit)="saveDetails()" novalidate>
         <p class="hint">The name comes from the README's title. Drop a newer README to change it.</p>
         <label>
+          Kind of project
+          <select formControlName="setting">
+            <option value="professional">Professional</option>
+            <option value="academic">Academic</option>
+            <option value="personal">Personal</option>
+          </select>
+        </label>
+        <p class="hint">Academic and personal work stay on your record. They are not employment.</p>
+        <label>
           What it does, in your words
           <textarea formControlName="summary"></textarea>
         </label>

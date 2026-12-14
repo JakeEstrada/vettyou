@@ -28,7 +28,8 @@ public class OpenAiTailorAgents implements TailorAgents {
 			You match each requirement to the person's saved lines. The posting is not evidence about the person.
 			Use only the numbered lines. Equivalent wording can support a requirement: building semantic search supports
 			a semantic-search requirement. A named tool is not established by a related system: semantic search alone is
-			not Elasticsearch. A line listed as nearest by vector search is only a hint, not proof. Label support as
+			not Elasticsearch. A named tool stays distinct from a longer or different name. A retrieved line is only a hint,
+			not proof. Label support as
 			supported, partial, or missing. Cite the line id and copy words that appear in that line. If nothing
 			supports it, use missing and cite nothing.
 			""";
@@ -89,7 +90,8 @@ public class OpenAiTailorAgents implements TailorAgents {
 	public List<RequirementMatch> match(String posting, List<RequirementItem> requirements, List<SourceLine> lines,
 			List<VectorHit> nearest) {
 		String user = "Posting:\n" + posting + "\n\nRequirements:\n" + requirementsText(requirements)
-				+ "\nNearest lines from vector search. Nearness is not proof:\n" + nearestText(nearest) + "Lines:\n"
+				+ "\nRetrieved lines for this account. A distance is cosine distance. exact-or-word was not a vector hit. Nearness is not proof:\n"
+				+ nearestText(nearest) + "Lines:\n"
 				+ linesText(lines);
 		return attempt(MATCHER, user, "evidence_map", matchSchema, node -> {
 			List<TailorChecks.RawMatch> raw = new ArrayList<>();
@@ -183,8 +185,17 @@ public class OpenAiTailorAgents implements TailorAgents {
 		}
 		StringBuilder text = new StringBuilder();
 		for (VectorHit hit : nearest) {
-			text.append(hit.requirementId()).append(" nearest=").append(hit.sourceId()).append(" distance=")
-				.append(hit.distance()).append(" text=").append(hit.text()).append('\n');
+			text.append(hit.requirementId()).append(" line=").append(hit.sourceId());
+			if (hit.distance() < 0) {
+				text.append(" exact-or-word");
+			}
+			else {
+				text.append(" distance=").append(hit.distance());
+			}
+			if (!hit.reason().isBlank()) {
+				text.append(" reason=").append(hit.reason());
+			}
+			text.append(" text=").append(hit.text()).append('\n');
 		}
 		return text.toString();
 	}

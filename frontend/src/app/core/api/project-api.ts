@@ -2,16 +2,20 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+export type ProjectSetting = 'professional' | 'academic' | 'personal';
+
 export interface ProjectSummary {
   id: string;
   name: string;
   summary: string;
+  setting: ProjectSetting;
 }
 
 export interface ProjectDetails {
   summary: string;
   repoUrl: string;
   liveUrl: string;
+  setting: ProjectSetting;
 }
 
 export interface ProjectSource {

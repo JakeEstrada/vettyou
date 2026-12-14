@@ -6,7 +6,7 @@ import static com.vettyou.matching.MatchFixtures.USER;
 import static com.vettyou.matching.MatchFixtures.confirmed;
 import static com.vettyou.matching.MatchFixtures.feature;
 import static com.vettyou.matching.MatchFixtures.item;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static com.vettyou.matching.MatchFixtures.judged;
 import static com.vettyou.matching.MatchFixtures.nurse;
 import static com.vettyou.matching.MatchFixtures.service;
@@ -61,7 +61,7 @@ class ResumePlannerTest {
 
 	@Test
 	void linesThatCoverMoreOfThePostingComeFirst() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(
 				stored("qualification", "required", "all", "Build REST APIs for production systems",
 						judged(library, "REST APIs", "rest apis", "direct", "Designed REST APIs"),
@@ -83,7 +83,7 @@ class ResumePlannerTest {
 
 	@Test
 	void aSecondLineForAPartAlreadyCoveredAddsNothing() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(stored("qualification", "required", "all", "Automation",
 				judged(library, "automation", "automation", "direct",
 						"Built spreadsheets, quoting tools, and other automation",
@@ -99,7 +99,7 @@ class ResumePlannerTest {
 
 	@Test
 	void onlyConfirmedLinesAreRankedAndUnconfirmedOnesThatWouldHelpAreListed() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(
 				item("qualification", "required", "all", "framework", "Angular", "Angular", "angular"));
 
@@ -119,7 +119,7 @@ class ResumePlannerTest {
 
 	@Test
 	void projectsAreRankedByWhatTheirOwnLinesShowEvenWhereJobsShowTheSame() {
-		Library base = confirmed(jake());
+		Library base = confirmed(developer());
 		List<ClaimView> claims = new ArrayList<>(base.claims());
 		claims.add(feature(LIMINNALITY, "Vitest \u00b7 Node test runner \u00b7 GitHub Actions", "approved"));
 		Library library = withClaims(base, claims);
@@ -135,7 +135,7 @@ class ResumePlannerTest {
 
 		assertThat(line(plan, "Frontend tests run in Vitest").gain()).isZero();
 		assertThat(plan.projects()).extracting(RankedProject::name, RankedProject::share)
-			.containsExactly(tuple("NanoHub", 0.5), tuple("Liminnality", 0.25));
+			.containsExactly(tuple("Catalog", 0.5), tuple("Fieldnotes", 0.25));
 		assertThat(plan.projects().get(0).keys()).containsExactly(key(library, "Admin app built with Angular"));
 		assertThat(plan.projects().get(1).keys()).containsExactly(key(library, "Frontend tests run in Vitest"));
 		assertThat(plan.toConfirm()).isEmpty();
@@ -143,7 +143,7 @@ class ResumePlannerTest {
 
 	@Test
 	void aLineThatReadsAsANoteNeverCoversAndIsNeverAskedFor() {
-		Library base = confirmed(jake());
+		Library base = confirmed(developer());
 		List<ClaimView> claims = new ArrayList<>(base.claims());
 		claims.add(feature(NANOHUB, "One resume says the admin app used Angular Material", "approved"));
 		claims.add(feature(NANOHUB, "Older resumes also say the catalog ran on Kubernetes", "candidate"));
@@ -164,7 +164,7 @@ class ResumePlannerTest {
 
 	@Test
 	void linesThatWouldPutAProjectOnTheResumeAreListedToConfirm() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(
 				stored("qualification", "required", "all", "Test the UI",
 						judged(library, "UI tests", "vitest", "direct", "Cover the UI with Vitest",
@@ -182,7 +182,7 @@ class ResumePlannerTest {
 
 	@Test
 	void skillsUseThePostingsSpellingOnlyForTheSameProduct() {
-		ResumePlan plan = plan(confirmed(jake()), List.of(),
+		ResumePlan plan = plan(confirmed(developer()), List.of(),
 				"We use Postgres and ReactJS next to an AngularJS app. SQL Server, ASP.NET Core, and Scrum are a plus.");
 
 		assertThat(skill(plan, "PostgreSQL").shown()).isEqualTo("Postgres");
@@ -199,18 +199,18 @@ class ResumePlannerTest {
 
 	@Test
 	void sourcesChangeWithAnythingAResumeWouldPrintOrCount() {
-		String before = plan(jake(), List.of(), "").sources();
+		String before = plan(developer(), List.of(), "").sources();
 
-		assertThat(plan(jake(), List.of(), "Different posting text").sources()).isEqualTo(before);
-		assertThat(plan(confirmed(jake()), List.of(), "").sources()).isNotEqualTo(before);
-		assertThat(plan(withProfile(jake(),
-				new ProfileResponse("Jake Estrada", "jake@example.com", "", "Lake Forest, CA", "", "")), List.of(), "")
+		assertThat(plan(developer(), List.of(), "Different posting text").sources()).isEqualTo(before);
+		assertThat(plan(confirmed(developer()), List.of(), "").sources()).isNotEqualTo(before);
+		assertThat(plan(withProfile(developer(),
+				new ProfileResponse("Avery Chen", "avery.chen@example.com", "", "Portland, OR", "", "")), List.of(), "")
 			.sources()).isNotEqualTo(before);
 	}
 
 	@Test
 	void evidenceLeftOffTheResumeReadsHiddenAndEarnsNothing() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(stored("qualification", "required", "all", "Python scripting",
 				judged(library, "Python scripting", "python", "direct", "Wrote a Python script")));
 		MatchService service = service(library, "{}");
@@ -231,7 +231,7 @@ class ResumePlannerTest {
 
 	@Test
 	void aSkillsRowShowsATechnologyButIsNotRatedAsWork() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(stored("qualification", "required", "all", "PostgreSQL",
 				judged(library, "PostgreSQL", "postgresql", "direct", "Use SQL against PostgreSQL")));
 
@@ -247,7 +247,7 @@ class ResumePlannerTest {
 
 	@Test
 	void readabilityWeighsInProportionToCoverage() {
-		Library library = jake();
+		Library library = developer();
 		List<RequirementInput> posting = List.of(
 				stored("qualification", "required", "all", "Python scripting",
 						judged(library, "Python scripting", "python", "direct", "Wrote a Python script")),

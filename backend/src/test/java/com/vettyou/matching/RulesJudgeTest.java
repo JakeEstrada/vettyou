@@ -2,14 +2,14 @@ package com.vettyou.matching;
 
 import static com.vettyou.matching.MatchFixtures.DETECTOR;
 import static com.vettyou.matching.MatchFixtures.item;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 class RulesJudgeTest {
 
-	private final Library jake = jake();
+	private final Library jake = developer();
 
 	private final EvidenceIndex index = EvidenceIndex.of(jake);
 

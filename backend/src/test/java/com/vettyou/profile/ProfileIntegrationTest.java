@@ -53,10 +53,10 @@ class ProfileIntegrationTest {
 			.session(owner)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
-					{"displayName":"Jake Estrada","phone":"","location":"Seattle","website":"","linkedin":""}
+					{"displayName":"Avery Chen","phone":"","location":"Seattle","website":"","linkedin":""}
 					"""))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.displayName").value("Jake Estrada"))
+			.andExpect(jsonPath("$.displayName").value("Avery Chen"))
 			.andExpect(jsonPath("$.location").value("Seattle"));
 
 		mvc.perform(get("/api/v1/profile").session(other))

@@ -209,6 +209,13 @@
               }
             </ul>
           }
+          @if (imported.reviewLines.length > 0) {
+            <p class="hint">
+              {{ imported.reviewLines.length }}
+              {{ imported.reviewLines.length === 1 ? 'line is' : 'lines are' }} waiting on
+              <a routerLink="/review">Review</a>. Nothing there counts until you approve it.
+            </p>
+          }
           @if (imported.skipped.length > 0) {
             <ul>
               @for (note of imported.skipped; track note) {

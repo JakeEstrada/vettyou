@@ -2,7 +2,7 @@ package com.vettyou.matching;
 
 import static com.vettyou.matching.MatchFixtures.confirmed;
 import static com.vettyou.matching.MatchFixtures.find;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static com.vettyou.matching.MatchFixtures.judged;
 import static com.vettyou.matching.MatchFixtures.score;
 import static com.vettyou.matching.MatchFixtures.stored;
@@ -16,7 +16,7 @@ class MetricsRuleTest {
 
 	@Test
 	void aMetricsFeatureIsNotUsingMetrics() {
-		assertThat(MetricsRule.shown("Built the Liminnality acquisition funnel with admin metrics and site engagement "
+		assertThat(MetricsRule.shown("Built the Fieldnotes acquisition funnel with admin metrics and site engagement "
 				+ "analytics")).isFalse();
 		assertThat(MetricsRule.shown("Dashboards break income, expenses, and net into tax lines")).isFalse();
 		assertThat(MetricsRule.shown("Use SQL against PostgreSQL to investigate data issues and generate reports"))
@@ -30,7 +30,7 @@ class MetricsRuleTest {
 
 	@Test
 	void storedMetricsJudgmentsNeedALineThatShowsMetricsInUse() {
-		Library jake = confirmed(jake());
+		Library jake = confirmed(developer());
 		RequirementInput feature = stored("qualification", "required", "all", "Use metrics to drive improvements.",
 				judged(jake, "using metrics to drive improvements", "data-driven improvement", "direct",
 						"admin metrics and site engagement analytics"));
@@ -53,7 +53,7 @@ class MetricsRuleTest {
 
 	@Test
 	void onlyLinesThatShowMetricsInUseStayCited() {
-		Library jake = jake();
+		Library jake = developer();
 		RequirementInput delivery = stored("responsibility", "required", "all", "Track delivery metrics.",
 				judged(jake, "delivery metrics", "delivery metrics", "direct", "admin metrics and site engagement analytics",
 						"cut a two-hour manual process to about two minutes"));

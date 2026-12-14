@@ -69,7 +69,7 @@ Signed-in only. The file is untrusted text. Lines are copied under their heading
 
 | Method | Path | Result |
 | --- | --- | --- |
-| POST | `/api/v1/resumes/import` | Body `{fileName, body, encoding}`. `encoding` is `text` or `base64`. `201` `{profile, jobs, projects, schools, skipped}`. Each added row is `{id, label}`. Profile fields that the file states are saved; blank fields on the file leave the current profile value. Jobs, projects, and schools are created from Experience, Projects, and Education headings. `422` for a file that is not `.txt`, `.md`, `.markdown`, or `.pdf`, a PDF that is not base64, a password-protected or empty PDF, or text over 200,000 characters. |
+| POST | `/api/v1/resumes/import` | Body `{fileName, body, encoding}`. `encoding` is `text` or `base64`. `201` `{profile, jobs, projects, schools, skipped, reviewLines}`. Each added row is `{id, label}`. Profile fields that the file states are saved; blank fields on the file leave the current profile value. Jobs, projects, and schools are created from Experience, Projects, and Education headings. Sentences of at least six words that are not already saved become `candidate` knowledge entries of type `resume` and are listed in `reviewLines`. They are not evidence until approved. A second import of the same sentence does not add it again. `422` for a file that is not `.txt`, `.md`, `.markdown`, or `.pdf`, a PDF that is not base64, a password-protected or empty PDF, or text over 200,000 characters. |
 
 An entry starts at a line that ends in a date or date range (`Title, Company    May 2025 – Present`). Lines under it that are not bullets, such as `City · site.com · note`, stay with that entry; for a job they are kept in its write-up. Wrapped sentences from a PDF are joined back into one line. In Education, each line that ends in a date is its own school, and `A.A.`, `B.S.`, `Associate`, `Bachelor`, etc. become the degree with the rest as the field of study.
 
@@ -106,14 +106,15 @@ Signed-in only. Another account's project or claim id returns `404 NOT_FOUND`. T
 
 | Method | Path | Result |
 | --- | --- | --- |
-| GET | `/api/v1/projects` | `200` list of `{id, name, summary}`. |
+| GET | `/api/v1/projects` | `200` list of `{id, name, summary, setting}`. `setting` is `professional`, `academic`, or `personal`. |
 | POST | `/api/v1/projects/import` | Body `{fileName, body}`. `201` a new project built from the README: name from the first `#` heading (else the file name), summary from the first paragraph, version 1 of the README, and candidate claims for stack and built features. Same `422` rules as `/sources`. |
 | GET | `/api/v1/projects/{id}` | `200` project, every README version, and every claim. |
-| PUT | `/api/v1/projects/{id}` | Body `{summary, repoUrl, liveUrl}`. `200`. The name is not editable here; it comes from the README. |
+| PUT | `/api/v1/projects/{id}` | Body `{summary, repoUrl, liveUrl, setting}`. `setting` may be omitted. When present it is `professional`, `academic`, or `personal`. `200`. The name is not editable here; it comes from the README. Academic and personal projects stay projects. They are not employment. |
 | DELETE | `/api/v1/projects/{id}` | `204`. Removes the project, every README version, and every claim and decision on it. |
 | POST | `/api/v1/projects/{id}/reread` | No body. `200` the project. Runs the current parser over every saved README version and adds any claims not already on the project. Existing decisions are untouched; no new version is created. |
 | POST | `/api/v1/projects/{id}/sources` | Body `{fileName, body}`. Saves the text as the next README version, renames the project if the README has a `#` title, and adds a `candidate` claim for each tech name or bullet not already seen on this project. Claims the user already approved or rejected keep that status. `422` for a file name not ending in `.md`, `.markdown` or `.txt`, a body over 200,000 characters, or a body containing NUL. |
 | POST | `/api/v1/evidence/{claimId}/decision` | Body `{decision: "approved" \| "rejected"}`. `200` the claim. Every decision is also recorded in `claim_decisions`. |
+| GET | `/api/v1/review` | `200` this account's candidates only: README claims and knowledge entries. Each item is `{source: "claim" \| "knowledge", id, label, text, detail}`. Another account's rows are absent. Decisions stay on the claim and knowledge endpoints. |
 
 A claim is `{id, kind, name, category, quote, lineNumber, sourceVersionId, planned, status}`. `kind` is `skill` (a tech name; `category` is language, framework, etc.) or `feature` (a bullet point describing what was built; `category` is the README section it sat under). `quote` is the exact README line (up to 1,000 characters). `planned` is true when the line or any heading above it reads like a roadmap or todo, or the bullet is an unchecked `[ ]` item. Every bullet outside code blocks becomes a feature, in README order, under its deepest heading (`README` when there is none). Table-of-contents links and duplicate bullets are skipped. Tailoring, not extraction, picks which bullets go on a resume.
 
@@ -260,4 +261,31 @@ Signed-in only. Another account's posting or run id returns `404`. This run is s
 | POST | `/api/v1/tailor-runs/{id}/drafts/{version}/review` | `202` reviews that version only and rescores it. Does not write another draft. |
 
 `status` is `analyzing`, `matched`, `writing`, `reviewing`, `ready`, or `failed`. Each match row is `{id, group, text, quote, support, explanation, evidence:[{sourceId, text}], nearest:[{requirementId, sourceId, text, distance}]}`. `nearest` is the pgvector hint for that requirement. It is not the match. `group` is `required`, `preferred`, or `responsibility`. `support` is `supported`, `partial`, or `missing`. A draft version is `{version, origin, bullets, findings, records, draft, createdAt}`. `origin` is `writer` or `manual`. `records` is coverage of the saved lines. `draft` is coverage of that version. Each is `{required, preferred}` and each category is `{supported, partial, missing, earned, possible}`.
+
+### Knowledge entries
+
+Signed-in only. Another account's id returns `404`. Jobs, projects, and schools stay in their own APIs. This API is for evidence that has no other table. A new row is `candidate`. Only `approved` rows are added to the evidence index. A technology name is kept only when that name appears in the text, so JavaScript is not stored as Java.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/v1/knowledge` | `200` the caller's entries, newest update first. |
+| POST | `/api/v1/knowledge` | `201` a `candidate`. `422` for a bad date range, a one-word text, or a technology that is not in the text. |
+| PUT | `/api/v1/knowledge/{id}` | `200`. Changing the normalized text returns the row to `candidate` and deletes embeddings for the old text. |
+| POST | `/api/v1/knowledge/{id}/decision` | Body `{decision: approved\|rejected}`. `200`. `409` when approving a row that is still `rejected`. |
+| DELETE | `/api/v1/knowledge/{id}` | `204`. Deletes embeddings whose hash is the old line. |
+
+A row is `{id, sourceType, setting, employer, title, startDate, endDate, originalText, normalizedText, technologies, status, contentHash, createdAt, updatedAt}`. `sourceType` is `certification`, `skill`, `resume`, `cover_letter`, `documentation`, `github_readme`, `accomplishment`, or `interview`. `setting` is `professional`, `academic`, `personal`, `theoretical`, or null. A null setting is treated as professional. `theoretical` stays out of the evidence index even after approval.
+
+### Experience-discovery interview
+
+Signed-in only. Another account's posting or question id returns `404`. Questions come from tailor gaps (`partial` or `missing`) and from job-match rows that are `partial` or `not_shown`. The question text quotes the posting. It does not turn that quote into evidence. An answer creates an `interview` knowledge row with status `candidate` and one of the four settings. It does not set the requirement answer, does not approve the row, and does not rescore the posting. Approval stays on `POST /api/v1/knowledge/{id}/decision`.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/v1/jobs/{id}/interview` | `200` the saved questions for this posting. |
+| POST | `/api/v1/jobs/{id}/interview` | `200` the same list, after opening a question for each current gap. Answered and dismissed rows stay as they are. |
+| POST | `/api/v1/jobs/{id}/interview/{questionId}/answers` | Body `{setting, originalText}`. `200` the question with `status: answered` and `knowledgeStatus: candidate`. `409` when it was already answered. `422` for an empty answer or a setting outside the four labels. |
+| POST | `/api/v1/jobs/{id}/interview/{questionId}/dismissal` | `200` `status: dismissed`. No knowledge row is created. `409` when the question was already answered. |
+
+A question is `{id, postingId, requirementId, requirementText, support, question, status, setting, knowledgeEntryId, knowledgeStatus}`. `support` is `partial` or `missing`. `status` is `open`, `answered`, or `dismissed`.
 

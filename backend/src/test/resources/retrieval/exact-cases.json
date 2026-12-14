@@ -1,0 +1,55 @@
+{
+  "channel": "exact",
+  "note": "Named tools only. A paraphrase with none of those names is a miss for this channel. Word search and pgvector are separate.",
+  "cases": [
+    {
+      "query": "Java",
+      "lines": [
+        {"id": "E1", "text": "Wrote Java services for the clinic schedule.", "relevant": true},
+        {"id": "E2", "text": "Wrote JavaScript for the clinic schedule.", "relevant": false}
+      ],
+      "expect": ["E1"]
+    },
+    {
+      "query": "C++",
+      "lines": [
+        {"id": "E1", "text": "Maintained a C++ controller.", "relevant": true},
+        {"id": "E2", "text": "Wrote a C firmware loop.", "relevant": false},
+        {"id": "E3", "text": "Wrote a C# desktop tool.", "relevant": false}
+      ],
+      "expect": ["E1"]
+    },
+    {
+      "query": "C",
+      "lines": [
+        {"id": "E1", "text": "Wrote a C firmware loop.", "relevant": true},
+        {"id": "E2", "text": "Maintained a C++ controller.", "relevant": false},
+        {"id": "E3", "text": "Wrote a C# desktop tool.", "relevant": false}
+      ],
+      "expect": ["E1"]
+    },
+    {
+      "query": "Kubernetes",
+      "lines": [
+        {"id": "E1", "text": "Ran a Kubernetes cluster for the shop.", "relevant": true},
+        {"id": "E2", "text": "Built Docker images for the shop.", "relevant": false}
+      ],
+      "expect": ["E1"]
+    },
+    {
+      "query": "Node.js",
+      "lines": [
+        {"id": "E1", "text": "The API is Node.js.", "relevant": true},
+        {"id": "E2", "text": "Wrote Java services for the clinic schedule.", "relevant": false}
+      ],
+      "expect": ["E1"]
+    },
+    {
+      "query": "semantic search",
+      "lines": [
+        {"id": "E1", "text": "Built a nearest neighbor lookup for notes.", "relevant": true}
+      ],
+      "expect": []
+    }
+  ]
+}

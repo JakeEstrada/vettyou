@@ -16,7 +16,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import com.vettyou.common.LineText;
 import com.vettyou.evidence.ClaimView;
+import com.vettyou.knowledge.KnowledgeResponse;
 import com.vettyou.profile.EducationResponse;
 import com.vettyou.profile.ExperienceText;
 
@@ -29,8 +31,6 @@ final class EvidenceIndex {
 	private static final int LINE_LIMIT = 400;
 
 	private static final int MAX_LINES = 400;
-
-	private static final Pattern BULLET = Pattern.compile("^\\s*(?:[-*+•●▪◦]|\\d+[.)])\\s+");
 
 	/** The source id of skills-section lines, which belong to no job, project, or school. */
 	static final UUID SKILLS = new UUID(0, 0);
@@ -84,8 +84,17 @@ final class EvidenceIndex {
 		}
 		for (ProjectLine line : projectLines.values()) {
 			if (line.shown()) {
-				add(lines, seen, "project", line.projectId, library.projectName(line.projectId), line.text,
+				add(lines, seen, "project", line.projectId, projectLabel(library, line.projectId), line.text,
 						line.confirmed(), "project:" + line.projectId, false);
+			}
+		}
+		for (KnowledgeResponse entry : library.knowledge()) {
+			if ("theoretical".equals(entry.setting())) {
+				continue;
+			}
+			for (String raw : entry.originalText().split("\\R")) {
+				add(lines, seen, "knowledge", entry.id(), entry.label(), clean(raw), true, "knowledge:" + entry.id(),
+						false);
 			}
 		}
 		return new EvidenceIndex(lines);
@@ -176,7 +185,16 @@ final class EvidenceIndex {
 	}
 
 	private static String clean(String text) {
-		return BULLET.matcher(text).replaceFirst("").replaceAll("\\s+", " ").strip();
+		return LineText.normalize(text);
+	}
+
+	private static String projectLabel(Library library, UUID projectId) {
+		String name = library.projectName(projectId);
+		return switch (library.projectSetting(projectId)) {
+			case "academic" -> name + " (academic)";
+			case "personal" -> name + " (personal)";
+			default -> name;
+		};
 	}
 
 	private static String source(String kind, UUID sourceId) {

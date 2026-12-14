@@ -5,7 +5,7 @@
 
 ## Context
 
-Job replies go to `contact@jakeestrada.org`. DNS MX for `jakeestrada.org` is Namecheap Private Email (`mx1.privateemail.com`). That host has no Gmail-style REST API. IMAP over TLS is the supported way for a third-party app to read the inbox.
+The first mailbox this product needed to read is Namecheap Private Email (`mx1.privateemail.com`). That host has no Gmail-style REST API. IMAP over TLS is the supported way for a third-party app to read the inbox. The address belongs to the signed-in account and is never a default for anyone else.
 
 ## Decision
 

@@ -10,7 +10,8 @@ public record ResumeImportResponse(
 		List<Added> jobs,
 		List<Added> projects,
 		List<Added> schools,
-		List<String> skipped) {
+		List<String> skipped,
+		List<Added> reviewLines) {
 
 	public record Added(UUID id, String label) {
 	}

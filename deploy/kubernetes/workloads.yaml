@@ -1,0 +1,267 @@
+# Proposed split. Do not apply. Do not apply this file and worker.yaml together.
+# embeddings, mail, analytics, and eval stay at zero replicas until a handler enqueues that kind.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vettyou-resume
+  namespace: vettyou
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: vettyou-resume
+  template:
+    metadata:
+      labels:
+        app: vettyou-resume
+    spec:
+      serviceAccountName: vettyou-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: resume
+          image: vettyou-api:proposed
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: VETTYOU_ROLE
+              value: resume
+            - name: PORT
+              value: "8080"
+            - name: DB_POOL_SIZE
+              value: "5"
+          envFrom:
+            - secretRef:
+                name: vettyou-env
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vettyou-documents
+  namespace: vettyou
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: vettyou-documents
+  template:
+    metadata:
+      labels:
+        app: vettyou-documents
+    spec:
+      serviceAccountName: vettyou-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: documents
+          image: vettyou-api:proposed
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: VETTYOU_ROLE
+              value: documents
+            - name: PORT
+              value: "8080"
+            - name: DB_POOL_SIZE
+              value: "5"
+          envFrom:
+            - secretRef:
+                name: vettyou-env
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vettyou-embeddings
+  namespace: vettyou
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: vettyou-embeddings
+  template:
+    metadata:
+      labels:
+        app: vettyou-embeddings
+    spec:
+      serviceAccountName: vettyou-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: embeddings
+          image: vettyou-api:proposed
+          env:
+            - name: VETTYOU_ROLE
+              value: embeddings
+            - name: DB_POOL_SIZE
+              value: "5"
+          envFrom:
+            - secretRef:
+                name: vettyou-env
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vettyou-mail
+  namespace: vettyou
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: vettyou-mail
+  template:
+    metadata:
+      labels:
+        app: vettyou-mail
+    spec:
+      serviceAccountName: vettyou-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: mail
+          image: vettyou-api:proposed
+          env:
+            - name: VETTYOU_ROLE
+              value: mail
+            - name: DB_POOL_SIZE
+              value: "2"
+          envFrom:
+            - secretRef:
+                name: vettyou-env
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vettyou-analytics
+  namespace: vettyou
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: vettyou-analytics
+  template:
+    metadata:
+      labels:
+        app: vettyou-analytics
+    spec:
+      serviceAccountName: vettyou-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: analytics
+          image: vettyou-api:proposed
+          env:
+            - name: VETTYOU_ROLE
+              value: analytics
+            - name: DB_POOL_SIZE
+              value: "2"
+          envFrom:
+            - secretRef:
+                name: vettyou-env
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vettyou-eval
+  namespace: vettyou
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: vettyou-eval
+  template:
+    metadata:
+      labels:
+        app: vettyou-eval
+    spec:
+      serviceAccountName: vettyou-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: eval
+          image: vettyou-api:proposed
+          env:
+            - name: VETTYOU_ROLE
+              value: eval
+            - name: DB_POOL_SIZE
+              value: "2"
+          envFrom:
+            - secretRef:
+                name: vettyou-env
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi

@@ -291,7 +291,7 @@ public class TailoredResumeService {
 		return "project".equals(kind) ? "project" : "job";
 	}
 
-	/** "Jake-Estrada-resume.pdf", or "resume.pdf" without a usable name. */
+	/** "Avery-Chen-resume.pdf", or "resume.pdf" without a usable name. */
 	static String fileName(String name) {
 		String base = name.replaceAll("[^A-Za-z0-9]+", "-").replaceAll("^-+|-+$", "");
 		return base.isEmpty() ? "resume.pdf" : base + "-resume.pdf";

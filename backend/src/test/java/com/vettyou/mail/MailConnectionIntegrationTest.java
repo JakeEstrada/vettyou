@@ -105,7 +105,7 @@ class MailConnectionIntegrationTest {
 			.session(owner)
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
-					{"email":"contact@jakeestrada.org","password":"wrong-pass"}
+					{"email":"name@example.com","password":"wrong-pass"}
 					"""))
 			.andExpect(status().isUnprocessableContent())
 			.andExpect(jsonPath("$.fieldErrors[0].field").value("password"))
@@ -114,7 +114,7 @@ class MailConnectionIntegrationTest {
 		mvc.perform(get("/api/v1/mail/connection").session(owner))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.connected").value(false));
-		verify(imap, never()).login(eq("mail.privateemail.com"), eq(993), eq("contact@jakeestrada.org"), eq(null));
+		verify(imap, never()).login(eq("mail.privateemail.com"), eq(993), eq("name@example.com"), eq(null));
 	}
 
 	private MockHttpSession register(String email) throws Exception {

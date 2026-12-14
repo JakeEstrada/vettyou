@@ -30,7 +30,7 @@ describe('ProfilePage', () => {
     const { fixture, http } = await setup();
 
     fixture.componentInstance.form.setValue({
-      displayName: 'Jake Estrada',
+      displayName: 'Avery Chen',
       email: 'jake@example.com',
       phone: '',
       location: 'Seattle',
@@ -42,7 +42,7 @@ describe('ProfilePage', () => {
     const request = http.expectOne('/api/v1/profile');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({
-      displayName: 'Jake Estrada',
+      displayName: 'Avery Chen',
       email: 'jake@example.com',
       phone: '',
       location: 'Seattle',
@@ -50,7 +50,7 @@ describe('ProfilePage', () => {
       linkedin: '',
     });
     request.flush({
-      displayName: 'Jake Estrada',
+      displayName: 'Avery Chen',
       email: 'jake@example.com',
       phone: '',
       location: 'Seattle',
@@ -66,7 +66,7 @@ describe('ProfilePage', () => {
   it('does not send an email address that is not one', async () => {
     const { fixture, http } = await setup();
 
-    fixture.componentInstance.form.controls.displayName.setValue('Jake Estrada');
+    fixture.componentInstance.form.controls.displayName.setValue('Avery Chen');
     fixture.componentInstance.form.controls.email.setValue('not an email');
     fixture.componentInstance.submit();
     fixture.detectChanges();

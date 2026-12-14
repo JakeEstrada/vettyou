@@ -29,6 +29,96 @@ Update at the end of every working session. Newest entry on top.
 
 ## Session log
 
+Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
+
+### 2026-12-14: Sustained memory, production backup, deploy
+
+- **Done:** Documented the 380 MiB to 278 MiB configuration in `docs/ENGINEERING_EXPERIENCE.md`. The sustained probe (`backend/scripts/mem_sustain.py`) on the tuned image peaked at 313 MiB during concurrent PDF downloads, mocked chat and embeddings, and tailored-resume generation. Not OOM-killed. Neon was Flyway V14. A Postgres 18 custom dump was restored onto a throwaway database and the row counts matched (1 user, 1 posting, 1 tailored resume). That dump stays outside the repo.
+- **Decisions:** The sustained run passed and V19 stays backward compatible, so the completed build can go to the existing free Render service. Do not buy capacity. Do not apply the Kubernetes manifests. Do not change `VETTYOU_ROLE`.
+- **Tests run / results:** Sustained probe printed `SUSTAIN_OK`. Report PDF 200, resume PDF 200, tailor `ready`, 722 concurrent responses all 200, second account 404. Dump restore printed `RESTORE_OK`.
+- **Next step:** After the free-plan boot applies V15–V20, check health, a synthetic sign-in, and cross-account 404. Then Phase 6. The next migration is V21. Do not edit V1–V20.
+
+### 2026-12-14: Memory tuning, V19 recovery, interview
+
+- **Done:** Tuned the API image for a 512 MB cap (serial GC, smaller heap and code cache, virtual threads, API docs UI off). Paired probes on a throwaway database: untuned peak 380 MiB, tuned peak 278 MiB, both including one PDF. Health 200, register 201, PDF 200, not OOM-killed. V19 was applied, rolled back, and applied again on a second throwaway database; seeded nurse and welder rows were unchanged. Experience-discovery questions (V20) save answers as candidate knowledge. Answering does not change the score. Theoretical stays out of the evidence index.
+- **Decisions:** Stay on the free Render service. Do not buy a larger instance. Kubernetes manifests stay unapplied. The same image still carries `VETTYOU_ROLE`.
+- **Tests run / results:** `InterviewQuestionsTest`, `InterviewIntegrationTest`, and `KnowledgeIntegrationTest` exited 0. `interview-page.spec.ts` passed (2). The interview page at `http://127.0.0.1:4200/jobs/.../interview` showed the candidate wording and “Authentication is required” when signed out. Creating an account in the browser was not completed.
+- **Next step:** Phase 6 application snapshots. The next migration is V21. Do not edit V1–V20.
+
+### 2026-12-13: Worker capacity, and the 512 MB measurement
+
+- **Done:** The API and a combined worker stay one image. `worker` claims resume and document kinds. Postgres holds a shared OpenAI permit, queue timing, and process samples. The capacity page at `/capacity` is limited to emails in `VETTYOU_OPS_VIEWERS`. A 512 MB container peaked at 479 MB during boot and one registration. Health returned 200. No model call and no PDF were included.
+- **Decisions:** Stay on the current Render service. Do not buy the $7 plan for this image. A later paid process is one $25 / 2 GB instance with role `all`. A second worker is another $25, and only after the queue guideline. Kubernetes criteria stay guidelines.
+- **Tests run / results:** `WorkerLoopTest`, `OpsLoadTest`, `WorkQueueTest`, and `ProcessRoleTest` exited 0. V19 applied in the test database only. `capacity-page.spec.ts` passed (2). The memory probe used a throwaway database, then that database was removed.
+- **Next step:** Phase 4 interview. Do not boot the API against Neon unless V19 should be applied there. Do not buy Render capacity until you accept the $25 size.
+
+### 2026-12-13: Shared cluster proposal, workload roles
+
+- **Done:** ADR 0010 compares Render, Render workers, and a shared managed cluster on GKE, EKS, DigitalOcean, and AKS. The proposal does not adopt Kubernetes. `VETTYOU_ROLE` can be `resume`, `documents`, `embeddings`, `mail`, `analytics`, or `eval`. Only resume and document kinds have handlers. An expired queue lease returns to the queue or dies when the attempt budget is spent. Manifests for a Vettyou namespace are unapplied.
+- **Decisions:** Production stays on Render with role `all`. A cluster repository named `liminal-platform` waits until the Render bill is near $150 a month for two months. Neon and Vercel stay.
+- **Tests run / results:** `ProcessRoleTest` and `WorkQueueTest` exited 0. V18 was already applied in the test database only.
+- **Next step:** Phase 4 interview. Do not provision a cluster. Do not boot the API against Neon unless V18 should be applied there.
+
+### 2026-12-13: Retrieval reasons, harness names, queue, hosting proposal
+
+- **Done:** A retrieval hit keeps the fused reason. Search can filter by kind and setting inside that account. The exact-channel fixture scores precision 1 and recall 5/6. Docker is not Kubernetes. The harness stages that already run have names. `CompatibilityScore` `compat-1` is a separate calculator. `work_items` (V18) can be claimed by a second container. ADR 0009 compares Render, Render plus a worker, and managed Kubernetes, and does not move production.
+- **Decisions:** `VETTYOU_ROLE` stays `all` on Render. Kubernetes manifests are unapplied. The page score is still the tailor coverage score.
+- **Tests run / results:** `ExactTokensTest`, `RetrievalEvalTest`, `VectorHitJsonTest`, `GapAnalyzerTest`, `CompatibilityScoreTest`, `HybridRankerTest`, `HybridRetrievalTest`, `WorkQueueTest`, and `TailorWorkflowTest` exited 0. V18 applied in the test database only.
+- **Next step:** Phase 4 interview. Do not boot the API against Neon unless V18 should be applied there. Do not apply `deploy/kubernetes/`.
+
+### 2026-12-13: Public pages use a dark marketing layout
+
+- **Done:** Signed-out pages use a black page, a rounded top bar, a large headline, a lime action, and three cards. The sample on the entry page is still the fictional nurse. Signed-in pages keep the side panel.
+- **Files changed:** `frontend/src/app/features/home/home-page.html`, `frontend/src/app/features/home/home-page.scss`, `frontend/src/app/shared/layout/shell.html`, `frontend/src/app/shared/layout/shell.scss`.
+- **Tests run / results:** `home-page.spec.ts` passed (2). Checked in the browser at `http://127.0.0.1:4200/` and `/login` with a temporary 401 on port 8080, desktop and a 390px width. That stand-in was stopped.
+- **Next step:** Return the fused reason on the hit, then start Phase 3. Push when the public site should show this layout.
+
+### 2026-12-13: Phase 1 finished and hybrid retrieval started
+
+- **Done:** Projects can be professional, academic, or personal (V16). Resume sentences that are not already saved become candidate lines. `/review` lists this account's README claims and knowledge entries. Test fixtures and the mailbox example now use synthetic people. Hybrid retrieval (V17) fuses exact tokens, English word search, and pgvector inside the signed-in account. The harness calls that search.
+- **Decisions:** Academic and personal work stays a project, not a job. Approving a review line adds it only to that account. Java is not treated as JavaScript. A retrieved line is still a hint.
+- **Tests run / results:** `ReviewIsolationTest`, `ResumeLinesTest`, `HybridRetrievalTest`, `ExactTokensTest`, `HybridRankerTest`, and the matching fixture tests that were renamed passed. Frontend specs for review, projects, resume, knowledge, profile, mail, and education passed (15). The review page was not opened in a browser. Starting the API would apply V16 and V17 to the database in `SPRING_DATASOURCE_URL`.
+- **Next step:** Return the fused reason on the hit, then start Phase 3.
+
+### 2026-12-13: Tenant isolation audit
+
+- **Done:** Checked ownership on evidence, embeddings, prompts, workers, and caches. Removed the real resume and real mailbox address from the public defaults. Added `TenantIsolationTest` for a nurse and a welder.
+- **Findings:** Stored records and vector queries are already filtered by `user_id`. Model prompts receive only that account's lines. There is no shared training on user text and no seed user. The landing page and the mailbox placeholder were showing Jake's own career details to every visitor. Test fixtures and ADR 0006 still name that mailbox as the reason IMAP was chosen. They are not loaded into other accounts.
+- **Tests run / results:** `TenantIsolationTest` passed. `home-page.spec.ts` passed.
+- **Next step:** Continue Phase 1. Do not boot the API against Neon unless V15 should be applied there.
+
+### 2026-12-13: Career-platform audit and knowledge-base slice
+
+- **Done:** Wrote the architecture audit, roadmap, system design, engineering map, and implementation checklist. Added `knowledge_entries` (V15) for certifications, skill notes, prior resume lines, cover letters, documentation, pasted READMEs, and accomplishments. Approved rows join the evidence index. Rejected rows stay rejected until the text changes. Edit and delete remove the old embedding hashes. The Record page is at `/knowledge`.
+- **Files changed:** `docs/CURRENT_ARCHITECTURE.md`, `docs/IMPLEMENTATION_ROADMAP.md`, `docs/SYSTEM_DESIGN.md`, `docs/ENGINEERING_EXPERIENCE.md`, `docs/IMPLEMENTATION_PROGRESS.md`, `docs/SCHEMA.md`, `docs/API_CONTRACTS.md`, `V15__knowledge_entries.sql`, `com.vettyou.knowledge`, `EvidenceIndex`, `EvidenceCatalog`, `EvidenceVectorStore`, `frontend` knowledge page and route.
+- **Decisions:** Jobs, projects, and schools stay in their own tables. No second vector database. No Kubernetes. Phases 2–13 are not started.
+- **Tests run / results:** `TechnologyNamesTest`, `KnowledgeIntegrationTest`, `EvidenceIndexTest`, and `TailorWorkflowTest` passed. `knowledge-page.spec.ts` passed. Record page checked in the browser against a temporary API, not Neon.
+- **Next step:** Finish the rest of Phase 1 (academic versus personal projects, one review list). Do not boot the API against Neon unless V15 should be applied there.
+
+### 2026-12-13: tech.md for vector store, harness, and Kubernetes
+
+- **Done:** Wrote `docs/tech.md`. It recommends keeping resume lines in Postgres with pgvector, passing context keys into the existing Java harness, and leaving Kubernetes out until a worker is split from the API.
+- **Files changed:** `docs/tech.md`, `docs/PROGRESS.md`.
+- **Decisions:** No second vector database. No LangChain. No cluster in this version. Job tracking stays relational. A future Kubernetes layout would keep Neon as the database and would need its own ADR.
+- **Tests run / results:** Documentation only. Nothing was built or run.
+- **Next step:** A new Flyway migration for `source_id`, `employer`, `title`, and `dates` on `evidence_embeddings`, then filter the harness search on those keys.
+
+### 2026-12-05: Landing animation from the Hadrian resume
+
+- **Done:** Replaced the signed-out paragraph with a product animation. It opens a tracked Hadrian application, pastes the Forward Deployed Engineer requirements, builds a resume from Jake's founding-engineer work at San Clemente Woodworking, then states the real gaps: aerospace, defense, or manufacturing programs, and a prior forward-deployed role. SpaceX and JPL appear only as other saved applications, with no scores.
+- **Files changed:** `home-page.html`, `home-page.scss`, `home-page.spec.ts`.
+- **Decisions:** Lines and dates come from the Hadrian resume in `/home/jake/Desktop/Job Hunt/Resumes/Hadrian`. Nothing was added. The number line stays a Vettyou estimate, not an employer ATS score. The animation plays once and stays on the finished screen.
+- **Tests run / results:** `home-page.spec.ts`: 2 passed. Seen in the browser at `http://127.0.0.1:4200/` with a temporary 401 on port 8080, then that stand-in was stopped. A phone-width check did not complete because the screenshot timed out.
+- **Next step:** Push the frontend when Jake wants www.vettyou.com to show this. Do not start the API against Neon unless he wants V13 and V14 applied.
+
+### 2026-12-05: Landing page aimed at the AI harness
+
+- **Done:** Signed-out Home now leads with the AI harness: it tracks every resume and tailors each one to roles the person's record supports. The animation captions name the agents (read, match, write, review). The three cards are Track every resume, Let the harness tailor, and Apply where you qualify. Layout, styles, and animation are unchanged.
+- **Files changed:** `home-page.html`, `home-page.spec.ts`.
+- **Decisions:** Copy still says nothing is invented and the score is a Vettyou estimate, not an employer ATS score. "Qualified for" is tied to the person's own record, and gaps stay visible.
+- **Tests run / results:** `home-page.spec.ts`: 2 passed. Checked in the browser at `http://127.0.0.1:4200/` with a stand-in 401 on port 8080 instead of the real API, because starting the API would apply V13 and V14 to the Neon database. With the API down, the dev proxy returns an empty 500 and Home shows "Something went wrong" instead of the landing. That predates this change.
+- **Next step:** Push to redeploy www.vettyou.com. Optionally treat an empty 500 from the dev proxy as an unreachable API so local Home shows the landing.
+
 ### 2026-12-02: pgvector inside the agent harness
 
 - **Done:** The tailor harness now embeds saved lines and asks Postgres (pgvector) for the nearest line before the matcher runs. The match table shows that hint beside the evidence the matcher actually accepted. A distant line is left blank. Elasticsearch stays a gap when the only nearby work is semantic search.

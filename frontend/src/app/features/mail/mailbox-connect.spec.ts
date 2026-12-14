@@ -28,7 +28,7 @@ describe('MailboxConnect', () => {
     expect(fixture.nativeElement.querySelector('#mailbox-password')).not.toBeNull();
 
     fixture.componentInstance.form.setValue({
-      email: 'contact@jakeestrada.org',
+      email: 'name@example.com',
       password: 'app-pass-1',
       host: 'mail.privateemail.com',
       port: 993,
@@ -36,14 +36,14 @@ describe('MailboxConnect', () => {
     fixture.componentInstance.connect();
     const posted = http.expectOne('/api/v1/mail/connections');
     expect(posted.request.body).toEqual({
-      email: 'contact@jakeestrada.org',
+      email: 'name@example.com',
       password: 'app-pass-1',
       host: 'mail.privateemail.com',
       port: 993,
     });
     posted.flush({
       connected: true,
-      email: 'contact@jakeestrada.org',
+      email: 'name@example.com',
       host: 'mail.privateemail.com',
       port: 993,
       verifiedAt: '2026-11-08T00:00:00Z',
@@ -52,7 +52,7 @@ describe('MailboxConnect', () => {
     fixture.detectChanges();
 
     const connected = fixture.nativeElement.textContent as string;
-    expect(connected).toContain('contact@jakeestrada.org');
+    expect(connected).toContain('name@example.com');
     expect(connected).toContain('Read mail');
     expect(connected).not.toContain('Applications received');
     expect(connected).not.toContain('Rejections');
@@ -73,7 +73,7 @@ describe('MailboxConnect', () => {
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/v1/mail/connection').flush({
       connected: true,
-      email: 'contact@jakeestrada.org',
+      email: 'name@example.com',
       host: 'mail.privateemail.com',
       port: 993,
       verifiedAt: '2026-11-08T00:00:00Z',

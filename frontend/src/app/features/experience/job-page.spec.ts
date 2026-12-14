@@ -11,7 +11,7 @@ const job: Experience = {
   id: 'j1',
   employer: 'UPS',
   title: 'Operations Supervisor',
-  location: 'Irvine, CA',
+  location: 'Portland, OR',
   startDate: '2014-06-01',
   endDate: '2022-06-01',
   current: false,

@@ -6,7 +6,7 @@ import static com.vettyou.matching.MatchFixtures.answered;
 import static com.vettyou.matching.MatchFixtures.confirmed;
 import static com.vettyou.matching.MatchFixtures.factors;
 import static com.vettyou.matching.MatchFixtures.feature;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static com.vettyou.matching.MatchFixtures.judged;
 import static com.vettyou.matching.MatchFixtures.score;
 import static com.vettyou.matching.MatchFixtures.stored;
@@ -24,7 +24,7 @@ import com.vettyou.profile.ProfileResponse;
 
 class MatchScorerTest {
 
-	private final Library jake = jake();
+	private final Library jake = developer();
 
 	private RequirementInput restApis(Library library) {
 		return stored("qualification", "required", "all", "Experience designing REST APIs",
@@ -126,7 +126,7 @@ class MatchScorerTest {
 		double sameProject = automation(library, "Engineered a 12-stage sales and production pipeline",
 				"Automated stage transitions across the 12-stage pipeline",
 				"Automated pipeline transitions trigger the next production step",
-				"built Liminnality to replace them");
+				"built Fieldnotes to replace them");
 		double otherWork = automation(library, "Engineered a 12-stage sales and production pipeline",
 				"Built spreadsheets, quoting tools, and other automation");
 
@@ -135,7 +135,7 @@ class MatchScorerTest {
 
 		MatchResult single = score(library, List.of(automationItem(library, "Engineered a 12-stage sales and production pipeline")));
 		MatchResult repeated = score(library, List.of(automationItem(library, "Engineered a 12-stage sales and production pipeline",
-				"Automated stage transitions across the 12-stage pipeline", "built Liminnality to replace them",
+				"Automated stage transitions across the 12-stage pipeline", "built Fieldnotes to replace them",
 				"Built spreadsheets, quoting tools, and other automation", "Kept sort operations on schedule")));
 		assertThat(repeated.score().unrounded() - single.score().unrounded()).isBetween(0.0, 2.0);
 	}
@@ -168,7 +168,7 @@ class MatchScorerTest {
 	@Test
 	void contactDetailsChangeReadinessButNotFit() {
 		Library withPhone = MatchFixtures.withProfile(jake,
-				new ProfileResponse("Jake Estrada", "jake@example.com", "(949) 555-0100", "Lake Forest, CA", "", ""));
+				new ProfileResponse("Avery Chen", "avery.chen@example.com", "(503) 555-0148", "Portland, OR", "", ""));
 
 		MatchResult without = score(jake, List.of(restApis(jake)));
 		MatchResult with = score(withPhone, List.of(restApis(withPhone)));

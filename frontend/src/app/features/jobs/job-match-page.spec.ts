@@ -88,7 +88,7 @@ const angular: RequirementMatch = {
   credit: 0,
   creditIfConfirmed: 1,
   strength: null,
-  parts: [part('Angular', 'unconfirmed', [cite('NanoHub', 'Admin app built with Angular', false)])],
+  parts: [part('Angular', 'unconfirmed', [cite('Catalog', 'Admin app built with Angular', false)])],
 };
 
 const authorized: RequirementMatch = {

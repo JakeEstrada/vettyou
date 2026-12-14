@@ -1,6 +1,8 @@
 <section class="page" aria-labelledby="projects-heading">
   <h1 id="projects-heading">Projects</h1>
-  <p class="lede">Drop in a project's README. We pull out the name, the stack, and what you built.</p>
+  <p class="lede">
+    Drop in a write-up of work, study, or something you did on your own. Claims stay candidates until you approve them.
+  </p>
   @if (missing()) {
     <p class="lede"><a routerLink="/login">Log in</a> to add a project.</p>
   } @else if (loading()) {
@@ -23,7 +25,14 @@
         <h2>Your projects</h2>
         <ul class="list">
           @for (project of projects(); track project.id) {
-            <li><a class="btn ghost" [routerLink]="['/projects', project.id]">{{ project.name }}</a></li>
+            <li>
+              <a class="btn ghost" [routerLink]="['/projects', project.id]">
+                {{ project.name }}
+                @if (project.setting && project.setting !== 'professional') {
+                  <span>{{ project.setting }}</span>
+                }
+              </a>
+            </li>
           }
         </ul>
       </div>

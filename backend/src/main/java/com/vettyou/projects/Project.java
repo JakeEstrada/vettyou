@@ -32,6 +32,9 @@ public class Project {
 	@Column(name = "live_url", nullable = false)
 	private String liveUrl;
 
+	@Column(nullable = false)
+	private String setting = "professional";
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt;
 
@@ -48,6 +51,7 @@ public class Project {
 		project.summary = summary;
 		project.repoUrl = "";
 		project.liveUrl = "";
+		project.setting = "professional";
 		return project;
 	}
 
@@ -59,6 +63,9 @@ public class Project {
 		summary = clean(request.summary());
 		repoUrl = clean(request.repoUrl());
 		liveUrl = clean(request.liveUrl());
+		if (request.setting() != null && !request.setting().isBlank()) {
+			setting = request.setting().strip();
+		}
 	}
 
 	private static String clean(String value) {
@@ -98,6 +105,10 @@ public class Project {
 
 	public String getLiveUrl() {
 		return liveUrl;
+	}
+
+	public String getSetting() {
+		return setting;
 	}
 
 }

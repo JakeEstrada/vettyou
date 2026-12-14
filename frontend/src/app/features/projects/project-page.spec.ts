@@ -25,6 +25,7 @@ const project: Project = {
   summary: '',
   repoUrl: '',
   liveUrl: '',
+  setting: 'professional',
   sources: [],
   claims: [],
 };

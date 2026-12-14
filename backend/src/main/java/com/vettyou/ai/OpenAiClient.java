@@ -3,6 +3,7 @@ package com.vettyou.ai;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Locale;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+
+import com.vettyou.worker.ProviderPermit;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -42,18 +45,21 @@ public class OpenAiClient {
 
 	private final JsonMapper json;
 
+	private final ProviderPermit permits;
+
 	private final Object gate = new Object();
 
 	public OpenAiClient(@Value("${vettyou.ai.api-key:}") String apiKey, @Value("${vettyou.ai.model:}") String model,
 			@Value("${vettyou.ai.embedding-model:text-embedding-3-small}") String embeddingModel,
 			@Value("${vettyou.ai.embedding-dimensions:1536}") int embeddingDimensions,
 			@Value("${vettyou.ai.base-url:https://api.openai.com/v1}") String baseUrl,
-			@Value("${vettyou.ai.timeout-seconds:300}") int timeoutSeconds, JsonMapper json) {
+			@Value("${vettyou.ai.timeout-seconds:300}") int timeoutSeconds, JsonMapper json, ProviderPermit permits) {
 		this.apiKey = apiKey == null ? "" : apiKey.strip();
 		this.model = model == null ? "" : model.strip();
 		this.embeddingModel = embeddingModel == null ? "" : embeddingModel.strip();
 		this.embeddingDimensions = embeddingDimensions;
 		this.json = json;
+		this.permits = permits;
 		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
 			.version(HttpClient.Version.HTTP_1_1)
 			.connectTimeout(Duration.ofSeconds(10))
@@ -78,6 +84,10 @@ public class OpenAiClient {
 		return embeddingDimensions;
 	}
 
+	public String embeddingModel() {
+		return embeddingModel;
+	}
+
 	/** One embeddings call. The returned rows follow the input order. */
 	public float[][] embed(java.util.List<String> inputs) {
 		if (!embeddingsEnabled()) {
@@ -94,7 +104,7 @@ public class OpenAiClient {
 		}
 		String response;
 		synchronized (gate) {
-			response = post("/embeddings", json.writeValueAsString(body), true);
+			response = postWithinLimit("/embeddings", json.writeValueAsString(body));
 		}
 		try {
 			JsonNode data = json.readTree(response).path("data");
@@ -143,7 +153,7 @@ public class OpenAiClient {
 		String payload = json.writeValueAsString(body);
 		String response;
 		synchronized (gate) {
-			response = post("/chat/completions", payload, true);
+			response = postWithinLimit("/chat/completions", payload);
 		}
 		log.info("OpenAI call done model={} ms={}", model, (System.nanoTime() - started) / 1_000_000);
 
@@ -160,6 +170,19 @@ public class OpenAiClient {
 		}
 		catch (JacksonException ex) {
 			throw new AiException("The AI service returned something that is not valid JSON.");
+		}
+	}
+
+	private String postWithinLimit(String path, String payload) {
+		UUID hold = permits.tryAcquire("openai");
+		if (hold == null) {
+			throw new AiException("The AI provider is at its concurrency limit. The job will be tried again.");
+		}
+		try {
+			return post(path, payload, true);
+		}
+		finally {
+			permits.release(hold);
 		}
 	}
 

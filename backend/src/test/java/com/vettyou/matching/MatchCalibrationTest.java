@@ -1,7 +1,7 @@
 package com.vettyou.matching;
 
 import static com.vettyou.matching.MatchFixtures.item;
-import static com.vettyou.matching.MatchFixtures.jake;
+import static com.vettyou.matching.MatchFixtures.developer;
 import static com.vettyou.matching.MatchFixtures.nurse;
 import static com.vettyou.matching.MatchFixtures.part;
 import static com.vettyou.matching.MatchFixtures.find;
@@ -121,18 +121,18 @@ class MatchCalibrationTest {
 
 	@Test
 	void scoresLandInBandsSetByMeaningAndInASensibleOrder() {
-		MatchResult jakeFullStack = run(jake(), fullStack(), JAKE_FULL_STACK);
-		MatchResult jakeCrossingHurdles = run(jake(), CrossingHurdlesRegressionTest.posting(),
+		MatchResult jakeFullStack = run(developer(), fullStack(), JAKE_FULL_STACK);
+		MatchResult jakeCrossingHurdles = run(developer(), CrossingHurdlesRegressionTest.posting(),
 				CrossingHurdlesRegressionTest.modelAnswer(said("R10.3", "none")));
-		MatchResult jakeData = run(jake(), dataEngineering(), JAKE_DATA);
-		MatchResult jakeNursing = run(jake(), nursing(), JAKE_NURSING);
+		MatchResult jakeData = run(developer(), dataEngineering(), JAKE_DATA);
+		MatchResult jakeNursing = run(developer(), nursing(), JAKE_NURSING);
 		MatchResult nurseNursing = run(nurse(), nursing(), NURSE_NURSING);
 		MatchResult nurseFullStack = run(nurse(), fullStack(), NONE_FULL_STACK);
 
-		report("Jake / full-stack", jakeFullStack);
-		report("Jake / Crossing Hurdles", jakeCrossingHurdles);
-		report("Jake / data engineering", jakeData);
-		report("Jake / nursing", jakeNursing);
+		report("Sample / full-stack", jakeFullStack);
+		report("Sample / Crossing Hurdles", jakeCrossingHurdles);
+		report("Sample / data engineering", jakeData);
+		report("Sample / nursing", jakeNursing);
 		report("Nurse / nursing", nurseNursing);
 		report("Nurse / full-stack", nurseFullStack);
 
@@ -152,12 +152,12 @@ class MatchCalibrationTest {
 
 	@Test
 	void aListedTechnologyTheModelMissedIsFoundInTheirOwnLines() {
-		MatchResult result = run(jake(), fullStack(), JAKE_FULL_STACK);
+		MatchResult result = run(developer(), fullStack(), JAKE_FULL_STACK);
 
 		PartMatch angular = part(find(result, "Experience with Angular"), "Angular");
 		assertThat(angular.status()).isEqualTo("unconfirmed");
 		assertThat(angular.reason()).isEqualTo("Named in your own lines.");
-		assertThat(angular.evidence()).extracting(EvidenceCite::label).containsExactly("NanoHub");
+		assertThat(angular.evidence()).extracting(EvidenceCite::label).containsExactly("Catalog");
 		assertThat(find(result, "AWS experience").status()).isEqualTo("not_shown");
 	}
 
@@ -174,7 +174,7 @@ class MatchCalibrationTest {
 
 	@Test
 	void theSameEvidenceAppliesOnlyToPostingsItFits() {
-		MatchResult data = run(jake(), dataEngineering(), JAKE_DATA);
+		MatchResult data = run(developer(), dataEngineering(), JAKE_DATA);
 
 		RequirementMatch pipelines = find(data, "Build batch and streaming data pipelines");
 		assertThat(part(pipelines, "batch data pipelines").status()).isEqualTo("transferable");

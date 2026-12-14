@@ -12,6 +12,7 @@ public record ProjectResponse(
 		String summary,
 		String repoUrl,
 		String liveUrl,
+		String setting,
 		List<Source> sources,
 		List<ClaimResponse> claims) {
 

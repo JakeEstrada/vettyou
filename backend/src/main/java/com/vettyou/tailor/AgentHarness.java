@@ -8,25 +8,29 @@ import org.springframework.stereotype.Component;
 import com.vettyou.matching.SourceLine;
 
 /**
- * The agent harness. It decides the order: read the posting, retrieve nearest lines from pgvector, then match.
+ * The agent harness. It decides the order: read the posting, retrieve this user's lines, then match.
  * Retrieval is a hint. The matcher still receives every saved line.
  */
 @Component
 public class AgentHarness {
 
-	private final TailorAgents agents;
+	private final JobParser parser;
 
-	private final EvidenceVectorStore vectors;
+	private final EvidenceRetriever retriever;
 
-	public AgentHarness(TailorAgents agents, EvidenceVectorStore vectors) {
-		this.agents = agents;
-		this.vectors = vectors;
+	private final ExperienceMatcher matcher;
+
+	public AgentHarness(TailorAgents agents, HybridRetrieval retrieval) {
+		this.parser = new JobParser(agents);
+		this.retriever = new EvidenceRetriever(retrieval);
+		this.matcher = new ExperienceMatcher(agents);
 	}
 
 	public TailorWorkflow.MatchStage match(UUID userId, String posting, List<SourceLine> lines) {
-		List<RequirementItem> requirements = agents.analyze(posting);
-		List<VectorHit> nearest = vectors.nearest(userId, requirements, lines);
-		return new TailorWorkflow.MatchStage(requirements, agents.match(posting, requirements, lines, nearest), nearest);
+		List<RequirementItem> requirements = parser.parse(posting);
+		List<VectorHit> nearest = retriever.retrieve(userId, requirements, lines);
+		List<RequirementMatch> matches = matcher.match(posting, requirements, lines, nearest);
+		return new TailorWorkflow.MatchStage(requirements, matches, nearest);
 	}
 
 }

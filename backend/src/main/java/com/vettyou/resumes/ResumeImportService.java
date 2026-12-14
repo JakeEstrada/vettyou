@@ -10,6 +10,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vettyou.common.LineText;
+import com.vettyou.knowledge.KnowledgeRequest;
+import com.vettyou.knowledge.KnowledgeResponse;
+import com.vettyou.knowledge.KnowledgeService;
 import com.vettyou.profile.EducationRequest;
 import com.vettyou.profile.EducationResponse;
 import com.vettyou.profile.EducationService;
@@ -48,8 +52,11 @@ public class ResumeImportService {
 
 	private final ProjectService projects;
 
+	private final KnowledgeService knowledge;
+
 	public ResumeImportService(ResumeFileReader files, ResumeParser parser, ResumeUploadRepository uploads,
-			ProfileService profiles, ExperienceService experiences, EducationService educations, ProjectService projects) {
+			ProfileService profiles, ExperienceService experiences, EducationService educations, ProjectService projects,
+			KnowledgeService knowledge) {
 		this.files = files;
 		this.parser = parser;
 		this.uploads = uploads;
@@ -57,6 +64,7 @@ public class ResumeImportService {
 		this.experiences = experiences;
 		this.educations = educations;
 		this.projects = projects;
+		this.knowledge = knowledge;
 	}
 
 	@Transactional
@@ -66,7 +74,8 @@ public class ResumeImportService {
 		Parsed parsed = parser.parse(text);
 		List<String> skipped = new ArrayList<>();
 		return new ResumeImportResponse(mergeProfile(email, parsed.contact(), skipped), jobs(email, parsed.jobs(), skipped),
-				projects(userId, parsed.projects(), skipped), schools(userId, parsed.schools(), skipped), skipped);
+				projects(userId, parsed.projects(), skipped), schools(userId, parsed.schools(), skipped), skipped,
+				storeLines(userId, text));
 	}
 
 	private ProfileResponse mergeProfile(String email, Contact contact, List<String> skipped) {
@@ -119,7 +128,7 @@ public class ResumeImportService {
 			if (!block.url().isBlank()) {
 				boolean github = block.url().toLowerCase(Locale.ROOT).contains("github.com");
 				saved = projects.update(userId, saved.id(), new ProjectDetailsRequest(saved.summary(),
-						github ? block.url() : saved.repoUrl(), github ? saved.liveUrl() : block.url()));
+						github ? block.url() : saved.repoUrl(), github ? saved.liveUrl() : block.url(), null));
 			}
 			added.add(new Added(saved.id(), saved.name()));
 		}
@@ -145,6 +154,61 @@ public class ResumeImportService {
 			added.add(new Added(saved.id(), label));
 		}
 		return added.reversed();
+	}
+
+	private List<Added> storeLines(UUID userId, String text) {
+		Set<String> saved = savedLines(userId);
+		List<Added> added = new ArrayList<>();
+		for (String line : ResumeLines.split(text)) {
+			String normalized = LineText.normalize(line);
+			if (saved.contains(normalized.toLowerCase(Locale.ROOT))) {
+				continue;
+			}
+			if (knowledge.existsHash(userId, LineText.sha256(normalized))) {
+				continue;
+			}
+			KnowledgeResponse created = knowledge.create(userId,
+					new KnowledgeRequest("resume", "", "", null, null, line, "", null));
+			added.add(new Added(created.id(), created.originalText()));
+		}
+		return added;
+	}
+
+	private Set<String> savedLines(UUID userId) {
+		Set<String> saved = new HashSet<>();
+		for (var job : experiences.texts(userId)) {
+			remember(saved, job.body());
+			remember(saved, job.title());
+			remember(saved, job.employer());
+		}
+		for (var school : educations.list(userId)) {
+			remember(saved, school.institution());
+			remember(saved, (school.credential() + " " + school.fieldOfStudy()).strip());
+		}
+		for (ProjectSummary summary : projects.list(userId)) {
+			ProjectResponse project = projects.get(userId, summary.id());
+			remember(saved, project.summary());
+			for (ProjectResponse.Source source : project.sources()) {
+				remember(saved, source.body());
+			}
+			for (var claim : project.claims()) {
+				remember(saved, claim.quote());
+				remember(saved, claim.name());
+			}
+		}
+		return saved;
+	}
+
+	private static void remember(Set<String> saved, String text) {
+		if (text == null || text.isBlank()) {
+			return;
+		}
+		for (String raw : text.split("\\R")) {
+			String line = LineText.normalize(raw);
+			if (!line.isEmpty()) {
+				saved.add(line.toLowerCase(Locale.ROOT));
+			}
+		}
 	}
 
 	private static String prefer(String incoming, String current) {

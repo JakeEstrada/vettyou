@@ -1,10 +1,7 @@
 package com.vettyou.tailor;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.sql.Types;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import com.vettyou.ai.OpenAiClient;
+import com.vettyou.common.LineText;
 import com.vettyou.matching.SourceLine;
 
 /** Embeds saved lines into pgvector and returns the nearest lines for each requirement. */
@@ -21,6 +19,8 @@ import com.vettyou.matching.SourceLine;
 public class EvidenceVectorStore {
 
 	private static final int NEAREST = 3;
+
+	static final String EMBEDDING_VERSION = "1";
 
 	private final JdbcTemplate jdbc;
 
@@ -32,7 +32,11 @@ public class EvidenceVectorStore {
 	}
 
 	public List<VectorHit> nearest(UUID userId, List<RequirementItem> requirements, List<SourceLine> lines) {
-		if (!ai.embeddingsEnabled() || userId == null || requirements.isEmpty() || lines.isEmpty()) {
+		if (!ai.embeddingsEnabled() || userId == null || requirements.isEmpty()) {
+			return List.of();
+		}
+		if (lines.isEmpty()) {
+			jdbc.update("DELETE FROM evidence_embeddings WHERE user_id = ?", userId);
 			return List.of();
 		}
 		Map<String, SourceLine> current = new LinkedHashMap<>();
@@ -43,6 +47,11 @@ public class EvidenceVectorStore {
 		List<String> missingTexts = new ArrayList<>();
 		List<String> stored = jdbc.queryForList("SELECT line_key FROM evidence_embeddings WHERE user_id = ?",
 				String.class, userId);
+		for (String key : stored) {
+			if (!current.containsKey(key)) {
+				jdbc.update("DELETE FROM evidence_embeddings WHERE user_id = ? AND line_key = ?", userId, key);
+			}
+		}
 		for (Map.Entry<String, SourceLine> entry : current.entrySet()) {
 			if (!stored.contains(entry.getKey())) {
 				missingKeys.add(entry.getKey());
@@ -53,14 +62,31 @@ public class EvidenceVectorStore {
 			float[][] vectors = ai.embed(missingTexts);
 			for (int i = 0; i < missingTexts.size(); i++) {
 				SourceLine line = current.get(missingKeys.get(i));
+				int index = i;
 				jdbc.update("""
-						INSERT INTO evidence_embeddings (id, user_id, line_key, kind, line_text, embedding, updated_at)
-						VALUES (?, ?, ?, ?, ?, cast(? as vector), now())
+						INSERT INTO evidence_embeddings
+						    (id, user_id, line_key, kind, line_text, embedding, updated_at, source_id, embedding_model, embedding_version)
+						VALUES (?, ?, ?, ?, ?, cast(? as vector), now(), ?, ?, ?)
 						ON CONFLICT (user_id, line_key) DO UPDATE
 						SET line_text = EXCLUDED.line_text, embedding = EXCLUDED.embedding, kind = EXCLUDED.kind,
-						    updated_at = now()
-						""", UUID.randomUUID(), userId, missingKeys.get(i), line.kind(), line.text(),
-						literal(vectors[i]));
+						    source_id = EXCLUDED.source_id, embedding_model = EXCLUDED.embedding_model,
+						    embedding_version = EXCLUDED.embedding_version, updated_at = now()
+						""", ps -> {
+					ps.setObject(1, UUID.randomUUID());
+					ps.setObject(2, userId);
+					ps.setString(3, missingKeys.get(index));
+					ps.setString(4, line.kind());
+					ps.setString(5, line.text());
+					ps.setString(6, literal(vectors[index]));
+					if (line.sourceId() == null) {
+						ps.setNull(7, Types.OTHER);
+					}
+					else {
+						ps.setObject(7, line.sourceId());
+					}
+					ps.setString(8, ai.embeddingModel());
+					ps.setString(9, EMBEDDING_VERSION);
+				});
 			}
 		}
 		List<String> queries = requirements.stream().map(RequirementItem::text).toList();
@@ -86,6 +112,13 @@ public class EvidenceVectorStore {
 		return List.copyOf(hits);
 	}
 
+	public void forget(UUID userId, String lineKey) {
+		if (userId == null || lineKey == null || lineKey.isBlank()) {
+			return;
+		}
+		jdbc.update("DELETE FROM evidence_embeddings WHERE user_id = ? AND line_key = ?", userId, lineKey);
+	}
+
 	static String literal(float[] vector) {
 		StringBuilder text = new StringBuilder(vector.length * 8);
 		text.append('[');
@@ -99,13 +132,7 @@ public class EvidenceVectorStore {
 	}
 
 	private static String key(String text) {
-		try {
-			byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
-			return HexFormat.of().formatHex(digest);
-		}
-		catch (NoSuchAlgorithmException ex) {
-			throw new IllegalStateException(ex);
-		}
+		return LineText.sha256(text);
 	}
 
 	private record Row(String text, double distance) {

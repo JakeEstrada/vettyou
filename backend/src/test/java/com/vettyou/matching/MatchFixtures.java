@@ -53,16 +53,16 @@ final class MatchFixtures {
 	private MatchFixtures() {
 	}
 
-	/** Mirrors the imported resume: job write-ups count as written, project lines are still candidates. */
-	static Library jake() {
+	/** A synthetic developer. Job write-ups count as written. Project lines are still candidates. */
+	static Library developer() {
 		return new Library(
 				List.of(feature(LIMINNALITY, "Engineered a 12-stage sales and production pipeline with automated transitions", "candidate"),
 						feature(LIMINNALITY, "One resume says time tracking cut a two-hour manual process to about two minutes", "candidate"),
 						feature(LIMINNALITY, "Frontend tests run in Vitest. API tests run in Node's test runner", "candidate"),
 						feature(NANOHUB, "I owned the admin app and the REST endpoints for product records", "candidate"),
 						skill(NANOHUB, "Angular", "Admin app built with Angular and a REST API", "candidate")),
-				Map.of(LIMINNALITY, "Liminnality", NANOHUB, "NanoHub"),
-				List.of(job(LIMINAL, "Liminal Innovations", "Freelance Full-Stack Developer", LocalDate.of(2025, 5, 1), null, true, """
+				Map.of(LIMINNALITY, "Fieldnotes", NANOHUB, "Catalog"),
+				List.of(job(LIMINAL, "Northwind Studio", "Freelance Full-Stack Developer", LocalDate.of(2025, 5, 1), null, true, """
 						- Owned systems from requirements discovery through architecture, deployment, troubleshooting, and production support
 						- Designed, architected, and deployed production systems using TypeScript, React, Node.js, Express, and MongoDB
 						- Designed REST APIs, Socket.IO real-time sync, JWT authentication, and role-based access control
@@ -71,34 +71,34 @@ final class MatchFixtures {
 						- Diagnose production issues, write down the cause and the fix, and add a test so it stays fixed
 						- Work directly with businesses to understand their operations and develop custom software that automates administrative processes
 						- Use SQL against PostgreSQL and MongoDB to investigate data issues, generate reports, and verify fixes
-						- Built the Liminnality acquisition funnel with admin metrics and site engagement analytics"""),
-						job(WOODWORKS, "Estrada Woodworks", "Operations Manager", LocalDate.of(2016, 1, 1), LocalDate.of(2025, 4, 1), false, """
+						- Built the Fieldnotes acquisition funnel with admin metrics and site engagement analytics"""),
+						job(WOODWORKS, "Harbor Workshop", "Operations Manager", LocalDate.of(2016, 1, 1), LocalDate.of(2025, 4, 1), false, """
 						- Managed projects from customer inquiry through estimating, contract, scheduling, production, and install
 						- Built spreadsheets, quoting tools, and other automation for estimating, scheduling, accounting, and job tracking
 						- Wrote a Python script that reconciles QuickBooks balance-sheet and bank CSVs
-						- Identified the scheduling and tracking bottlenecks, defined the requirements, and built Liminnality to replace them
+						- Identified the scheduling and tracking bottlenecks, defined the requirements, and built Fieldnotes to replace them
 						- Translated operator and office needs into product requirements
 						- Point of contact for customers, vendors, office staff, shop teams, and installers"""),
-						job(UPS, "UPS", "Operations Supervisor", LocalDate.of(2014, 6, 1), LocalDate.of(2016, 1, 1), false, """
+						job(UPS, "Parcel Depot", "Operations Supervisor", LocalDate.of(2014, 6, 1), LocalDate.of(2016, 1, 1), false, """
 						- Supervised and trained warehouse teams of up to 20
 						- Kept sort operations on schedule during peak volume""")),
-				List.of(new EducationResponse(CSUF, "Cal State Fullerton", "B.S.", "Computer Science", null,
+				List.of(new EducationResponse(CSUF, "State University", "B.S.", "Computer Science", null,
 						LocalDate.of(2026, 5, 1)),
-						new EducationResponse(SADDLEBACK, "Saddleback College", "A.A.", "Mathematics", null, null)),
-				new ProfileResponse("Jake Estrada", "", "", "Lake Forest, CA", "", ""));
+						new EducationResponse(SADDLEBACK, "Harbor College", "A.A.", "Mathematics", null, null)),
+				new ProfileResponse("Avery Chen", "", "", "Portland, OR", "", ""));
 	}
 
 	/** A registered nurse: a strong fit in another field, so the same code must score software postings low. */
 	static Library nurse() {
 		UUID hospital = UUID.randomUUID();
 		return new Library(List.of(), Map.of(),
-				List.of(job(hospital, "Mission Hospital", "Registered Nurse", LocalDate.of(2018, 3, 1), null, true, """
+				List.of(job(hospital, "County Clinic", "Registered Nurse", LocalDate.of(2018, 3, 1), null, true, """
 						- Provide bedside care for 5 to 6 telemetry patients per shift
 						- Chart assessments and medications in Epic EHR
 						- Precept new graduate nurses during their first 12 weeks
 						- Coordinate discharge plans with physicians, case managers, and families""")),
-				List.of(new EducationResponse(UUID.randomUUID(), "Cal State Long Beach", "BSN", "Nursing", null, null)),
-				new ProfileResponse("Sam Rivera", "sam.rivera@example.com", "(714) 555-0100", "Irvine, CA", "", ""));
+				List.of(new EducationResponse(UUID.randomUUID(), "Coastal University", "BSN", "Nursing", null, null)),
+				new ProfileResponse("Sam Rivera", "sam.rivera@example.com", "(503) 555-0199", "Portland, OR", "", ""));
 	}
 
 	/** The same person after confirming every project line. */

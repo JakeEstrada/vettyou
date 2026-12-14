@@ -38,22 +38,23 @@ describe('ResumePage', () => {
     http.expectOne('/api/v1/profile').flush(PROFILE);
     flushLibrary(http);
 
-    fixture.componentInstance.paste.setValue('Jane Estrada\n\nEXPERIENCE\n\nEngineer\nAcme\n');
+    fixture.componentInstance.paste.setValue('Avery Chen\n\nEXPERIENCE\n\nEngineer\nAcme\n');
     fixture.componentInstance.pasteResume();
 
     const request = http.expectOne('/api/v1/resumes/import');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       fileName: 'pasted-resume.txt',
-      body: 'Jane Estrada\n\nEXPERIENCE\n\nEngineer\nAcme\n',
+      body: 'Avery Chen\n\nEXPERIENCE\n\nEngineer\nAcme\n',
       encoding: 'text',
     });
     request.flush({
-      profile: { displayName: 'Jane Estrada', email: '', phone: '', location: '', website: '', linkedin: '' },
+      profile: { displayName: 'Avery Chen', email: '', phone: '', location: '', website: '', linkedin: '' },
       jobs: [{ id: 'j1', label: 'Engineer at Acme' }],
       projects: [],
       schools: [],
       skipped: [],
+      reviewLines: [],
     });
     http.expectOne('/api/v1/profile').flush(PROFILE);
     flushLibrary(http);
