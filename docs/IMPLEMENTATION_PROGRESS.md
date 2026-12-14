@@ -16,8 +16,8 @@ Last updated: 2026-12-14. Another session should read this file, `IMPLEMENTATION
 | 6 Application dashboard | Partial | V21 snapshot and summary counts. One application per posting (409 on a second). No industry, category, or technology charts. |
 | 7 Learning roadmap | Partial | V22 ranks gaps and stores a mark. A mark is not evidence. |
 | 8 AI observability | Partial | V23 metadata and V25 posting and stage links. Cost per generation and per stage for operators, and per posting for the owner. No prompt text. |
-| Application package | Built, deploy pending | `/jobs/{id}/package`: standard or AI-enhanced, three separate measures, Show evidence, rematch and new version, ZIP with SHA-256 list, own model-call cost. See the section below. |
-| Job URL ingestion | Built, deploy pending | ADR 0011 and V24. Greenhouse, Lever, JobPosting JSON-LD. LinkedIn, Indeed, and Workday ask for a paste. |
+| Application package | Deployed (`e31ebb4`) | `/jobs/{id}/package`: standard or AI-enhanced, three separate measures, Show evidence, rematch and new version, ZIP with SHA-256 list, own model-call cost. See the section below. |
+| Job URL ingestion | Deployed (`e31ebb4`) | ADR 0011 and V24. Greenhouse, Lever, JobPosting JSON-LD. LinkedIn, Indeed, and Workday ask for a paste. |
 | Browser extension | Proposed | ADR 0012. Not built. |
 | 9 Evaluation report | Partial | Fixture report in `FixtureEvalTest`. Live provider suite is not wired. |
 | 10 Queue | Partial | V18–V19 claim, lease, and dead state for resume and document kinds. Embed, mail, analytics, and eval kinds have no handler. |
@@ -90,4 +90,4 @@ Last updated: 2026-12-14. Another session should read this file, `IMPLEMENTATION
 
 ## Next smallest step
 
-Confirm the V24 and V25 production deploy recorded in `docs/PROGRESS.md`. Then try one AI-enhanced package on production with a synthetic account and read its cost on `/capacity` once the viewer variable is set. Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`. Set `VETTYOU_OPS_VIEWERS` on Render so the existing administrator can open `/capacity`. Do not put that address in git.
+V24 and V25 are on Neon (see `docs/PROGRESS.md`). Try one AI-enhanced package on production with a synthetic account and read its cost on `/capacity` once the viewer variable is set. Do not buy Render capacity. Do not connect a real mailbox. Do not set `VETTYOU_ROLE`. Set `VETTYOU_OPS_VIEWERS` on Render so the existing administrator can open `/capacity`. Do not put that address in git.

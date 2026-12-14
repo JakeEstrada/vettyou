@@ -1,6 +1,6 @@
 # Roadmap audit
 
-Checked 2026-12-14 against the code and the tests. Before this deploy, production Neon was Flyway V1–V23. V24 (job URL ingestion) and V25 (application package links) ship in the same push. The Postgres 18 backup, restore, and migration round trip are in `docs/V24_V25_RECOVERY.md`. The production check after the push is in `docs/PROGRESS.md`. A phase is not complete because a first slice exists. Production is the free Render service. Nothing in this audit buys capacity or applies `deploy/kubernetes/`.
+Checked 2026-12-14 against the code and the tests. Production Neon is Flyway V1–V25. V24 (job URL ingestion) and V25 (application package links) were deployed together in `e31ebb4`. The Postgres 18 backup, restore, and migration round trip are in `docs/V24_V25_RECOVERY.md`. The production check after the push is in `docs/PROGRESS.md`. A phase is not complete because a first slice exists. Production is the free Render service. Nothing in this audit buys capacity or applies `deploy/kubernetes/`.
 
 ## Phase 1 — Professional knowledge base
 
@@ -46,7 +46,7 @@ Checked 2026-12-14 against the code and the tests. Before this deploy, productio
 
 **Tests.** `TailorWorkflowTest`, `TailorRunIntegrationTest`.
 
-**Production.** The harness is in the deployed image. The V25 stage link ships with this push.
+**Production.** The harness is in the deployed image. The V25 stage link is deployed in `e31ebb4`.
 
 **Left.** Do not add a framework. A model row is not linked to a work item.
 
@@ -62,7 +62,7 @@ Checked 2026-12-14 against the code and the tests. Before this deploy, productio
 
 **Tests.** `InterviewQuestionsTest`, `InterviewIntegrationTest`, `interview-page.spec.ts`, `ApplicationPackageIntegrationTest` (waiting answer, approval, rematch, new version, sent version unchanged), `package-page.spec.ts`.
 
-**Production.** Live since the interview deploy. Rematch from the package page ships with this push.
+**Production.** Live since the interview deploy. Rematch from the package page is deployed in `e31ebb4`.
 
 **Left.** Printing an approved answer on a standard version needs a resume section for lines without a job heading. That is not built.
 
@@ -78,7 +78,7 @@ Checked 2026-12-14 against the code and the tests. Before this deploy, productio
 
 **Tests.** `CompatibilityScoreTest`, `ApplicationPackageIntegrationTest`, `package-page.spec.ts`. The fixture report checks that academic plus direct averages to 0.75 under the required weight.
 
-**Production.** The calculator is in the image. The three cards ship with this push.
+**Production.** The calculator is in the image. The three cards are deployed in `e31ebb4`.
 
 **Left.** Leave `compat-1` off the page unless a task asks for it.
 
@@ -126,23 +126,23 @@ Checked 2026-12-14 against the code and the tests. Before this deploy, productio
 
 **Tests.** `ModelPricesTest`, `AiUsageIntegrationTest` (stage, posting link, generation grouping, other account 404), `capacity-page.spec.ts`.
 
-**Production.** V23 is applied. V25 ships with this push. `VETTYOU_OPS_VIEWERS` is still empty, so `/api/v1/ops/ai` is 404.
+**Production.** V23 and V25 are applied. `VETTYOU_OPS_VIEWERS` is still empty, so `/api/v1/ops/ai` is 404.
 
 **Left.** Do not store prompts. Rows written before V25 have no posting or stage. Set the viewer variable on Render without putting the address in git.
 
 ## Application package and job ingestion
 
-Labels: **local** means built and tested here but not yet on production. **Planned** means written down and not built.
+Labels: **deployed** means on production in `e31ebb4` (Neon Flyway V1–V25). **Planned** means written down and not built.
 
 | Part | State | Notes |
 | --- | --- | --- |
-| Job URL import (ADR 0011, V24) | Local, ships with this push | Greenhouse and Lever public APIs, JobPosting JSON-LD on a public page. LinkedIn, Indeed, and Workday return `paste_required`. No crawling, no login, no CAPTCHA handling. The original URL and the text as received are kept. |
-| Package page `/jobs/{id}/package` | Local, ships with this push | Reads only. Shows the posting, source, three separate measures, versions, missing qualifications, potential matches, interview counts, downloads, and application status. |
-| Standard or AI-enhanced | Local, ships with this push | Chosen on the jobs page and the package page. AI-enhanced is disabled when the server has no model key. AI drafts are printed only after the person picks one, and only if every bullet still cites a confirmed line. |
-| Show evidence | Local, ships with this push | Each printed bullet shows its saved line, source version, and status. Source version is resolved when the page opens. |
-| Rematch and new version | Local, ships with this push | After an approved answer. The sent version, its score, and its letter stay frozen. |
-| ZIP | Local, ships with this push | Resume, job, original job, report, missing qualifications, frozen cover letter, and SHA-256 list. |
-| Cost per generation (V25) | Local, ships with this push | Operator table and the owner's own totals. Estimates, not an invoice. |
+| Job URL import (ADR 0011, V24) | Deployed | Greenhouse and Lever public APIs, JobPosting JSON-LD on a public page. LinkedIn, Indeed, and Workday return `paste_required`. No crawling, no login, no CAPTCHA handling. The original URL and the text as received are kept. |
+| Package page `/jobs/{id}/package` | Deployed | Reads only. Shows the posting, source, three separate measures, versions, missing qualifications, potential matches, interview counts, downloads, and application status. |
+| Standard or AI-enhanced | Deployed | Chosen on the jobs page and the package page. AI-enhanced is disabled when the server has no model key. AI drafts are printed only after the person picks one, and only if every bullet still cites a confirmed line. |
+| Show evidence | Deployed | Each printed bullet shows its saved line, source version, and status. Source version is resolved when the page opens. |
+| Rematch and new version | Deployed | After an approved answer. The sent version, its score, and its letter stay frozen. |
+| ZIP | Deployed | Resume, job, original job, report, missing qualifications, frozen cover letter, and SHA-256 list. |
+| Cost per generation (V25) | Deployed | Operator table and the owner's own totals. Estimates, not an invoice. |
 | AI-enhanced in a browser | Not exercised | Covered by integration tests with a mocked model. The local browser run had no key, so the option was disabled as designed. |
 | Browser extension (ADR 0012) | Planned | Proposed. One Manifest V3 codebase for Chromium and Firefox. The only permission is `contextMenus`. It sends the text the person selected and the page URL to the Vettyou jobs page, which posts it with the existing session. It stops on LinkedIn and Indeed. No content scripts, no host permissions, no background collection. Needs a legal read of the board terms before it is built. |
 
