@@ -10,8 +10,8 @@
     </p>
     @if (mail.confirmed.length === 0) {
       <p class="empty">
-        No email is tied to this job yet. When you confirm the employer's email on Email, it shows here and sets the
-        status.
+        No email is tied to this job yet. When you confirm the employer's email under Email on your dashboard, it shows
+        here and sets the status.
       </p>
     } @else {
       <ol class="mails">
@@ -57,7 +57,7 @@
         }
       </ol>
       @if (!sample()) {
-        <p class="links"><a routerLink="/mailbox">Review on Email</a></p>
+        <p class="links"><a routerLink="/" fragment="email">Confirm under Email</a></p>
       }
     </section>
   }

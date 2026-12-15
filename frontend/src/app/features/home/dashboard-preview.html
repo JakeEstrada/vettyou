@@ -12,8 +12,31 @@
       }
     </div>
     <div class="screen">
-      <p class="title">Dashboard</p>
+      <p class="heading">Dashboard</p>
       <app-application-dashboard [items]="items()" />
+      <p class="part">Applications</p>
+      <div class="board">
+        @for (column of columns(); track column.id) {
+          <section class="column" [attr.data-column]="column.id" [attr.aria-label]="column.label">
+            <h3>{{ column.label }} <span class="count">{{ column.count }}</span></h3>
+            <ul>
+              @for (ticket of column.shown; track ticket.id) {
+                <li class="ticket">
+                  <span class="title">{{ ticket.title }}</span>
+                  <span class="meta">{{ ticket.company }}</span>
+                  <span class="foot">
+                    <span>{{ ticket.date }}</span>
+                    <span class="num">{{ ticket.estimate }}</span>
+                  </span>
+                </li>
+              }
+            </ul>
+            @if (column.more) {
+              <p class="more">and {{ column.more }} more</p>
+            }
+          </section>
+        }
+      </div>
     </div>
   </div>
 </div>

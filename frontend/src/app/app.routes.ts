@@ -1,4 +1,8 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectFunction, Router, Routes } from '@angular/router';
+
+/** These pages now live on the dashboard. `?card=` is kept so a saved job-card link still opens its card. */
+const toDashboard: RedirectFunction = ({ queryParams }) => inject(Router).createUrlTree(['/'], { queryParams });
 
 export const routes: Routes = [
   {
@@ -13,6 +17,10 @@ export const routes: Routes = [
       {
         path: 'different',
         loadComponent: () => import('./features/different/different-page').then((m) => m.DifferentPage),
+      },
+      {
+        path: 'how-it-works',
+        loadComponent: () => import('./features/how/how-it-works-page').then((m) => m.HowItWorksPage),
       },
       {
         path: 'health',
@@ -30,14 +38,8 @@ export const routes: Routes = [
         path: 'resume',
         loadComponent: () => import('./features/resume/resume-page').then((m) => m.ResumePage),
       },
-      {
-        path: 'review',
-        loadComponent: () => import('./features/review/review-page').then((m) => m.ReviewPage),
-      },
-      {
-        path: 'knowledge',
-        loadComponent: () => import('./features/knowledge/knowledge-page').then((m) => m.KnowledgePage),
-      },
+      { path: 'review', redirectTo: toDashboard },
+      { path: 'knowledge', redirectTo: toDashboard },
       {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage),
@@ -70,14 +72,8 @@ export const routes: Routes = [
         path: 'skills',
         loadComponent: () => import('./features/skills/skills-page').then((m) => m.SkillsPage),
       },
-      {
-        path: 'applications',
-        loadComponent: () => import('./features/applications/applications-page').then((m) => m.ApplicationsPage),
-      },
-      {
-        path: 'mailbox',
-        loadComponent: () => import('./features/mail/mailbox-page').then((m) => m.MailboxPage),
-      },
+      { path: 'applications', redirectTo: toDashboard },
+      { path: 'mailbox', redirectTo: toDashboard },
       {
         path: 'scores',
         loadComponent: () => import('./features/scores/scores-page').then((m) => m.ScoresPage),

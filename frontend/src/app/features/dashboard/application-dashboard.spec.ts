@@ -12,7 +12,7 @@ async function render(items = MIXED) {
 }
 
 describe('ApplicationDashboard', () => {
-  it('shows totals, both charts, where they stand, and the replies', async () => {
+  it('shows totals, both charts, and the estimate note', async () => {
     const { el } = await render();
 
     const tiles = Array.from(el.querySelectorAll('.tiles li')).map(words);
@@ -29,13 +29,6 @@ describe('ApplicationDashboard', () => {
     expect(el.querySelectorAll('app-sent-chart tbody tr').length).toBe(3);
     expect(el.querySelectorAll('app-sent-chart rect.part').length).toBe(4);
     expect(el.querySelectorAll('app-estimate-chart circle').length).toBe(3);
-
-    expect(words(el.querySelector('.standing'))).toBe('Moving forward 1 Rejected 1 Applied 1 Withdrawn 1');
-    const forward = words(el.querySelector('[aria-labelledby="dash-forward-heading"]'));
-    expect(forward).toContain('Charge Nurse Regional hospital · Moving forward · Nov 3, 2026 77 when sent');
-    expect(forward).not.toContain('Pipe Welder');
-    const rejected = words(el.querySelector('[aria-labelledby="dash-rejected-heading"]'));
-    expect(rejected).toContain('Pipe Welder Fabrication contractor · Nov 5, 2026 61 when sent');
 
     const note = words(el.querySelector('.note'));
     expect(note).toContain('Among 4 applications sent Nov 3 – Nov 19, 2026, 2 heard back: 1 moving forward and 1 rejected.');
@@ -83,17 +76,6 @@ describe('ApplicationDashboard', () => {
     chart.dispatchEvent(new MouseEvent('pointerleave'));
     fixture.detectChanges();
     expect(el.querySelector('app-estimate-chart .tip')).toBeNull();
-  });
-
-  it('caps each reply list and says how many more there are', async () => {
-    const many = Array.from({ length: 7 }, (_, index) =>
-      application(`r${index}`, `Line Cook ${index}`, 'Restaurant group', 'rejected', 50 + index, `2026-10-0${index + 1}T16:00:00Z`),
-    );
-    const { el } = await render(many);
-    const rejected = el.querySelector('[aria-labelledby="dash-rejected-heading"]') as HTMLElement;
-    expect(rejected.querySelectorAll('li').length).toBe(5);
-    expect(rejected.querySelector('li')?.textContent).toContain('Line Cook 6');
-    expect(words(rejected.querySelector('.more'))).toBe('and 2 more');
   });
 
   it('says so when nothing has been sent', async () => {

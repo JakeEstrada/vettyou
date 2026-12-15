@@ -27,7 +27,7 @@ export class RegisterPage {
     }
     this.session.register(this.form.getRawValue()).subscribe({
       next: () => {
-        void this.router.navigateByUrl('/account');
+        void this.router.navigateByUrl('/resume');
       },
       error: (error: unknown) => applyServerErrors(this.form, error, this.formError),
     });

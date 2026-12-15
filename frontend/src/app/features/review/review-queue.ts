@@ -1,22 +1,21 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 
 import { ReviewApi, ReviewItem } from '../../core/api/review-api';
 import { messageOf } from '../../core/auth/session';
 
+/** Lines waiting for approval. Shows nothing when none are waiting. */
 @Component({
-  selector: 'app-review-page',
-  templateUrl: './review-page.html',
-  styleUrl: './review-page.scss',
+  selector: 'app-review-queue',
+  templateUrl: './review-queue.html',
+  styleUrl: './review-queue.scss',
 })
-export class ReviewPage {
+export class ReviewQueue {
   private readonly api = inject(ReviewApi);
 
+  readonly decided = output<void>();
+
   readonly items = signal<ReviewItem[]>([]);
-
-  readonly loading = signal(true);
-
-  readonly missing = signal(false);
 
   readonly error = signal('');
 
@@ -26,16 +25,9 @@ export class ReviewPage {
 
   reload(): void {
     this.api.pending().subscribe({
-      next: (items) => {
-        this.items.set(items);
-        this.loading.set(false);
-        this.missing.set(false);
-      },
+      next: (items) => this.items.set(items),
       error: (error: unknown) => {
-        this.loading.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          this.missing.set(true);
-        } else {
+        if (!(error instanceof HttpErrorResponse && error.status === 401)) {
           this.error.set(messageOf(error));
         }
       },
@@ -45,7 +37,10 @@ export class ReviewPage {
   decide(item: ReviewItem, decision: 'approved' | 'rejected'): void {
     this.error.set('');
     this.api.decide(item, decision).subscribe({
-      next: () => this.items.update((items) => items.filter((row) => row.id !== item.id)),
+      next: () => {
+        this.items.update((items) => items.filter((row) => row.id !== item.id));
+        this.decided.emit();
+      },
       error: (error: unknown) => this.error.set(messageOf(error)),
     });
   }

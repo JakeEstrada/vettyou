@@ -1,0 +1,27 @@
+@if (error()) {
+  <p class="form-error" role="alert">{{ error() }}</p>
+}
+@if (items().length > 0) {
+  <section class="queue" aria-labelledby="review-heading">
+    <h2 id="review-heading">Waiting on you <span class="count">{{ items().length }}</span></h2>
+    <p class="hint">
+      These came from your uploads and answers. None of them is on a resume until you approve it. A rejected line stays
+      rejected.
+    </p>
+    <ul>
+      @for (item of items(); track item.source + item.id) {
+        <li>
+          <p class="label">
+            <span class="tag">{{ item.detail }}</span>
+            {{ item.label }}
+          </p>
+          <p>{{ item.text }}</p>
+          <p class="actions">
+            <button type="button" class="btn small" (click)="decide(item, 'approved')">Approve</button>
+            <button type="button" class="btn ghost small" (click)="decide(item, 'rejected')">Reject</button>
+          </p>
+        </li>
+      }
+    </ul>
+  </section>
+}

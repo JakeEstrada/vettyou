@@ -31,6 +31,76 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-14 (late night): How it works
+
+Nothing here is committed or pushed.
+
+- **New page, `/how-it-works`**, first built in five steps (six after the revision below), each with a small picture labeled "Sample". The pictures are hidden from screen readers because the text says the same:
+  1. Upload your master resume. It sorts into profile, jobs, projects, and schools, and each line waits for approval. Limmy asking questions to clean up the wording is marked "Coming next", because the conversational coach is not built (blueprint 10A).
+  2. Add a job by text or link. Requirements are read with their quotes, and a card opens under "Not sent yet". This matches `JobService`, which opens a draft for each new posting.
+  3. A shorter resume for that job. One page, every job and school kept, posting-relevant lines first, as `ResumeFitter` does. The score is called a Vettyou estimate, not an employer ATS score.
+  4. Matched, partial, or missing, the two recommendation lists, the gap questions for a partial match, and Skills to learn.
+  5. Email: replies are sorted and matched, the card moves once you confirm, and status is never set by hand.
+  - The closing buttons are Create an account and Meet Limmy when signed out, and Upload your resume and Match a posting when signed in.
+- **Revised after your review:**
+  - Every sample now uses a Full-Stack Engineer at Tech Company instead of the charge nurse.
+  - Step 2's picture is a "Paste job description" box holding sample posting text, then a "Create new job" button, then the card. It no longer says "Not sent yet". The step text now also covers the card's tabs and the posting being saved word for word.
+  - Step 3's master shows three green lines, and the shorter resume carries those three to the top.
+  - Step 5 now says what tracking replies gives you: which jobs moved you forward, which rejected you, and which companies have not replied.
+  - New step 6, "Your dashboard shows where you are valued": sends per week, the Vettyou estimate of each resume when sent, and moving forward, rejected, and no reply yet. Its picture uses the landing sample's 22 applications.
+  - The real jobs form's button still says "Generate Application Package", not "Create new job".
+- **Navigation:**
+  - How it works is in the signed-out header and the signed-in rail (now five tabs).
+  - On phones (560px and under), the signed-out header keeps the brand and Create an account, and folds How it works, Meet Limmy, and Log in behind a Menu button. Menu closes on navigation and on Escape, which returns focus to it.
+  - The signed-out header now highlights the current page.
+- **Tests run / results:**
+  - 114 frontend tests pass. New: `how-it-works-page.spec.ts` (2) and `shell.spec.ts` (3).
+  - `ng build` is clean apart from the existing `scores-page.scss` warning.
+  - Headless Chrome against the local stand-in: the page at 1280px, 390px, and 360px, with no sideways scroll; Menu open at 390px and 360px; and, signed in, the five-tab rail with How it works active.
+- **Not checked:** a real phone, and screen-reader output.
+- **Next step:** unchanged. ADR 0013 and V26.
+
+### 2026-12-14 (night): Fewer tabs, one dashboard, and where sign-in lands
+
+Nothing here is committed or pushed. Production still has the ten-tab rail and sends a login to Account.
+
+- **Fewer tabs:** the signed-in rail is Home, Resume, ATS global, and Meet Limmy. Account and Sign out stay at the bottom.
+- **Home is the dashboard, and it holds what the removed tabs did.** In order:
+  - "Waiting on you": the review approvals, shown only when a line is waiting.
+  - The totals and charts.
+  - The applications board.
+  - Email: connect, read mail, and confirm.
+  - "Your record": the add-evidence form and "What you added", both folded.
+- **Wiring:** approving a waiting line reloads the record, and saving to the record reloads the waiting list. Confirming an email reads the applications again, so the board and charts move together. A delete, a new track, or a card save on the board also updates the charts, because the tracker's `items` is now two-way.
+- **Removed pages:** Applications, Email, Review, and Record no longer exist as separate pages. `/applications`, `/mailbox`, `/review`, and `/knowledge` redirect to `/`, keeping `?card=`, so an old job-card link still opens its card over the dashboard. Links that pointed at them now point at the dashboard: the card's email tab, the package page, the interview page, the match page, and the resume import note.
+- **Learning and Capacity:** Learning is linked from the dashboard as "Skills to learn". Capacity is linked from Account, only when `/api/v1/ops` answers for that account.
+- **Smaller fixes:**
+  - The record list offers Approve only on a candidate. The server already refuses to approve a rejected line.
+  - "Import job history" moved below the board.
+- **Landing sample and duplicate panels:**
+  - The landing page's sample dashboard shows the new four-tab rail.
+  - It now ends with a small read-only board: non-empty columns, the three newest tickets each, then "and N more".
+  - "Where they stand", "Moving you forward", and "Rejected" are gone from the dashboard and the sample, because the board already shows them. What remains is the totals, the two charts, and the estimate note.
+  - Board styles moved to `features/applications/_board.scss`, shared by the real board and the sample. `BOARD` moved to `application-status.ts`.
+  - On a phone, the signed-out header no longer pushes the page sideways (it was 460px wide on a 390px screen). The empty account slot is hidden, and under 460px the wordmark is hidden visually but still read aloud.
+- **Where sign-in lands:**
+  - Logging in opens the dashboard.
+  - An account with no saved jobs, projects, schools, or applications opens the Resume page instead, and a new sign-up always does. If that check fails, login falls back to the dashboard.
+  - For a new account, the Resume page leads with an open "Start with your resume" upload. Otherwise the upload stays in the closed section at the bottom.
+  - `Session` now sets the account from the login response before its refresh returns, so Home never briefly treats a fresh login as signed out.
+- **Tests run / results:**
+  - 109 frontend tests pass. New specs: `dashboard-page.spec.ts`, `review-queue.spec.ts`, `evidence-record.spec.ts`, and `login-page.spec.ts`. Two tests went with the removed lists.
+  - `ng build` is clean apart from the existing `scores-page.scss` warning.
+  - Headless Chrome screenshots of the landing sample at 1280px and 390px. At 390px the page is now exactly 390px wide.
+  - In the browser against the local stand-in (synthetic nurse account):
+    - The rail shows the four tabs, and every dashboard section renders.
+    - Confirming the Charge Nurse email moved it to Moving forward, and the totals followed.
+    - `/applications?card=w1` landed on `/?card=w1` with the Pipe Welder card open.
+    - The card's "Confirm under Email" link closed the card and scrolled to Email.
+    - Login landed on the dashboard.
+- **Not checked in a browser:** approving from "Waiting on you" (auto-review blocked the click; covered by the dashboard spec), the new-account login path (spec only), the Capacity link for an operator, and phone width for the longer dashboard.
+- **Next step:** unchanged. ADR 0013 and a V26 migration to embed job-card text per account.
+
 ### 2026-12-14 (evening): Cleaner coverage, an X on the card, and the applications board
 
 - **Done:**

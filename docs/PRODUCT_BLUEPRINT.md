@@ -370,7 +370,9 @@ The application list supports search, filters, sorting, kanban/list views option
 
 A `No reply` label should be user-configurable or manually applied after a defined waiting period; elapsed time is not proof of rejection.
 
-**Built: the job card.** The detail view is a pop-up card over the Applications list, addressable as `/applications?card=<id>`.
+**Built: the dashboard.** Signed-in navigation is Home, Resume, ATS global, How it works, and Meet Limmy. Signed out, it is How it works, Meet Limmy, Log in, and Create an account; on a phone the first three fold behind a Menu button. How it works (`/how-it-works`) walks through six steps, from the master resume to the dashboard, and marks Limmy's conversation as coming next (section 10A). Home is the dashboard. It holds, in order: the lines waiting for approval (shown only when some are), the application totals and charts, the applications board, Email (connect, read, confirm), and the person's own added record. The old `/applications`, `/mailbox`, `/review`, and `/knowledge` URLs redirect to it. Learning is linked from the dashboard. Capacity is linked from Account, only for accounts the server lets read it.
+
+**Built: the job card.** The detail view is a pop-up card over the applications board on the dashboard, addressable as `/?card=<id>`. An old `/applications?card=<id>` link still opens it.
 
 - **Header:** title, company, location, pay, and a link to the original posting.
 - **Top right:** one Vettyou estimate, labeled "not an employer ATS score." It is the frozen estimate of the sent resume version, or the newest version marked "not sent." Below it are counts of requirements shown, partial, needing the person, and missing.

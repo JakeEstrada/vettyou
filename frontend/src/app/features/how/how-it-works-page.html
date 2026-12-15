@@ -1,0 +1,134 @@
+<article class="how">
+  <p class="kicker">How it works</p>
+  <h1>One master resume. A tailored one for every job.</h1>
+  <p class="lead">
+    Put everything you have done in one place, once. For each job, Vettyou builds a one-page resume from it, shows what
+    the posting asks for that you have not shown yet, and keeps every application current from your email.
+  </p>
+
+  <ol class="steps">
+    <li class="step">
+      <div class="copy">
+        <p class="num" aria-hidden="true">1</p>
+        <h2>Upload your master resume</h2>
+        <p>
+          Put everything in it: every job, project, school, and result, including the ones you would cut for a single
+          application. Drop a PDF or text file, or paste it. Vettyou sorts it into your profile, jobs, projects, and
+          schools.
+        </p>
+        <p>Each line it pulls out waits on your dashboard until you approve it. Nothing reaches a resume you have not checked.</p>
+        <p class="next">
+          <span>Coming next</span> Limmy goes through it with you. He asks questions in plain English to clean up the
+          wording, turns your answers into recruiter-friendly lines, and you approve each one. He never adds a number,
+          title, or skill you did not give him.
+        </p>
+      </div>
+      <app-step-art step="upload" />
+    </li>
+
+    <li class="step">
+      <div class="copy">
+        <p class="num" aria-hidden="true">2</p>
+        <h2>Add a job: paste the text or the link</h2>
+        <p>
+          Paste the job description, or the link to the posting, and create a new job. Vettyou reads every requirement,
+          each with the exact words it came from, and adds a job card to your board.
+        </p>
+        <p>
+          The card opens over your dashboard and keeps everything about that job in one place: the posting, your score,
+          the ATS breakdown, the tailored resume, the email tied to it, and your notes. Each job gets its own card, so a
+          dozen applications never blur into one document.
+        </p>
+        <p>
+          The posting is saved word for word. Weeks later, when a recruiter calls, you can reread exactly what you applied
+          to, even if the listing has been taken down.
+        </p>
+        <p class="fine">
+          Greenhouse, Lever, and many company career pages import from the link. LinkedIn, Indeed, and Workday links ask
+          you to paste the text. A posting Vettyou could not read is never filled in.
+        </p>
+      </div>
+      <app-step-art step="job" />
+    </li>
+
+    <li class="step">
+      <div class="copy">
+        <p class="num" aria-hidden="true">3</p>
+        <h2>Get a shorter resume made for that job</h2>
+        <p>
+          Your master resume is the source. For each job, Vettyou fits a one-page resume from it in a plain, single-column
+          layout a recruiter can scan. Every job and school stays. The lines that show what this posting asks for go
+          first.
+        </p>
+        <p>
+          Employers, titles, dates, and numbers stay as you wrote them. The score beside it is a Vettyou estimate of how
+          well the resume covers the posting, not an employer ATS score.
+        </p>
+      </div>
+      <app-step-art step="tailor" />
+    </li>
+
+    <li class="step">
+      <div class="copy">
+        <p class="num" aria-hidden="true">4</p>
+        <h2>See what is missing, and how to close it</h2>
+        <p>
+          Every requirement is marked matched, partial, or missing, with recommendations in two lists: what to change on
+          this resume, and what to work on outside it.
+        </p>
+        <p>
+          For a partial match, Vettyou asks about the related work you have done. Approve your answer, rebuild, and the
+          new version can count it as matched. A missing requirement stays missing until you have real experience to
+          show. Skills to learn keeps track of the ones that keep coming up.
+        </p>
+      </div>
+      <app-step-art step="gaps" />
+    </li>
+
+    <li class="step">
+      <div class="copy">
+        <p class="num" aria-hidden="true">5</p>
+        <h2>Connect your email, and the board keeps itself current</h2>
+        <p>
+          Connect the mailbox you apply from. Vettyou reads replies from employers, sorts each one (received, moving
+          forward, rejected, or needs a look), and matches it to its job.
+        </p>
+        <p>
+          Confirm the email and the card moves. You never set a status by hand, and nothing changes until you confirm the
+          message behind it.
+        </p>
+        <p>
+          Over time, this is how you keep track of where you are valued: which jobs moved you forward, which rejected you,
+          and which companies have not replied at all.
+        </p>
+      </div>
+      <app-step-art step="email" />
+    </li>
+
+    <li class="step">
+      <div class="copy">
+        <p class="num" aria-hidden="true">6</p>
+        <h2>Your dashboard shows where you are valued</h2>
+        <p>
+          The dashboard shows your resume data in one place: how many applications you sent each week, the Vettyou
+          estimate of each resume when you sent it, and how each one turned out.
+        </p>
+        <p>
+          See how many moved you forward, how many were rejected, and how many are still waiting on a reply. Then tailor
+          the next resume toward the kind of role that answers you.
+        </p>
+      </div>
+      <app-step-art step="dashboard" />
+    </li>
+  </ol>
+
+  <p class="cta">
+    @if (session.account()) {
+      <a class="lime" routerLink="/resume">Upload your resume</a>
+      <a class="lime quiet" routerLink="/jobs">Match a posting</a>
+    } @else {
+      <a class="lime" routerLink="/register">Create an account</a>
+      <a class="lime quiet" routerLink="/different">Meet Limmy</a>
+    }
+  </p>
+</article>

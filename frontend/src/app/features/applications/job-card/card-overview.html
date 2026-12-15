@@ -2,7 +2,7 @@
   <section>
     <p class="h" role="heading" [attr.aria-level]="level()">Recent activity</p>
     @if (activity().length === 0) {
-      <p class="empty">Nothing yet. Replies you confirm on Email show here.</p>
+      <p class="empty">Nothing yet. Replies you confirm under Email show here.</p>
     } @else {
       <ol class="activity">
         @for (entry of activity(); track entry.id) {

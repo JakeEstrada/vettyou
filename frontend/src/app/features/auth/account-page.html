@@ -2,6 +2,9 @@
   <h1 id="account-heading">Account</h1>
   @if (session.account(); as account) {
     <p class="lede">Signed in as {{ account.email }}</p>
+    @if (operator()) {
+      <p class="lede"><a routerLink="/capacity">Capacity</a></p>
+    }
   } @else if (session.ready()) {
     <p class="lede">You are not signed in.</p>
     <p class="lede"><a routerLink="/login">Log in</a></p>

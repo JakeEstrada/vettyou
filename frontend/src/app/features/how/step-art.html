@@ -1,0 +1,109 @@
+<div class="panel">
+  <p class="badge">Sample</p>
+  @switch (step()) {
+    @case ('upload') {
+      <p class="field"><b>PDF</b> master-resume.pdf</p>
+      <p class="chips"><span>Profile</span><span>Jobs</span><span>Projects</span><span>Schools</span></p>
+      <div class="card">
+        <p class="label">Waiting on you</p>
+        <p>Built the REST API behind the customer dashboard.</p>
+        <p class="acts"><span class="go">Approve</span><span>Reject</span></p>
+      </div>
+      <div class="card soon">
+        <p class="label">Limmy · coming next</p>
+        <p>How many customers used that dashboard after you shipped it?</p>
+      </div>
+    }
+    @case ('job') {
+      <p class="label">Paste job description</p>
+      <div class="field posting">
+        <p class="title">Full-Stack Engineer · Tech Company</p>
+        <p>
+          We are hiring a full-stack engineer to build features across our React front end and Java services, from the
+          first design to production.
+        </p>
+        <p>
+          What you bring: TypeScript and React. Experience designing REST APIs. CI/CD pipelines you have set up or
+          maintained. Kubernetes is a plus.
+        </p>
+      </div>
+      <p class="create">Create new job</p>
+      <div class="card">
+        <p class="title">Full-Stack Engineer</p>
+        <p>Tech Company</p>
+        <p class="chips">
+          <span>Overview</span><span>ATS breakdown</span><span>Tailored resume</span><span>Job posting</span
+          ><span>Email</span><span>Notes</span>
+        </p>
+      </div>
+    }
+    @case ('tailor') {
+      <div class="pair">
+        <div class="sheet">
+          <p class="label">Master</p>
+          @for (line of master; track $index) {
+            <i [class.hit]="line.hit" [style.width.%]="line.width"></i>
+          }
+        </div>
+        <b class="arrow">→</b>
+        <div class="sheet">
+          <p class="label">Full-Stack Engineer</p>
+          @for (line of tailored; track $index) {
+            <i [class.hit]="line.hit" [style.width.%]="line.width"></i>
+          }
+        </div>
+      </div>
+      <p class="score"><strong>78</strong>/100 <span>Vettyou estimate</span></p>
+    }
+    @case ('gaps') {
+      <ul class="reqs">
+        <li><span class="key ok">Matched</span> TypeScript and React</li>
+        <li><span class="key part">Partial</span> CI/CD pipelines <b class="arrow">→</b> <span class="key ok">Matched</span></li>
+        <li><span class="key miss">Missing</span> Kubernetes</li>
+      </ul>
+      <div class="card">
+        <p class="label">Vettyou asks</p>
+        <p>You wrote the deploy script. Did it run the tests on every push?</p>
+      </div>
+      <div class="pair">
+        <div class="card">
+          <p class="label">Change this resume</p>
+          <p>Lead with the REST API line.</p>
+        </div>
+        <div class="card">
+          <p class="label">Work on outside it</p>
+          <p>Kubernetes</p>
+        </div>
+      </div>
+    }
+    @case ('email') {
+      <div class="card">
+        <p class="label">Tech Company · Dec 12</p>
+        <p class="title">Interview for Full-Stack Engineer</p>
+        <p class="acts"><span class="on">Moving forward</span><span class="go">Confirm</span></p>
+      </div>
+      <p class="move"><span>Applications</span><b class="arrow">→</b><span class="on">Moving forward</span></p>
+    }
+    @case ('dashboard') {
+      <ul class="tiles">
+        <li><span class="label">Sent</span><strong>22</strong></li>
+        <li><span class="label">Moving forward</span><strong class="lime">6</strong></li>
+        <li><span class="label">Rejected</span><strong>8</strong></li>
+        <li><span class="label">No reply yet</span><strong>8</strong></li>
+      </ul>
+      <div class="weeks">
+        @for (week of weeks; track $index) {
+          <span>
+            <i class="wait" [style.height.rem]="week[2] * 0.85"></i>
+            <i class="miss" [style.height.rem]="week[1] * 0.85"></i>
+            <i class="ok" [style.height.rem]="week[0] * 0.85"></i>
+          </span>
+        }
+      </div>
+      <p class="legend">
+        <span><i class="ok"></i>Moving forward</span><span><i class="miss"></i>Rejected</span
+        ><span><i class="wait"></i>No reply yet</span>
+      </p>
+    }
+  }
+</div>

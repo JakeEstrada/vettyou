@@ -1,0 +1,136 @@
+:host {
+  display: block;
+}
+
+.how {
+  max-width: 72rem;
+  margin: 0 auto;
+  color: #f5f5f5;
+}
+
+.kicker {
+  margin: 0 0 0.4rem;
+  color: #d6f25c;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.8rem;
+  font-weight: 520;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+h1 {
+  max-width: 16ch;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+}
+
+h2 {
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+}
+
+.lead,
+.copy p {
+  margin: 0 0 0.9rem;
+  color: #a3a3a3;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.lead {
+  max-width: 44rem;
+  margin-bottom: 2.6rem;
+}
+
+.steps {
+  display: grid;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.4rem;
+  align-items: center;
+  padding: 2rem;
+  border: 1px solid #2a2a2a;
+  border-radius: 22px;
+  background: #101010;
+}
+
+.step:nth-child(even) .copy {
+  order: 2;
+}
+
+.copy .num {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  margin: 0 0 1rem;
+  border: 1px solid #3b4a12;
+  border-radius: 50%;
+  color: #d6f25c;
+  font-weight: 700;
+}
+
+.copy .fine {
+  font-size: 0.88rem;
+}
+
+.copy .next {
+  margin: 1.2rem 0 0;
+  padding: 0.8rem 1rem;
+  border: 1px dashed #3b4a12;
+  border-radius: 12px;
+
+  span {
+    margin-right: 0.35rem;
+    color: #d6f25c;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 2.2rem 0 0;
+}
+
+.lime {
+  display: inline-flex;
+  border-radius: 999px;
+  background: #d6f25c;
+  color: #111;
+  padding: 0.72rem 1.15rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.lime.quiet {
+  background: #e9f7a4;
+}
+
+@media (max-width: 860px) {
+  .step {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+    padding: 1.3rem;
+  }
+
+  .step:nth-child(even) .copy {
+    order: 0;
+  }
+}

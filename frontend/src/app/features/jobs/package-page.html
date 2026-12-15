@@ -333,7 +333,7 @@
       </p>
       @if (p.interview.waiting > 0) {
         <p class="hint">
-          Answers count only after you approve them on the <a routerLink="/knowledge">knowledge page</a>. Then rematch to
+          Answers count only after you approve them on your <a routerLink="/">dashboard</a>. Then rematch to
           build a new version.
         </p>
       }
@@ -375,8 +375,8 @@
           </p>
         } @else {
           <p>
-            A draft application is saved ({{ a.status }}). When you send it, mark it applied on the
-            <a routerLink="/applications">applications page</a>. Vettyou never marks it for you.
+            A draft application is saved ({{ a.status }}). After you send it, confirm the employer's email under Email
+            on your <a routerLink="/">dashboard</a>. Vettyou never marks it for you.
           </p>
         }
       } @else {

@@ -7,19 +7,28 @@
     </a>
     <nav aria-label="Primary">
       @if (session.account()) {
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-        <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="home">Home</a>
         <a routerLink="/resume" routerLinkActive="active">Resume</a>
-        <a routerLink="/review" routerLinkActive="active">Review</a>
-        <a routerLink="/knowledge" routerLinkActive="active">Record</a>
-        <a routerLink="/applications" routerLinkActive="active">Applications</a>
-        <a routerLink="/mailbox" routerLinkActive="active">Email</a>
         <a routerLink="/scores" routerLinkActive="active">ATS global</a>
-        <a routerLink="/learning" routerLinkActive="active">Learning</a>
-        <a routerLink="/capacity" routerLinkActive="active">Capacity</a>
-      } @else if (session.ready()) {
+        <a routerLink="/how-it-works" routerLinkActive="active">How it works</a>
         <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
-        <a routerLink="/login" routerLinkActive="active">Log in</a>
+      } @else if (session.ready()) {
+        <button
+          #menuButton
+          type="button"
+          class="menu"
+          aria-controls="site-links"
+          [attr.aria-expanded]="menu()"
+          (click)="menu.set(!menu())"
+          (keydown.escape)="menu.set(false)"
+        >
+          Menu
+        </button>
+        <div id="site-links" class="links" [class.open]="menu()" (keydown.escape)="closeMenu()">
+          <a routerLink="/how-it-works" routerLinkActive="active">How it works</a>
+          <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
+          <a routerLink="/login" routerLinkActive="active">Log in</a>
+        </div>
         <a class="pill" routerLink="/register" routerLinkActive="active">Create an account</a>
       }
     </nav>

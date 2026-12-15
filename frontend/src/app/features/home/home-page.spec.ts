@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { Session } from '../../core/auth/session';
@@ -22,6 +22,21 @@ async function signedOut() {
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, http, el: fixture.nativeElement as HTMLElement };
+}
+
+/** An empty account's dashboard: applications, saved postings, then the sections that load themselves. */
+async function emptyDashboard(fixture: ComponentFixture<HomePage>, http: HttpTestingController) {
+  http.expectOne('/api/v1/applications').flush([]);
+  http.expectOne('/api/v1/jobs').flush([]);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  http.expectOne('/api/v1/review').flush([]);
+  http
+    .expectOne('/api/v1/mail/connection')
+    .flush({ connected: false, email: '', host: 'mail.privateemail.com', port: 993, verifiedAt: null });
+  http.expectOne('/api/v1/knowledge').flush([]);
+  await fixture.whenStable();
+  fixture.detectChanges();
 }
 
 describe('HomePage', () => {
@@ -169,13 +184,28 @@ describe('HomePage', () => {
     ]);
     expect(board.querySelectorAll('app-sent-chart tbody tr').length).toBe(10);
     expect(board.querySelectorAll('app-estimate-chart circle').length).toBe(SAMPLE_APPLICATIONS.length);
-    const forward = words(board.querySelector('[aria-labelledby="dash-forward-heading"]'));
-    const rejected = words(board.querySelector('[aria-labelledby="dash-rejected-heading"]'));
-    expect(forward).toContain('Full-Stack Engineer');
-    expect(forward).toContain('and 1 more');
-    expect(forward).not.toContain('Platform Engineer');
-    expect(rejected).toContain('Platform Engineer Cloud infrastructure company · Dec 1, 2026 80 when sent');
-    expect(rejected).toContain('and 3 more');
+    expect(Array.from(board.querySelectorAll('.rail span')).map(words)).toEqual([
+      'Vettyou',
+      'Home',
+      'Resume',
+      'ATS global',
+      'Meet Limmy',
+    ]);
+    const columns = Array.from(board.querySelectorAll('.board .column'));
+    expect(columns.map((column) => words(column.querySelector('h3')))).toEqual([
+      'Applications 8',
+      'Moving forward 6',
+      'Rejections 8',
+    ]);
+    expect(columns.every((column) => column.querySelectorAll('.ticket').length === 3)).toBe(true);
+    expect(words(columns[2].querySelector('.ticket'))).toBe('Platform Engineer Cloud infrastructure company Dec 1, 2026 80/100');
+    expect(words(columns[1])).not.toContain('Platform Engineer');
+    expect(columns.map((column) => words(column.querySelector('.more')))).toEqual([
+      'and 5 more',
+      'and 3 more',
+      'and 5 more',
+    ]);
+    expect(board.querySelector('button, a')).toBeNull();
     expect(words(board.querySelector('.note'))).toContain(
       'Among 22 applications sent Oct 7 – Dec 11, 2026, 14 heard back: 6 moving forward and 8 rejected.',
     );
@@ -192,7 +222,7 @@ describe('HomePage', () => {
     http.verify();
   });
 
-  it('opens on the dashboard when signed in, with ATS global a click away', async () => {
+  it('opens on the dashboard when signed in, with email and the record on the same page', async () => {
     await TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -211,14 +241,16 @@ describe('HomePage', () => {
     });
     await fixture.whenStable();
     fixture.detectChanges();
-    http.expectOne('/api/v1/applications').flush([]);
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await emptyDashboard(fixture, http);
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('h1')?.textContent).toBe('Dashboard');
     expect(el.textContent).toContain('No sent applications yet.');
-    expect(el.querySelector('a[href="/scores"]')?.textContent).toBe('ATS global');
+    expect(Array.from(el.querySelectorAll('h2')).map((heading) => heading.textContent?.trim())).toEqual([
+      'Applications',
+      'Email',
+      'Your record',
+    ]);
     expect(el.querySelector('app-dashboard-preview')).toBeNull();
     expect(el.textContent).not.toContain('ATS score:');
     http.verify();
@@ -243,9 +275,7 @@ describe('HomePage', () => {
     });
     await fixture.whenStable();
     fixture.detectChanges();
-    http.expectOne('/api/v1/applications').flush([]);
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await emptyDashboard(fixture, http);
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toBe('Dashboard');
 
     TestBed.inject(Session).signOut().subscribe();

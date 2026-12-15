@@ -28,7 +28,7 @@ describe('RegisterPage', () => {
     http.expectOne('/api/v1/me').flush({ id: '11111111-1111-1111-1111-111111111111', email: 'a@example.com' });
     await fixture.whenStable();
 
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/account');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/resume');
     http.verify();
   });
 });

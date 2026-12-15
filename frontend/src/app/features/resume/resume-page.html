@@ -7,6 +7,13 @@
   } @else if (loading()) {
     <p class="lede" role="status">Loading…</p>
   } @else {
+    @if (fresh()) {
+      <section class="start" aria-labelledby="start-heading">
+        <h2 id="start-heading">Start with your resume</h2>
+        <ng-container [ngTemplateOutlet]="upload" />
+      </section>
+    }
+
     <div class="switch" role="tablist" aria-label="Which resume">
       <button type="button" role="tab" [attr.aria-selected]="view() === 'recent'" (click)="setView('recent')">Recent</button>
       <button type="button" role="tab" [attr.aria-selected]="view() === 'master'" (click)="setView('master')">Master</button>
@@ -170,61 +177,65 @@
       </div>
     </div>
 
-    @if (view() === 'master') {
+    @if (view() === 'master' && !fresh()) {
       <details class="upload">
         <summary>Upload a resume</summary>
-        <p class="hint">
-          We copy the name, phone, location, and links into your profile, then split jobs, projects, and schools onto
-          their own pages. Nothing is added that the file did not say.
-        </p>
-        <app-resume-drop label="Drop a resume here" [busy]="importing()" (picked)="importResume($event)" />
-        @if (!pasting()) {
-          <p>
-            <button type="button" class="link" (click)="pasting.set(true)">Paste the text instead</button>
-          </p>
-        } @else {
-          <form (ngSubmit)="pasteResume()">
-            <label>
-              Resume text
-              <textarea [formControl]="paste" rows="8"></textarea>
-              @if (paste.touched && paste.errors?.['required']) {
-                <span class="field-error">Paste the resume.</span>
-              }
-            </label>
-            <button type="submit" [disabled]="importing()">{{ importing() ? 'Reading…' : 'Read resume' }}</button>
-          </form>
-        }
-        @if (importError()) {
-          <p class="form-error" role="alert">{{ importError() }}</p>
-        }
-        @if (result(); as imported) {
-          <h2>Saved from this resume</h2>
-          @if (imported.profile.displayName) {
-            <p>{{ imported.profile.displayName }}</p>
-          }
-          @if (imported.jobs.length > 0) {
-            <ul>
-              @for (job of imported.jobs; track job.id) {
-                <li>{{ job.label }}</li>
-              }
-            </ul>
-          }
-          @if (imported.reviewLines.length > 0) {
-            <p class="hint">
-              {{ imported.reviewLines.length }}
-              {{ imported.reviewLines.length === 1 ? 'line is' : 'lines are' }} waiting on
-              <a routerLink="/review">Review</a>. Nothing there counts until you approve it.
-            </p>
-          }
-          @if (imported.skipped.length > 0) {
-            <ul>
-              @for (note of imported.skipped; track note) {
-                <li>{{ note }}</li>
-              }
-            </ul>
-          }
-        }
+        <ng-container [ngTemplateOutlet]="upload" />
       </details>
     }
   }
 </section>
+
+<ng-template #upload>
+  <p class="hint">
+    We copy the name, phone, location, and links into your profile, then split jobs, projects, and schools onto their
+    own pages. Nothing is added that the file did not say.
+  </p>
+  <app-resume-drop label="Drop a resume here" [busy]="importing()" (picked)="importResume($event)" />
+  @if (!pasting()) {
+    <p>
+      <button type="button" class="link" (click)="pasting.set(true)">Paste the text instead</button>
+    </p>
+  } @else {
+    <form (ngSubmit)="pasteResume()">
+      <label>
+        Resume text
+        <textarea [formControl]="paste" rows="8"></textarea>
+        @if (paste.touched && paste.errors?.['required']) {
+          <span class="field-error">Paste the resume.</span>
+        }
+      </label>
+      <button type="submit" [disabled]="importing()">{{ importing() ? 'Reading…' : 'Read resume' }}</button>
+    </form>
+  }
+  @if (importError()) {
+    <p class="form-error" role="alert">{{ importError() }}</p>
+  }
+  @if (result(); as imported) {
+    <h2>Saved from this resume</h2>
+    @if (imported.profile.displayName) {
+      <p>{{ imported.profile.displayName }}</p>
+    }
+    @if (imported.jobs.length > 0) {
+      <ul>
+        @for (job of imported.jobs; track job.id) {
+          <li>{{ job.label }}</li>
+        }
+      </ul>
+    }
+    @if (imported.reviewLines.length > 0) {
+      <p class="hint">
+        {{ imported.reviewLines.length }}
+        {{ imported.reviewLines.length === 1 ? 'line is' : 'lines are' }} waiting on
+        your <a routerLink="/">dashboard</a>. Nothing there counts until you approve it.
+      </p>
+    }
+    @if (imported.skipped.length > 0) {
+      <ul>
+        @for (note of imported.skipped; track note) {
+          <li>{{ note }}</li>
+        }
+      </ul>
+    }
+  }
+</ng-template>

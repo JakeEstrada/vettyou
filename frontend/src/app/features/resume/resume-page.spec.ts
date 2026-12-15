@@ -64,6 +64,56 @@ describe('ResumePage', () => {
     http.verify();
   });
 
+  it('leads with the upload for a new account and keeps it there after an upload', async () => {
+    const { fixture, http } = await setup();
+    http.expectOne('/api/v1/profile').flush(PROFILE);
+    flushLibrary(http);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const start = el.querySelector('.start') as HTMLElement;
+    expect(start.querySelector('h2')?.textContent).toBe('Start with your resume');
+    expect(start.querySelector('app-resume-drop')).not.toBeNull();
+    expect(start.compareDocumentPosition(el.querySelector('.switch')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(el.querySelector('details.upload')).toBeNull();
+
+    fixture.componentInstance.paste.setValue('Avery Chen\n\nEXPERIENCE\n\nEngineer\nAcme\n');
+    fixture.componentInstance.pasteResume();
+    http.expectOne('/api/v1/resumes/import').flush({
+      profile: { displayName: 'Avery Chen', email: '', phone: '', location: '', website: '', linkedin: '' },
+      jobs: [{ id: 'j1', label: 'Engineer at Acme' }],
+      projects: [],
+      schools: [],
+      skipped: [],
+      reviewLines: [],
+    });
+    http.expectOne('/api/v1/profile').flush(PROFILE);
+    http.expectOne('/api/v1/experiences').flush([
+      { id: 'j1', employer: 'Acme', title: 'Engineer', startDate: null, endDate: null, current: true },
+    ]);
+    http.expectOne('/api/v1/educations').flush([]);
+    http.expectOne('/api/v1/projects').flush([]);
+    http.expectOne('/api/v1/skills').flush([]);
+    http.expectOne('/api/v1/jobs').flush([]);
+    http.expectOne('/api/v1/experiences/j1').flush({
+      id: 'j1',
+      employer: 'Acme',
+      title: 'Engineer',
+      location: '',
+      startDate: null,
+      endDate: null,
+      current: true,
+      body: '',
+      versions: [],
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.start')?.textContent).toContain('Saved from this resume');
+    http.verify();
+  });
+
   it('shows a job line on the page as it is typed, and saves that write-up', async () => {
     const { fixture, http } = await setup();
     http.expectOne('/api/v1/profile').flush(PROFILE);
@@ -90,6 +140,8 @@ describe('ResumePage', () => {
 
     const sheet = () => fixture.nativeElement.querySelector('.sheet') as HTMLElement;
     expect(sheet().textContent).toContain('Shipped the billing screen');
+    expect(fixture.nativeElement.querySelector('.start')).toBeNull();
+    expect(fixture.nativeElement.querySelector('details.upload summary')?.textContent).toBe('Upload a resume');
 
     fixture.componentInstance.bodyControl('j1').setValue('Shipped the billing screen\nAdded audit logs');
     fixture.detectChanges();

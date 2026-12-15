@@ -1,4 +1,4 @@
-import { ApplicationStatus, JobApplication, statusLabel } from '../../core/api/applications-api';
+import { ApplicationStatus, JobApplication } from '../../core/api/applications-api';
 import { day, monthDay } from '../../shared/format/dates';
 import { FORWARD } from '../applications/application-status';
 
@@ -12,8 +12,6 @@ export const TONE_LABELS: Record<Tone, string> = {
   waiting: 'Waiting on a reply',
   withdrawn: 'Withdrawn',
 };
-
-const STANDING: ApplicationStatus[] = ['offer', 'interview', 'moving_forward', 'rejected', 'no_reply', 'applied', 'withdrawn'];
 
 const DAY = 86_400_000;
 
@@ -35,13 +33,6 @@ export interface Week {
   label: string;
   counts: Record<Tone, number>;
   total: number;
-}
-
-export interface Standing {
-  status: ApplicationStatus;
-  label: string;
-  tone: Tone;
-  count: number;
 }
 
 export function toneOf(status: ApplicationStatus): Tone {
@@ -95,15 +86,6 @@ export function weeksOf(sent: SentApplication[]): Week[] {
     week.total += 1;
   }
   return weeks;
-}
-
-export function standingOf(sent: SentApplication[]): Standing[] {
-  return STANDING.map((status) => ({
-    status,
-    label: statusLabel(status),
-    tone: toneOf(status),
-    count: sent.filter((item) => item.status === status).length,
-  })).filter((row) => row.count > 0);
 }
 
 export function median(values: number[]): number | null {

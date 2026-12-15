@@ -5,8 +5,7 @@
       <p class="intro">Every application you sent, where it stands, and the Vettyou estimate of the resume behind it.</p>
     </div>
     <nav aria-label="Dashboard shortcuts">
-      <a class="btn ghost" routerLink="/applications">Applications</a>
-      <a class="btn ghost" routerLink="/scores">ATS global</a>
+      <a class="btn ghost" routerLink="/learning">Skills to learn</a>
       <a class="btn" routerLink="/jobs">Match a posting</a>
     </nav>
   </header>
@@ -18,6 +17,12 @@
   } @else if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   } @else {
-    <app-application-dashboard [items]="items()" [links]="true" />
+    <div class="parts">
+      <app-review-queue #queue (decided)="record.reload()" />
+      <app-application-dashboard [items]="items()" />
+      <app-application-tracker class="part" [(items)]="items" [openings]="openings()" />
+      <app-mailbox-connect id="email" class="part" (recorded)="reload()" />
+      <app-evidence-record #record class="part" (changed)="queue.reload()" />
+    </div>
   }
 </section>

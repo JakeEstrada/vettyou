@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -8,17 +8,8 @@ import { JobPosting, JobPostingApi } from '../../core/api/job-posting-api';
 import { messageOf } from '../../core/auth/session';
 import { day } from '../../shared/format/dates';
 import { postingBlocks } from '../../shared/format/posting';
-import { labelOf } from './application-status';
+import { BOARD, labelOf } from './application-status';
 import { JobCardDialog } from './job-card/job-card-dialog';
-
-/** Status comes from confirmed email, so a column is only a view. Nothing is dragged between them. */
-const BOARD: { id: string; label: string; statuses: JobApplication['status'][] }[] = [
-  { id: 'draft', label: 'Not sent yet', statuses: ['draft'] },
-  { id: 'sent', label: 'Applications', statuses: ['applied', 'no_reply'] },
-  { id: 'forward', label: 'Moving forward', statuses: ['moving_forward', 'interview', 'offer'] },
-  { id: 'rejected', label: 'Rejections', statuses: ['rejected'] },
-  { id: 'withdrawn', label: 'Withdrawn', statuses: ['withdrawn'] },
-];
 
 export interface TrackableJob {
   postingId: string;
@@ -58,11 +49,10 @@ export class ApplicationTracker {
 
   private readonly route = inject(ActivatedRoute);
 
-  readonly items = input<JobApplication[]>([]);
+  /** Two-way, so the charts beside the board see a delete, a new track, or a card save. */
+  readonly items = model<JobApplication[]>([]);
 
   readonly openings = input<TrackableJob[]>([]);
-
-  readonly changed = signal<JobApplication[] | null>(null);
 
   readonly error = signal('');
 
@@ -113,7 +103,7 @@ export class ApplicationTracker {
   }
 
   shown(): JobApplication[] {
-    return [...(this.changed() ?? this.items())].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+    return [...this.items()].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
   }
 
   when(iso: string): string {
@@ -135,7 +125,7 @@ export class ApplicationTracker {
   }
 
   cardChanged(saved: JobApplication): void {
-    this.changed.set(this.shown().map((existing) => (existing.id === saved.id ? saved : existing)));
+    this.items.set(this.shown().map((existing) => (existing.id === saved.id ? saved : existing)));
   }
 
   scoreOf(row: LedgerRow): number | null {
@@ -186,7 +176,7 @@ export class ApplicationTracker {
     this.api.importHistory(jobs).subscribe({
       next: (result) => {
         this.importing.set(false);
-        this.changed.set([...result.applications, ...this.shown()]);
+        this.items.set([...result.applications, ...this.shown()]);
         this.importNote.set(noteOf(result.imported, result.skipped));
       },
       error: (error: unknown) => {
@@ -202,7 +192,7 @@ export class ApplicationTracker {
     this.api.create(this.body(job.title, job.company, job.pay, 'draft', '', job.postingId)).subscribe({
       next: (created) => {
         this.tracking.set('');
-        this.changed.set([{ ...created, estimate: created.estimate ?? job.total }, ...this.shown()]);
+        this.items.set([{ ...created, estimate: created.estimate ?? job.total }, ...this.shown()]);
       },
       error: (error: unknown) => {
         this.tracking.set('');
@@ -216,7 +206,7 @@ export class ApplicationTracker {
     this.api.remove(id).subscribe({
       next: () => {
         this.confirming.set('');
-        this.changed.set(this.shown().filter((item) => item.id !== id));
+        this.items.set(this.shown().filter((item) => item.id !== id));
       },
       error: (error: unknown) => this.error.set(messageOf(error)),
     });

@@ -156,7 +156,7 @@ describe('JobCardDialog', () => {
     expect(mail).toContain('Confirmed for this job 1 Application received District HR hr@district.example Nov 18, 2026');
     expect(mail).toContain('Waiting for you to confirm 1');
     expect(mail).toContain('They change nothing until you confirm them.');
-    expect(el.querySelector('[role="tabpanel"] a[href="/mailbox"]')).not.toBeNull();
+    expect(el.querySelector('[role="tabpanel"] a[href="/#email"]')?.textContent).toBe('Confirm under Email');
     http.verify();
   });
 

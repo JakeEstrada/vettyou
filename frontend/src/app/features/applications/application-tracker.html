@@ -2,28 +2,8 @@
   <h2 id="apps-heading">Applications</h2>
   <p class="hint">
     Each tracked job sits in the column its confirmed email put it in. Open one to inspect the card. The board never
-    changes a status. The number is a Vettyou estimate, not an employer ATS score. Importing does not change your
-    profile.
+    changes a status. The number is a Vettyou estimate, not an employer ATS score.
   </p>
-  <label class="import">
-    <span>Import job history</span>
-    <input
-      type="file"
-      accept="application/json,.json"
-      [disabled]="importing()"
-      (change)="importFile($event)"
-    />
-  </label>
-  <p class="hint">
-    Copies the title, company, salary range, and saved posting text. Email can then match by company when you confirm a
-    message. Unknown employers and unknown salaries stay blank.
-  </p>
-  @if (importing()) {
-    <p class="hint" role="status">Importing…</p>
-  }
-  @if (importNote()) {
-    <p class="hint" role="status">{{ importNote() }}</p>
-  }
   @if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   }
@@ -184,6 +164,25 @@
       </table>
     </div>
     }
+  }
+  <label class="import">
+    <span>Import job history</span>
+    <input
+      type="file"
+      accept="application/json,.json"
+      [disabled]="importing()"
+      (change)="importFile($event)"
+    />
+  </label>
+  <p class="hint">
+    Copies the title, company, salary range, and saved posting text. Email can then match by company when you confirm a
+    message. Unknown employers and unknown salaries stay blank. Importing does not change your profile.
+  </p>
+  @if (importing()) {
+    <p class="hint" role="status">Importing…</p>
+  }
+  @if (importNote()) {
+    <p class="hint" role="status">{{ importNote() }}</p>
   }
   @if (cardItem(); as item) {
     <app-job-card-dialog [application]="item" (closed)="closeCard()" (changed)="cardChanged($event)" />

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -56,7 +57,7 @@ const CATEGORIES: Record<string, string> = {
 
 @Component({
   selector: 'app-resume-page',
-  imports: [RouterLink, ReactiveFormsModule, ResumeDrop, ResumeSheet],
+  imports: [NgTemplateOutlet, RouterLink, ReactiveFormsModule, ResumeDrop, ResumeSheet],
   templateUrl: './resume-page.html',
   styleUrl: './resume-page.scss',
 })
@@ -84,6 +85,11 @@ export class ResumePage {
   readonly missing = signal(false);
 
   readonly loadError = signal('');
+
+  /** Nothing was saved when the page opened, so the upload leads. Kept after an upload so its result stays put. */
+  readonly fresh = signal(false);
+
+  private loadedOnce = false;
 
   readonly importing = signal(false);
 
@@ -308,6 +314,10 @@ export class ResumePage {
       )
       .subscribe({
         next: (library) => {
+          if (!this.loadedOnce) {
+            this.loadedOnce = true;
+            this.fresh.set(library.jobs.length === 0 && library.projects.length === 0 && library.schools.length === 0);
+          }
           this.schools.set(library.schools);
           this.skillItems.set(library.skills);
           this.projectBlocks.set(

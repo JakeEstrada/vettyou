@@ -24,15 +24,21 @@ export class Session {
   }
 
   register(body: Credentials): Observable<Account> {
-    return this.api.register(body).pipe(tap(() => this.refresh()));
+    return this.api.register(body).pipe(tap((account) => this.signedIn(account)));
   }
 
   login(body: Credentials): Observable<Account> {
-    return this.api.login(body).pipe(tap(() => this.refresh()));
+    return this.api.login(body).pipe(tap((account) => this.signedIn(account)));
   }
 
   signOut(): Observable<void> {
     return this.api.logout().pipe(tap(() => this.account.set(null)));
+  }
+
+  /** Set before the refresh returns, so the next page never sees the signed-out state. */
+  private signedIn(account: Account): void {
+    this.account.set(account);
+    this.refresh();
   }
 }
 

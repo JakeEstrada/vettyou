@@ -1,18 +1,22 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 
 import { KnowledgeApi, KnowledgeEntry, KnowledgeInput } from '../../core/api/knowledge-api';
 import { fieldErrorsOf, messageOf } from '../../core/auth/session';
 
+/** Extra proof the person adds in their own words: the form, and what they added. */
 @Component({
-  selector: 'app-knowledge-page',
-  imports: [ReactiveFormsModule],
-  templateUrl: './knowledge-page.html',
-  styleUrl: './knowledge-page.scss',
+  selector: 'app-evidence-record',
+  imports: [ReactiveFormsModule, RouterLink],
+  templateUrl: './evidence-record.html',
+  styleUrl: './evidence-record.scss',
 })
-export class KnowledgePage {
+export class EvidenceRecord {
   private readonly api = inject(KnowledgeApi);
+
+  readonly changed = output<void>();
 
   readonly entries = signal<KnowledgeEntry[]>([]);
 
@@ -107,7 +111,7 @@ export class KnowledgePage {
       next: () => {
         this.saving.set(false);
         this.cancelEdit();
-        this.reload();
+        this.saved();
       },
       error: (error: unknown) => {
         this.saving.set(false);
@@ -125,7 +129,7 @@ export class KnowledgePage {
   decide(entry: KnowledgeEntry, decision: 'approved' | 'rejected'): void {
     this.formError.set('');
     this.api.decide(entry.id, decision).subscribe({
-      next: () => this.reload(),
+      next: () => this.saved(),
       error: (error: unknown) => this.formError.set(messageOf(error)),
     });
   }
@@ -133,8 +137,13 @@ export class KnowledgePage {
   remove(entry: KnowledgeEntry): void {
     this.formError.set('');
     this.api.remove(entry.id).subscribe({
-      next: () => this.reload(),
+      next: () => this.saved(),
       error: (error: unknown) => this.formError.set(messageOf(error)),
     });
+  }
+
+  private saved(): void {
+    this.reload();
+    this.changed.emit();
   }
 }

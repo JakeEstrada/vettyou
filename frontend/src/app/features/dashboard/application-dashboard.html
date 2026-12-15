@@ -48,61 +48,9 @@
       </section>
     </div>
 
-    <div class="lower">
-      <section class="panel" aria-labelledby="dash-standing-heading">
-        <h3 id="dash-standing-heading">Where they stand</h3>
-        <ul class="standing">
-          @for (row of standing(); track row.status) {
-            <li>
-              <span>{{ row.label }}</span>
-              <span class="track" aria-hidden="true">
-                <i [attr.data-tone]="row.tone" [style.width.%]="(100 * row.count) / sent().length"></i>
-              </span>
-              <strong>{{ row.count }}</strong>
-            </li>
-          }
-        </ul>
-      </section>
-      <section class="panel" aria-labelledby="dash-forward-heading">
-        <h3 id="dash-forward-heading" class="forward">
-          Moving you forward <span>{{ forward().length }}</span>
-        </h3>
-        <ng-container *ngTemplateOutlet="list; context: { $implicit: forwardRows() }" />
-      </section>
-      <section class="panel" aria-labelledby="dash-rejected-heading">
-        <h3 id="dash-rejected-heading" class="rejected">
-          Rejected <span>{{ rejected().length }}</span>
-        </h3>
-        <ng-container *ngTemplateOutlet="list; context: { $implicit: rejectedRows() }" />
-      </section>
-    </div>
-
     <p class="note">
       {{ summary() }} Each estimate is the Vettyou estimate of the resume you sent. It is not an employer ATS score and
       not your odds of hearing back.
     </p>
   </div>
 }
-
-<ng-template #list let-rows>
-  @if (rows.shown.length === 0) {
-    <p class="empty">None yet.</p>
-  } @else {
-    <ul class="rows">
-      @for (row of rows.shown; track row.id) {
-        <li>
-          @if (links()) {
-            <a class="title" routerLink="/applications" [queryParams]="{ card: row.id }">{{ row.title }}</a>
-          } @else {
-            <span class="title">{{ row.title }}</span>
-          }
-          <span class="meta">{{ row.meta }}</span>
-          <span class="num">{{ row.estimate }}</span>
-        </li>
-      }
-    </ul>
-    @if (rows.more) {
-      <p class="more">and {{ rows.more }} more</p>
-    }
-  }
-</ng-template>
