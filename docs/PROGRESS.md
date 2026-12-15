@@ -41,6 +41,7 @@ Older notes below name a real resume used while the product was being built. Tho
 - **Tests run / results:** 103 frontend tests pass. `ng build` is clean apart from the existing `scores-page.scss` warning. Headless Chrome at 1280 and 390: the caption is gone, the three columns fit with no page overflow, the board fits, and opening the rejected Pipe Welder shows the X on a real modal.
 - **Not checked:** the board animation itself, beyond the CSS. A phone with untracked jobs can still be widened by the old table.
 - **Sign out:** the local stand-in API was rejecting logout, so the button did nothing. It now accepts logout. The home page also switches to the public page when the session clears, instead of keeping the dashboard.
+- **Landing:** the coach is named Limmy. His page is at `/different`. The nav tab is "Meet Limmy", not "Different". Limmy is not trying to hack an applicant tracking system. He shows where you are recognized. Vectorized lines in the account show where you are noticed, and how to adapt your skillset toward the job where you are valued the most. The harness still checks a proposal against that record before anything is saved. The live chat is still pre-written answers, and it says so.
 - **Next step:** unchanged. ADR 0013 and a V26 migration to embed job-card text per account.
 
 ### 2026-12-14 (later): Job card pop-up tied to email

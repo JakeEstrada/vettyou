@@ -8,6 +8,7 @@
     <nav aria-label="Primary">
       @if (session.account()) {
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
         <a routerLink="/resume" routerLinkActive="active">Resume</a>
         <a routerLink="/review" routerLinkActive="active">Review</a>
         <a routerLink="/knowledge" routerLinkActive="active">Record</a>
@@ -17,6 +18,7 @@
         <a routerLink="/learning" routerLinkActive="active">Learning</a>
         <a routerLink="/capacity" routerLinkActive="active">Capacity</a>
       } @else if (session.ready()) {
+        <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
         <a routerLink="/login" routerLinkActive="active">Log in</a>
         <a class="pill" routerLink="/register" routerLinkActive="active">Create an account</a>
       }

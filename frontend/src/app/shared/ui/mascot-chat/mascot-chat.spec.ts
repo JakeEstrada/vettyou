@@ -14,7 +14,7 @@ describe('MascotChat', () => {
     const { el } = render();
     const toggle = el.querySelector<HTMLButtonElement>('button.mascot')!;
 
-    expect(el.querySelector('.bubble')?.textContent).toContain('Hi! Do you have any questions?');
+    expect(el.querySelector('.bubble')?.textContent).toContain("Hi! I'm Limmy.");
     expect(toggle.getAttribute('aria-label')).toBe('Open the Vettyou helper');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(el.querySelector('[role="dialog"]')).toBeNull();

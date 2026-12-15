@@ -10,7 +10,7 @@ interface Topic {
 }
 
 export const GREETING =
-  "Hi! Ask me anything about Vettyou. Fair warning: I'm a short list of pre-written answers, not an AI, so I'll tell you when I don't know.";
+  "I'm Limmy. Ask me anything about Vettyou. Fair warning: this chat is a short list of answers, and I'm not an AI, so I'll tell you when I don't know.";
 
 export const FALLBACK =
   "I don't have a good answer for that, and I'd rather say so than make one up. I can talk about price, privacy, the score, job links, AI-enhanced mode, and getting started.";
@@ -37,7 +37,7 @@ const TOPICS: readonly Topic[] = [
   {
     id: 'bot',
     keywords: ['who are you', 'what are you', 'are you ai', 'are you an ai', 'are you a bot', 'are you real', 'real person', 'human', 'robot', 'your name', 'alien', 'beanie', 'hat'],
-    text: "I'm the Vettyou mascot. I'm not an AI and I'm not a person. I match your question to a short list of pre-written answers. If I miss, it's me, not you. The beanie stays on.",
+    text: "I'm Limmy. I'm from the dimension where you already have the job. I'm not an AI and I'm not a person. I match your question to a short list of pre-written answers. If I miss, it's me, not you. The beanie stays on.",
   },
   {
     id: 'privacy',

@@ -11,6 +11,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home-page').then((m) => m.HomePage),
       },
       {
+        path: 'different',
+        loadComponent: () => import('./features/different/different-page').then((m) => m.DifferentPage),
+      },
+      {
         path: 'health',
         loadComponent: () => import('./features/health/health-page').then((m) => m.HealthPage),
       },

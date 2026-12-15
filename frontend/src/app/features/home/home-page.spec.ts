@@ -45,6 +45,7 @@ describe('HomePage', () => {
     expect(text).toContain('LinkedIn, Indeed, and Workday links ask you to paste the text');
     expect(text).toContain('Create an account');
     expect(text).toContain('Log in');
+    expect(el.querySelector('a[href="/different"]')?.textContent).toContain('What makes Vettyou different');
     expect(el.querySelectorAll('.reqs li').length).toBe(NEEDS.length);
     http.verify();
   });
@@ -181,7 +182,7 @@ describe('HomePage', () => {
     expect(board.textContent).toContain('not your odds of hearing back');
 
     const coach = el.querySelector('.coach')!.textContent as string;
-    expect(coach).toContain('Meet your interdimensional job coach');
+    expect(coach).toContain('Meet Limmy, your interdimensional job coach');
     expect(coach).toContain('nothing made up');
     expect(coach).toContain('Coming next');
     expect(coach).toContain('plain English');
