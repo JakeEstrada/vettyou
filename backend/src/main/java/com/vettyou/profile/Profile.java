@@ -82,6 +82,10 @@ public class Profile {
 		updatedAt = Instant.now();
 	}
 
+	public UUID getUserId() {
+		return userId;
+	}
+
 	public String getDisplayName() {
 		return displayName;
 	}

@@ -270,14 +270,23 @@ Signed-in only. Gaps are requirements on the caller's saved postings. A gap is a
 | GET | `/api/v1/learning` | `200` `{gaps, note}`. Each gap is `{skill, importance, postings, mark}`. `mark` is null until saved. `note` says a mark is not experience and does not change a score. |
 | PUT | `/api/v1/learning` | Body `{skill, importance, status}`. `status` is `interested`, `learning`, `practicing`, or `completed`. `200` the gap with `mark` set. `422` on `skill` when that skill and importance are not an open gap for this account. `422` when `status` or `importance` is not one of the values above. Saving a mark does not create a knowledge entry. |
 
+### Limmy voice tryout
+
+Signed-in only. The chat is not stored. The reply is checked for a non-empty spoken line. Speech audio, when the voice is configured, is a dry recording; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| POST | `/api/v1/limmy/chat` | Body `{message, earlier}`. `earlier` is up to 8 turns of `{from, text}` where `from` is `you` or `limmy`. `200` `{reply, audio, voice}`. `audio` is base64 mp3, or null when speech is unavailable. `voice` is `hall` or `text`. `401` signed out. `422` when the message is blank, too long, or a turn is not from you or Limmy. |
+
 ### Operator capacity
 
-Signed-in only, and only when the account email is listed in `VETTYOU_OPS_VIEWERS`. An empty list means nobody. A signed-in account that is not on the list gets `404`, the same as a missing route. The response has no account id.
+Signed-in only, and only when the account email is listed in `VETTYOU_OPS_VIEWERS`. An empty list means nobody. A signed-in account that is not on the list gets `404`, the same as a missing route. Capacity and model usage have no account id. The accounts list does: each row's id is that account's tenant id.
 
 | Method | Path | Result |
 | --- | --- | --- |
 | GET | `/api/v1/ops` | `200` queue, process, pool, and permit readings. `401` when signed out. `404` when the account is not a viewer. |
 | GET | `/api/v1/ops/ai` | `200` `{priceVersion, note, calls, failed, promptTokens, completionTokens, estimatedCostMicros, retries, validationFailures, steps, recent, generations}`. `steps` groups calls by prompt version. That version is the step name. `recent` is the latest 20 calls. No prompt, answer, or user id. Totals are a SQL aggregate, not a load of every row. `note` says the cost is an estimate, not an invoice. Same `401` / `404` rule as `/api/v1/ops`. |
+| GET | `/api/v1/ops/accounts` | `200` `{accounts}`. Each account is `{id, email, createdAt, displayName, hasPassword, providers}`. `id` is the tenant id. `displayName` is null until a name is saved. `providers` is `google`, `github`, or `linkedin`. No password hash, phone, resume, or mail. Same `401` / `404` rule as `/api/v1/ops`. |
 
 `generations` are the 20 most recent postings with model calls, across accounts and without an account id: `{postingId, tailorRuns, calls, failed, promptTokens, completionTokens, estimatedCostMicros, embeddingCostMicros, retryCostMicros, retries, validationFailures, modelMs, spanMs, firstAt, lastAt, stages}`. `retryCostMicros` is the cost of calls that needed a retry. `spanMs` runs from the first call's start to the last call's end. Each stage is `{stage, calls, promptTokens, completionTokens, estimatedCostMicros, modelMs, validationFailures}`. Stages are `posting_read`, `evidence_match`, `tailor_match`, `tailor_write`, and `tailor_review`. Calls made before V25 have no posting and no stage.
 

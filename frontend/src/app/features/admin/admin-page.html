@@ -1,0 +1,45 @@
+<section class="page" aria-labelledby="admin-heading">
+  <h1 id="admin-heading">Accounts</h1>
+  <p class="lede">
+    Each account is its own tenant. The account id is the tenant id. This list has no passwords, phone numbers, resumes,
+    or mail.
+  </p>
+
+  @if (loading()) {
+    <p role="status">Loading…</p>
+  } @else if (missing()) {
+    <p class="lede"><a routerLink="/login">Log in</a> to view accounts.</p>
+  } @else if (hidden()) {
+    <p>This account does not have the accounts view.</p>
+  } @else if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  } @else if (directory(); as listing) {
+    @if (listing.accounts.length === 0) {
+      <p>No accounts yet.</p>
+    } @else {
+      <table>
+        <caption class="sr-only">Accounts on this server</caption>
+        <thead>
+          <tr>
+            <th scope="col">Email</th>
+            <th scope="col">Name</th>
+            <th scope="col">Account id</th>
+            <th scope="col">Signed in with</th>
+            <th scope="col">Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (account of listing.accounts; track account.id) {
+            <tr>
+              <td>{{ account.email }}</td>
+              <td>{{ account.displayName || '—' }}</td>
+              <td><code>{{ account.id }}</code></td>
+              <td>{{ signedInWith(account) }}</td>
+              <td>{{ account.createdAt | date: 'medium' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  }
+</section>

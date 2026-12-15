@@ -59,7 +59,7 @@ describe('Shell', () => {
 
   it('puts How it works in the signed-in rail, with no Menu', async () => {
     const { el, links } = await render({ id: 'u1', email: 'welder@example.com' });
-    expect(links().slice(0, 5)).toEqual(['Home', 'Resume', 'ATS global', 'How it works', 'Meet Limmy']);
+    expect(links().slice(0, 6)).toEqual(['Home', 'Resume', 'ATS global', 'How it works', 'Meet Limmy', 'Limmy']);
     expect(el.querySelector('button.menu')).toBeNull();
   });
 });

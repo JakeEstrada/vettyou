@@ -6,6 +6,8 @@
     <p class="lede"><a routerLink="/login">Log in</a> to open your resume.</p>
   } @else if (loading()) {
     <p class="lede" role="status">Loading…</p>
+  } @else if (!libraryReady()) {
+    <p class="form-error" role="alert">{{ loadError() }}</p>
   } @else {
     @if (fresh()) {
       <section class="start" aria-labelledby="start-heading">

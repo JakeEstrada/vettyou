@@ -30,6 +30,7 @@ describe('ResumePage', () => {
     }).compileComponents();
     const fixture = TestBed.createComponent(ResumePage);
     const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/me').flush({ id: 'ada', email: 'ada@example.com' });
     return { fixture, http };
   }
 
@@ -165,6 +166,36 @@ describe('ResumePage', () => {
     });
     await fixture.whenStable();
     expect(fixture.componentInstance.dirty()).toBe(false);
+    http.verify();
+  });
+
+  it('keeps a signed-in account on the page when the resume library is refused', async () => {
+    const { fixture, http } = await setup();
+    http.expectOne('/api/v1/profile').flush({ message: 'no' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/v1/me').flush({ id: 'ada', email: 'ada@example.com' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Your resume did not load');
+    expect(text).not.toContain('Log in');
+    http.verify();
+  });
+
+  it('asks a signed-out visitor to log in', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ResumePage],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ResumePage);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/me').flush({ message: 'no' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/v1/profile').flush({ message: 'no' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/v1/me').flush({ message: 'no' }, { status: 401, statusText: 'Unauthorized' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Log in');
     http.verify();
   });
 });

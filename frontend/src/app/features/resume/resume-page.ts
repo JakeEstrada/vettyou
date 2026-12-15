@@ -14,7 +14,8 @@ import { Project, ProjectApi } from '../../core/api/project-api';
 import { ResumeApi, ResumeImport } from '../../core/api/resume-api';
 import { SkillItem, SkillsApi } from '../../core/api/skills-api';
 import { TailoredResume, TailoredResumeApi, TailoredResumeSummary } from '../../core/api/tailored-resume-api';
-import { fieldErrorsOf, messageOf } from '../../core/auth/session';
+import { AuthApi } from '../../core/auth/auth-api';
+import { Session, fieldErrorsOf, messageOf } from '../../core/auth/session';
 import { dateRange, lines } from '../../shared/format/dates';
 import { noteLike } from '../../shared/format/keywords';
 import { ResumeDrop, ResumeFile } from '../../shared/resume-drop/resume-drop';
@@ -80,11 +81,18 @@ export class ResumePage {
 
   private readonly router = inject(Router);
 
+  private readonly session = inject(Session);
+
+  private readonly auth = inject(AuthApi);
+
   readonly loading = signal(true);
 
   readonly missing = signal(false);
 
   readonly loadError = signal('');
+
+  /** True after the resume library has loaded for this signed-in account. */
+  readonly libraryReady = signal(false);
 
   /** Nothing was saved when the page opened, so the upload leads. Kept after an upload so its result stays put. */
   readonly fresh = signal(false);
@@ -350,18 +358,30 @@ export class ResumePage {
             .filter((item): item is RecentItem => item !== null)
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
           this.recents.set(recents);
+          this.libraryReady.set(true);
           this.loading.set(false);
           if (this.view() === 'recent') {
             this.openDefaultRecent();
           }
         },
         error: (error: unknown) => {
-          this.loading.set(false);
           if (error instanceof HttpErrorResponse && error.status === 401) {
-            this.missing.set(true);
-          } else {
-            this.loadError.set(messageOf(error));
+            this.auth.me().subscribe({
+              next: (account) => {
+                this.session.adopt(account);
+                this.loadError.set('Your resume did not load. Refresh the page and try again.');
+                this.loading.set(false);
+              },
+              error: () => {
+                this.session.clear();
+                this.missing.set(true);
+                this.loading.set(false);
+              },
+            });
+            return;
           }
+          this.loading.set(false);
+          this.loadError.set(messageOf(error));
         },
       });
   }

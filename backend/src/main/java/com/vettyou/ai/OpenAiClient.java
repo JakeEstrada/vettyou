@@ -147,11 +147,29 @@ public class OpenAiClient {
 	}
 
 	public JsonNode structured(String system, String user, String schemaName, JsonNode schema) {
-		if (!enabled()) {
+		return complete(system, user, schemaName, schema, model);
+	}
+
+	public String reply(String system, String user, String schemaName, String calledModel) {
+		ObjectNode schema = json.createObjectNode();
+		schema.put("type", "object");
+		schema.putObject("properties").putObject("reply").put("type", "string");
+		schema.putArray("required").add("reply");
+		schema.put("additionalProperties", false);
+		String reply = complete(system, user, schemaName, schema, calledModel).path("reply").asString("").strip();
+		if (reply.isBlank()) {
+			throw new AiException("The AI service returned nothing.");
+		}
+		return reply;
+	}
+
+	private JsonNode complete(String system, String user, String schemaName, JsonNode schema, String calledModel) {
+		if (apiKey.isEmpty() || calledModel == null || calledModel.isBlank()) {
 			throw new AiException("No AI key or model is configured.");
 		}
 		ObjectNode body = json.createObjectNode();
-		body.put("model", model);
+		String chosen = calledModel.strip();
+		body.put("model", chosen);
 		ArrayNode messages = body.putArray("messages");
 		messages.addObject().put("role", "system").put("content", system);
 		messages.addObject().put("role", "user").put("content", user);
@@ -166,28 +184,28 @@ public class OpenAiClient {
 		String payload = json.writeValueAsString(body);
 		Exchange exchange;
 		synchronized (gate) {
-			exchange = postWithinLimit("/chat/completions", payload, schemaName, model, started);
+			exchange = postWithinLimit("/chat/completions", payload, schemaName, chosen, started);
 		}
-		log.info("OpenAI call done model={} ms={}", model, (System.nanoTime() - started) / 1_000_000);
+		log.info("OpenAI call done model={} ms={}", chosen, (System.nanoTime() - started) / 1_000_000);
 
 		try {
 			JsonNode root = json.readTree(exchange.body());
 			JsonNode message = root.path("choices").path(0).path("message");
 			if (message.path("refusal").isString() && !message.path("refusal").asString().isBlank()) {
-				remember("chat", schemaName, model, started, exchange.retries(), "failed", root.path("usage"), 1, "refusal");
+				remember("chat", schemaName, chosen, started, exchange.retries(), "failed", root.path("usage"), 1, "refusal");
 				throw new AiException("The AI service declined to read this posting.");
 			}
 			JsonNode content = message.path("content");
 			if (!content.isString() || content.asString().isBlank()) {
-				remember("chat", schemaName, model, started, exchange.retries(), "failed", root.path("usage"), 1, "empty");
+				remember("chat", schemaName, chosen, started, exchange.retries(), "failed", root.path("usage"), 1, "empty");
 				throw new AiException("The AI service returned nothing.");
 			}
 			JsonNode parsed = json.readTree(content.asString());
-			remember("chat", schemaName, model, started, exchange.retries(), "ok", root.path("usage"), 0, "");
+			remember("chat", schemaName, chosen, started, exchange.retries(), "ok", root.path("usage"), 0, "");
 			return parsed;
 		}
 		catch (JacksonException ex) {
-			remember("chat", schemaName, model, started, exchange.retries(), "failed", null, 1, "invalid_json");
+			remember("chat", schemaName, chosen, started, exchange.retries(), "failed", null, 1, "invalid_json");
 			throw new AiException("The AI service returned something that is not valid JSON.");
 		}
 		catch (AiException ex) {
@@ -227,7 +245,7 @@ public class OpenAiClient {
 			remember(path.contains("embedding") ? "embedding" : "chat", promptVersion, calledModel, started, retries, "failed",
 					null, 0, "http_" + status);
 			throw new AiException(status == 429 ? "The AI service is busy or out of credit. Try again later."
-					: "The AI service answered with an error (" + status + ").");
+					: providerMessage(ex, status));
 		}
 		catch (RestClientException ex) {
 			log.warn("OpenAI call could not complete model={} retry={} error={}", calledModel, retries, root(ex));
@@ -246,6 +264,19 @@ public class OpenAiClient {
 		Integer completionTokens = number(usage, "completion_tokens");
 		runs.record(new AiObservation(calledModel, promptVersion, kind, status, promptTokens, completionTokens,
 				(int) ((System.nanoTime() - started) / 1_000_000), retries, validationFailures, errorCode));
+	}
+
+	private String providerMessage(RestClientResponseException ex, int status) {
+		try {
+			String message = json.readTree(ex.getResponseBodyAsString()).path("error").path("message").asString("").strip();
+			if (!message.isBlank() && message.length() <= 180 && !message.toLowerCase(Locale.ROOT).contains("sk-")) {
+				return message;
+			}
+		}
+		catch (RuntimeException ignored) {
+			// The body was not the usual error JSON.
+		}
+		return "The AI service answered with an error (" + status + ").";
 	}
 
 	private static Integer number(JsonNode usage, String field) {

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
+import com.vettyou.ai.OpenAiClient;
 import com.vettyou.auth.DuplicateEmailException;
 import com.vettyou.mail.MailNotReadyException;
 
@@ -74,6 +75,11 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(MailNotReadyException.class)
 	ResponseEntity<ApiError> mailNotReady(MailNotReadyException ex) {
 		return ResponseEntity.status(503).body(ApiErrors.of(503, "MAIL_NOT_READY", ex.getMessage(), List.of()));
+	}
+
+	@ExceptionHandler(OpenAiClient.AiException.class)
+	ResponseEntity<ApiError> aiUnavailable(OpenAiClient.AiException ex) {
+		return ResponseEntity.status(503).body(ApiErrors.of(503, "AI_UNAVAILABLE", ex.getMessage(), List.of()));
 	}
 
 	@ExceptionHandler(HttpMessageNotReadableException.class)

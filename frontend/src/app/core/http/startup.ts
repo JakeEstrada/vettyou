@@ -74,7 +74,17 @@ export function serverWaking(error: unknown): boolean {
   if (error instanceof TimeoutError) {
     return true;
   }
-  return error instanceof HttpErrorResponse && (error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504);
+  if (!(error instanceof HttpErrorResponse)) {
+    return false;
+  }
+  if (error.status === 0 || error.status === 504) {
+    return true;
+  }
+  if (error.status === 502 || error.status === 503) {
+    const body = error.error as { code?: unknown } | null;
+    return !(body && typeof body === 'object' && typeof body.code === 'string');
+  }
+  return false;
 }
 
 export function safeMethod(method: string): boolean {

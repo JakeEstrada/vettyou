@@ -61,12 +61,17 @@ vettyou:
   ai:
     api-key: ${OPENAI_API_KEY:${AI_API_KEY:}}
     model: ${AI_MODEL:}
+    limmy-model: ${LIMMY_MODEL:gpt-6.1-terra}
     embedding-model: ${AI_EMBEDDING_MODEL:text-embedding-3-small}
     embedding-dimensions: ${AI_EMBEDDING_DIMENSIONS:1536}
     base-url: https://api.openai.com/v1
     timeout-seconds: 300
     max-in-flight: ${AI_MAX_IN_FLIGHT:1}
     permit-seconds: 360
+  speech:
+    api-key: ${ELEVENLABS_API_KEY:}
+    voice-id: ${ELEVENLABS_VOICE_ID:hShVQToVrilb4erEJjSI}
+    model: ${ELEVENLABS_MODEL:eleven_turbo_v2_5}
   mail:
     encryption-key: ${MAIL_ENCRYPTION_KEY:}
   retrieval:
@@ -126,6 +131,9 @@ vettyou:
   ai:
     api-key: ""
     model: ""
+  speech:
+    api-key: ""
+    voice-id: ""
   ops:
     sample: false
   mail:

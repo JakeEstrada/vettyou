@@ -31,6 +31,26 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-14 (night): Limmy voice tryout
+
+Nothing here is committed or pushed.
+
+- **Decision:** ADR 0014. Signed-in `/limmy` is a tryout. The model writes a short reply, ElevenLabs speaks the configured voice, and the browser adds the hall. The chat is not saved and does not change a resume. The corner helper stays the fixed list. The resume-writing coach in section 10A is still not built.
+- **Voice:** `ELEVENLABS_API_KEY` stays on the server. The voice id defaults to the one chosen for Limmy and can be overridden with `ELEVENLABS_VOICE_ID`. The key is not in git. Limmy's replies use `gpt-6.1-terra` (`LIMMY_MODEL`), because `gpt-5-mini` was shut down. Other AI features still follow `AI_MODEL`.
+- **Checked:** Local API restarted onto this code. A signed-in tryout account on `/limmy` sent one short hello. The reply came back from `gpt-6.1-terra`, the voice decoded as about three seconds of audio, and the hall player was running. That local tab is still signed in as the tryout account.
+- **Next step:** Sign in with your own account and open Limmy. Hall is on unless you uncheck it. Put `ELEVENLABS_API_KEY` on Render before this works in production. Do not point the local API at Neon.
+
+### 2026-12-14 (night): Resume sign-in message and the accounts page
+
+Nothing here is committed or pushed.
+
+- **What was wrong:** The local site at `127.0.0.1:4310` was talking to a stand-in API. That stand-in signed every login in as Sample Nurse and answered the resume library with 401. The shell stayed signed in, and Resume said "Log in to open your resume."
+- **Resume:** A signed-in account whose library call comes back 401 sees "Your resume did not load." The log-in sentence stays for a visitor whose session is actually gone.
+- **Accounts:** `/admin` and `GET /api/v1/ops/accounts` use the same `VETTYOU_OPS_VIEWERS` gate as Capacity. Anyone else gets 404. Each row is email, display name, account id (the tenant id), password or provider, and created time. No password hash, phone, resume, or mail.
+- **Local API:** The stand-in was stopped. This machine's site now uses the Spring API on local Postgres at `127.0.0.1:5434`, not Neon. The container was plain `postgres:16`, so the vector migration could not run. It was recreated as `pgvector/pgvector:pg16` on the same data volume. Local migrations `V14` through `V26` then applied. Production accounts are not in that database. `V26` is still not on Neon.
+- **Checked:** A new local account opens Resume with the upload, signed in as that account. `/admin` loads and says the account does not have the accounts view, because `VETTYOU_OPS_VIEWERS` is empty.
+- **Next step:** Set `VETTYOU_OPS_VIEWERS` to the email you sign in with, locally and on Render, without putting that address in git. Restart the API, then open `/admin`. Do not point this local API at Neon unless you want `V26` applied there.
+
 ### 2026-12-14 (late night): Sign in with Google, GitHub, or LinkedIn
 
 Nothing here is committed or pushed. V26 is not on Neon until the API next starts against that database.

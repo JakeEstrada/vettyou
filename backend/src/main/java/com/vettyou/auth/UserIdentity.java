@@ -52,4 +52,8 @@ public class UserIdentity {
 		return userId;
 	}
 
+	public String getProvider() {
+		return provider;
+	}
+
 }

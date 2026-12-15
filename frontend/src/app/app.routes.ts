@@ -19,6 +19,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/different/different-page').then((m) => m.DifferentPage),
       },
       {
+        path: 'limmy',
+        loadComponent: () => import('./features/limmy/limmy-page').then((m) => m.LimmyPage),
+      },
+      {
         path: 'how-it-works',
         loadComponent: () => import('./features/how/how-it-works-page').then((m) => m.HowItWorksPage),
       },
@@ -117,6 +121,10 @@ export const routes: Routes = [
       {
         path: 'capacity',
         loadComponent: () => import('./features/capacity/capacity-page').then((m) => m.CapacityPage),
+      },
+      {
+        path: 'admin',
+        loadComponent: () => import('./features/admin/admin-page').then((m) => m.AdminPage),
       },
       {
         path: 'account',

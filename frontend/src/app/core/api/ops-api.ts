@@ -108,4 +108,20 @@ export class OpsApi {
   usage(): Observable<AiUsage> {
     return this.http.get<AiUsage>('/api/v1/ops/ai');
   }
+
+  accounts(): Observable<AccountDirectory> {
+    return this.http.get<AccountDirectory>('/api/v1/ops/accounts');
+  }
+}
+
+/** Every account on this server. `id` is the tenant id. No password, phone, resume, or mail. */
+export interface AccountDirectory {
+  accounts: {
+    id: string;
+    email: string;
+    createdAt: string;
+    displayName: string | null;
+    hasPassword: boolean;
+    providers: string[];
+  }[];
 }

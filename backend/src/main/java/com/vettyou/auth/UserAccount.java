@@ -62,6 +62,10 @@ public class UserAccount {
 		return email;
 	}
 
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
 	public String getPasswordHash() {
 		return passwordHash;
 	}

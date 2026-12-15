@@ -210,6 +210,7 @@ See `.env.example`. Never commit real values.
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub sign-in. Same rule |
 | `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | LinkedIn sign-in. Same rule |
 | `AI_PROVIDER` / `AI_API_KEY` | LLM provider (backend only) |
+| `ELEVENLABS_API_KEY` / `ELEVENLABS_VOICE_ID` | Limmy's voice. Backend only. The hall effect is added in the browser |
 | `STORAGE_*` | S3-compatible object storage |
 | `MAIL_ENCRYPTION_KEY` | Encrypts stored IMAP passwords. Not the mailbox password |
 

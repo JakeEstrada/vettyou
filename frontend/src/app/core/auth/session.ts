@@ -40,6 +40,11 @@ export class Session {
     this.account.set(account);
   }
 
+  /** The session cookie is gone. */
+  clear(): void {
+    this.account.set(null);
+  }
+
   /** Set before the refresh returns, so the next page never sees the signed-out state. */
   private signedIn(account: Account): void {
     this.account.set(account);
@@ -61,6 +66,9 @@ export function apiUnreachable(error: unknown): boolean {
 }
 
 export function messageOf(error: unknown): string {
+  if (error instanceof HttpErrorResponse && typeof error.error?.code === 'string' && typeof error.error?.message === 'string') {
+    return error.error.message;
+  }
   if (error instanceof HttpErrorResponse && (error.status === 0 || error.status === 502 || error.status === 503 || error.status === 504)) {
     return 'The server is still starting. Wait a moment and try again.';
   }

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.vettyou.ai.AiUsage;
 import com.vettyou.ai.AiUsageService;
+import com.vettyou.auth.AccountDirectory;
 import com.vettyou.common.NotFoundException;
 
 /** Capacity readings for operator accounts listed in configuration. Other accounts get a not-found response. */
@@ -21,10 +22,13 @@ public class OpsController {
 
 	private final AiUsageService usage;
 
-	public OpsController(OpsAccess access, OpsService ops, AiUsageService usage) {
+	private final AccountDirectory directory;
+
+	public OpsController(OpsAccess access, OpsService ops, AiUsageService usage, AccountDirectory directory) {
 		this.access = access;
 		this.ops = ops;
 		this.usage = usage;
+		this.directory = directory;
 	}
 
 	@GetMapping
@@ -41,6 +45,15 @@ public class OpsController {
 			throw new NotFoundException();
 		}
 		return usage.usage();
+	}
+
+	/** Every account on this server. The account id is the tenant id. No password, phone, resume, or mail. */
+	@GetMapping("/accounts")
+	public AccountDirectory.Listing accounts(@AuthenticationPrincipal UserDetails principal) {
+		if (principal == null || !access.allowed(principal.getUsername())) {
+			throw new NotFoundException();
+		}
+		return directory.list();
 	}
 
 }
