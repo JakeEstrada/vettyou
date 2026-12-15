@@ -140,6 +140,9 @@ describe('ResumePage', () => {
     fixture.detectChanges();
 
     const sheet = () => fixture.nativeElement.querySelector('.sheet') as HTMLElement;
+    expect(sheet().querySelector('.mast')).toBeNull();
+    expect(sheet().querySelector('h2')?.textContent).toContain('Ada Lovelace');
+    expect(sheet().textContent).toContain('Professional Experience');
     expect(sheet().textContent).toContain('Shipped the billing screen');
     expect(fixture.nativeElement.querySelector('.start')).toBeNull();
     expect(fixture.nativeElement.querySelector('details.upload summary')?.textContent).toBe('Upload a resume');

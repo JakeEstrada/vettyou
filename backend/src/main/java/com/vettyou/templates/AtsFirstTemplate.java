@@ -62,7 +62,7 @@ public class AtsFirstTemplate {
 
 	private static final float PREVIEW_DPI = 100;
 
-	private static final String SEPARATOR = "  |  ";
+	private static final String SEPARATOR = "  \u00b7  ";
 
 	/** Spacing and dash variants the standard font lacks, written the plain way. They never change what a line says. */
 	private static final Map<Integer, String> PLAIN = Map.of(0x00A0, " ", 0x2007, " ", 0x2009, " ", 0x202F, " ",
@@ -95,13 +95,20 @@ public class AtsFirstTemplate {
 				PDPage target = new PDPage(PAGE);
 				pdf.addPage(target);
 				try (PDPageContentStream stream = new PDPageContentStream(pdf, target)) {
-					stream.setStrokingColor(0.55f, 0.55f, 0.55f);
-					stream.setLineWidth(0.6f);
+					stream.setStrokingColor(0.12f);
+					stream.setNonStrokingColor(0.12f);
+					stream.setLineWidth(0.7f);
 					for (Rule rule : layout.rules) {
 						if (rule.page() == page) {
-							stream.moveTo(MARGIN_X, rule.y());
-							stream.lineTo(MARGIN_X + WIDTH, rule.y());
+							stream.moveTo(rule.x1(), rule.y());
+							stream.lineTo(rule.x2(), rule.y());
 							stream.stroke();
+						}
+					}
+					for (Square square : layout.squares) {
+						if (square.page() == page) {
+							stream.addRect(square.x(), square.y(), square.size(), square.size());
+							stream.fill();
 						}
 					}
 					for (Op op : layout.ops) {
@@ -167,22 +174,26 @@ public class AtsFirstTemplate {
 
 	private Layout layout(ResumeDocument document, Fonts fonts) {
 		Layout layout = new Layout();
-		String name = printable(document.name(), layout, fonts);
+		String name = printable(document.name(), layout, fonts).toUpperCase(Locale.ROOT);
 		for (String piece : name.isEmpty() ? List.<String>of() : wrap(name, fonts.bold, NAME_SIZE, WIDTH)) {
-			layout.text(MARGIN_X, layout.line(NAME_SIZE + 4), fonts.bold, NAME_SIZE, piece);
+			layout.text(center(piece, fonts.bold, NAME_SIZE), layout.line(NAME_SIZE + 4), fonts.bold, NAME_SIZE, piece);
 		}
 		for (String line : contact(document.contact(), layout, fonts)) {
 			for (String piece : wrap(line, fonts.regular, CONTACT_SIZE, WIDTH)) {
-				layout.text(MARGIN_X, layout.line(12), fonts.regular, CONTACT_SIZE, piece);
+				layout.text(center(piece, fonts.regular, CONTACT_SIZE), layout.line(12), fonts.regular, CONTACT_SIZE,
+						piece);
 			}
+		}
+		if (!name.isEmpty() || !document.contact().isEmpty()) {
+			layout.gap(6);
+			layout.rules.add(new Rule(layout.pages - 1, layout.y, MARGIN_X, MARGIN_X + WIDTH));
 		}
 		for (ResumeDocument.Section section : document.sections()) {
 			layout.gap(8);
 			layout.room(14 + 4 + 2 * LEADING);
 			float baseline = layout.line(14);
-			layout.text(MARGIN_X, baseline, fonts.bold, HEADING_SIZE,
-					printable(section.heading().toUpperCase(Locale.ROOT), layout, fonts));
-			layout.rules.add(new Rule(layout.pages - 1, baseline - 3.5f));
+			String heading = printable(section.heading().toUpperCase(Locale.ROOT), layout, fonts);
+			heading(heading, baseline, layout, fonts);
 			layout.gap(4);
 			for (ResumeDocument.Row row : section.rows()) {
 				row(row, layout, fonts);
@@ -192,6 +203,29 @@ public class AtsFirstTemplate {
 			}
 		}
 		return layout;
+	}
+
+	private void heading(String heading, float baseline, Layout layout, Fonts fonts) {
+		float square = 4.5f;
+		float gap = 5f;
+		float textWidth = width(heading, fonts.bold, HEADING_SIZE);
+		float block = textWidth + square + gap;
+		float x = MARGIN_X + Math.max(0, (WIDTH - block) / 2f);
+		layout.squares.add(new Square(layout.pages - 1, x, baseline + HEADING_SIZE * 0.28f - square / 2f, square));
+		layout.text(x + square + gap, baseline, fonts.bold, HEADING_SIZE, heading);
+		float ruleY = baseline + 2.2f;
+		float left = x - 8f;
+		float right = x + block + 8f;
+		if (left > MARGIN_X + 6) {
+			layout.rules.add(new Rule(layout.pages - 1, ruleY, MARGIN_X, left));
+		}
+		if (right < MARGIN_X + WIDTH - 6) {
+			layout.rules.add(new Rule(layout.pages - 1, ruleY, right, MARGIN_X + WIDTH));
+		}
+	}
+
+	private static float center(String text, PDType1Font font, float size) {
+		return MARGIN_X + Math.max(0, (WIDTH - width(text, font, size)) / 2f);
 	}
 
 	private List<String> contact(List<String> items, Layout layout, Fonts fonts) {
@@ -399,7 +433,10 @@ public class AtsFirstTemplate {
 	private record Op(int page, float x, float y, PDType1Font font, float size, String text) {
 	}
 
-	private record Rule(int page, float y) {
+	private record Rule(int page, float y, float x1, float x2) {
+	}
+
+	private record Square(int page, float x, float y, float size) {
 	}
 
 	private static final class Fonts {
@@ -417,6 +454,8 @@ public class AtsFirstTemplate {
 		private final List<Op> ops = new ArrayList<>();
 
 		private final List<Rule> rules = new ArrayList<>();
+
+		private final List<Square> squares = new ArrayList<>();
 
 		private final List<String> fragments = new ArrayList<>();
 

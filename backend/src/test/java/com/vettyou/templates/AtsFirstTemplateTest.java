@@ -33,11 +33,11 @@ class AtsFirstTemplateTest {
 
 		assertThat(rendered.pages()).isEqualTo(1);
 		assertThat(rendered.unprintable()).isEmpty();
-		assertThat(text.lines().findFirst()).hasValue("Ada Lovelace");
+		assertThat(text.lines().findFirst()).hasValue("ADA LOVELACE");
 		assertThat(text).containsSubsequence("ada@example.com", "SKILLS", "Languages:", "Java, Python", "EXPERIENCE",
 				"Developer", "Jan 2023 \u2013 Present", "Acme, London", "Built React screens backed by PostgreSQL",
 				"Mentored two junior developers", "EDUCATION", "B.S. Computer Science", "State University");
-		assertThat(rendered.fragments()).startsWith("Ada Lovelace");
+		assertThat(rendered.fragments()).startsWith("ADA LOVELACE");
 		assertThat(rendered.fragments()).contains("Built React screens backed by PostgreSQL").doesNotContain("\u2022");
 	}
 

@@ -31,6 +31,15 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-15: Built resume is a plain page
+
+Nothing here is committed or pushed. The words on the resume are unchanged. Only the look changed.
+
+- **Page:** The resume you see while building is a white page. The name is centered, the contact line sits under it, and each section title sits between two thin rules. Jobs put the role and the dates on one line. Bullets are ordinary dots. Skills sit in a light box. There is no colored band.
+- **PDF:** The downloaded file uses the same plain layout: centered name, a line under the contact row, and section titles between rules. The name prints in capitals. The saved name is still the one on the profile.
+- **Left alone:** No employers, schools, or contact details were copied into the template. The landing sample stays anonymous.
+- **Checked:** `AtsFirstTemplateTest`, `ReadBackTest`, and `TailoredResumeIntegrationTest` passed. The resume page tests passed (5). A sample page with the same rules was opened in the browser at desktop and phone width.
+
 ### 2026-12-14 (late): Limmy answers faster from this account
 
 Nothing here is committed or pushed.

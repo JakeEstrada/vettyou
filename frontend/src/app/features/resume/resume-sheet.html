@@ -1,26 +1,21 @@
 <article class="sheet">
-  <div class="mast">
-    <header>
-      <h2>{{ model().name || 'Name' }}</h2>
-      @if (model().tagline) {
-        <p class="tagline">{{ model().tagline }}</p>
-      }
-      @if (model().contact.length > 0) {
-        <p class="contact">
-          @for (part of model().contact; track $index) {
-            @if ($index > 0) {
-              <span class="sep" aria-hidden="true"></span>
-            }
-            <span>{{ part }}</span>
+  <header>
+    <h2>{{ model().name || 'Name' }}</h2>
+    @if (model().contact.length > 0) {
+      <p class="contact">
+        @for (part of model().contact; track $index) {
+          @if ($index > 0) {
+            <span class="sep" aria-hidden="true">·</span>
           }
-        </p>
-      }
-    </header>
-  </div>
+          <span>{{ part }}</span>
+        }
+      </p>
+    }
+  </header>
 
   @if (model().jobs.length > 0) {
     <section aria-label="Experience">
-      <h3>Professional Experience</h3>
+      <h3><span>Professional Experience</span></h3>
       @for (job of model().jobs; track $index) {
         <article class="job">
           <div class="row">
@@ -76,51 +71,9 @@
     </section>
   }
 
-  @if (model().schools.length > 0) {
-    <section class="edu" aria-label="Education">
-      <h3>Education</h3>
-      @for (school of model().schools; track $index) {
-        <article class="job">
-          <div class="row">
-            <div>
-              <span class="role">{{ school.title }}</span>
-              @if (school.subtitle) {
-                <span class="dot">·</span>
-                <span class="org">{{ school.subtitle }}</span>
-              }
-            </div>
-            @if (school.dates) {
-              <span class="dates">{{ school.dates }}</span>
-            }
-          </div>
-        </article>
-      }
-    </section>
-  }
-
-  @if (model().skills.length > 0) {
-    <section aria-label="Skills">
-      <h3>Technical Skills</h3>
-      <dl class="skills">
-        @for (row of model().skills; track row.label) {
-          <dt>{{ row.label }}</dt>
-          <dd>
-            @for (part of parts(row.text); track $index) {
-              @if (part.hit) {
-                <mark>{{ part.text }}</mark>
-              } @else {
-                {{ part.text }}
-              }
-            }
-          </dd>
-        }
-      </dl>
-    </section>
-  }
-
   @if (model().projects.length > 0) {
-    <section class="projects" aria-label="Projects">
-      <h3>Projects</h3>
+    <section aria-label="Projects">
+      <h3><span>Projects</span></h3>
       @for (project of model().projects; track $index) {
         <article class="job">
           <div class="row">
@@ -161,4 +114,47 @@
       }
     </section>
   }
+
+  @if (model().schools.length > 0) {
+    <section class="edu" aria-label="Education">
+      <h3><span>Education</span></h3>
+      @for (school of model().schools; track $index) {
+        <article class="job">
+          <div class="row">
+            <div>
+              <span class="role">{{ school.title }}</span>
+              @if (school.subtitle) {
+                <span class="dot">·</span>
+                <span class="org">{{ school.subtitle }}</span>
+              }
+            </div>
+            @if (school.dates) {
+              <span class="dates">{{ school.dates }}</span>
+            }
+          </div>
+        </article>
+      }
+    </section>
+  }
+
+  @if (model().skills.length > 0) {
+    <section aria-label="Skills">
+      <h3><span>Technical Skills</span></h3>
+      <dl class="skills">
+        @for (row of model().skills; track row.label) {
+          <dt>{{ row.label }}</dt>
+          <dd>
+            @for (part of parts(row.text); track $index) {
+              @if (part.hit) {
+                <mark>{{ part.text }}</mark>
+              } @else {
+                {{ part.text }}
+              }
+            }
+          </dd>
+        }
+      </dl>
+    </section>
+  }
+
 </article>

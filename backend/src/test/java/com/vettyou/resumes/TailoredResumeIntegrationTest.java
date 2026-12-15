@@ -204,7 +204,7 @@ class TailoredResumeIntegrationTest {
 			.andExpect(jsonPath("$.requirements[?(@.skill == 'Rust')].status").value("not_shown"))
 			.andExpect(jsonPath("$.workOn[*].requirement", hasItem("Rust")))
 			.andExpect(jsonPath("$.skills[*].shown", hasItems("React", "PostgreSQL")))
-			.andExpect(jsonPath("$.plainText", containsString("Ada Lovelace")))
+			.andExpect(jsonPath("$.plainText", containsString("ADA LOVELACE")))
 			.andExpect(jsonPath("$.highlights[*].text", hasItems(REACT_LINE, MENTOR_LINE)))
 			.andExpect(jsonPath("$.highlights[0].boxes[0].width", notNullValue()))
 			.andExpect(jsonPath("$.plainText", containsString(REACT_LINE)))
@@ -232,7 +232,7 @@ class TailoredResumeIntegrationTest {
 		assertThat(sha256(pdf)).isEqualTo(first.get("pdfSha256").asString());
 		try (PDDocument document = Loader.loadPDF(pdf)) {
 			assertThat(document.getNumberOfPages()).isEqualTo(1);
-			assertThat(new PDFTextStripper().getText(document)).contains("Ada Lovelace", REACT_LINE)
+			assertThat(new PDFTextStripper().getText(document)).contains("ADA LOVELACE", REACT_LINE)
 				.doesNotContain("Rust");
 		}
 		byte[] png = mvc.perform(get(resume + "/preview.png").session(owner))
