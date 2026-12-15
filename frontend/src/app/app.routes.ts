@@ -35,6 +35,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
       },
       {
+        path: 'auth/continue',
+        loadComponent: () => import('./features/auth/continue-page').then((m) => m.ContinuePage),
+      },
+      {
         path: 'resume',
         loadComponent: () => import('./features/resume/resume-page').then((m) => m.ResumePage),
       },

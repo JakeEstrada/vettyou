@@ -20,6 +20,7 @@
 
 .switch button {
   border: 1px solid var(--color-line);
+  border-radius: 999px;
   background: transparent;
   color: var(--color-ink);
   padding: 0.4rem 0.9rem;
@@ -72,6 +73,7 @@
   color: var(--color-ink);
   background: var(--color-field);
   border: 1px solid var(--color-line);
+  border-radius: 12px;
   color-scheme: dark;
   font: inherit;
 }
@@ -112,6 +114,7 @@
   width: 100%;
   text-align: left;
   border: 1px solid var(--color-line);
+  border-radius: 12px;
   background: transparent;
   color: var(--color-ink);
   padding: 0.45rem 0.6rem;
@@ -120,7 +123,7 @@
 }
 
 .recent-list button[aria-current='true'] {
-  border-color: var(--color-copper);
+  border-color: var(--color-amber);
 }
 
 .recent-list span {
@@ -162,7 +165,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-copper);
+  color: var(--color-amber);
   cursor: pointer;
   font: inherit;
 }

@@ -28,6 +28,12 @@ async function logIn() {
   return { http, router, fixture };
 }
 
+function drainProviders(http: HttpTestingController): void {
+  for (const request of http.match('/api/v1/auth/providers')) {
+    request.flush({ providers: [] });
+  }
+}
+
 function flushRecord(http: HttpTestingController, record: { jobs?: unknown[]; applications?: unknown[] }): void {
   http.expectOne('/api/v1/experiences').flush(record.jobs ?? []);
   http.expectOne('/api/v1/projects').flush([]);
@@ -44,6 +50,7 @@ describe('LoginPage', () => {
     await fixture.whenStable();
 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    drainProviders(http);
     http.verify();
   });
 
@@ -53,6 +60,7 @@ describe('LoginPage', () => {
     await fixture.whenStable();
 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/resume');
+    drainProviders(http);
     http.verify();
   });
 
@@ -65,6 +73,7 @@ describe('LoginPage', () => {
     await fixture.whenStable();
 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/');
+    drainProviders(http);
     http.verify();
   });
 });

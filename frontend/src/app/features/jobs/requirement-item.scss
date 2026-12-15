@@ -22,21 +22,22 @@ summary {
   flex-shrink: 0;
   padding: 0.05rem 0.5rem;
   border: 1px solid var(--color-line);
+  border-radius: 999px;
   font-size: 0.8rem;
 }
 
 summary .status.direct,
 .status.met {
-  border-color: var(--color-copper);
-  background: var(--color-copper);
+  border-color: var(--color-amber);
+  background: var(--color-amber);
   color: #121418;
 }
 
 .status.partial,
 .status.direct,
 .status.transferable {
-  border-color: var(--color-copper);
-  color: var(--color-copper);
+  border-color: var(--color-amber);
+  color: var(--color-amber);
 }
 
 .status.unconfirmed,
@@ -95,7 +96,7 @@ p {
 blockquote {
   margin: 0.25rem 0 0;
   padding-left: 0.75rem;
-  border-left: 2px solid var(--color-copper);
+  border-left: 2px solid var(--color-amber);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }

@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 
 import { Session } from '../../core/auth/session';
 import { applyServerErrors, credentialsForm } from './credentials-form';
+import { SocialSignIn } from './social-sign-in';
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SocialSignIn],
   templateUrl: './register-page.html',
 })
 export class RegisterPage {

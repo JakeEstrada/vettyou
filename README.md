@@ -205,7 +205,10 @@ See `.env.example`. Never commit real values.
 | --- | --- |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | Local database |
 | `SPRING_DATASOURCE_URL` | JDBC URL for the backend |
-| `APP_FRONTEND_ORIGIN` | Allowed CORS origin |
+| `APP_FRONTEND_ORIGIN` | Site origin for provider sign-in redirects. Local default `http://localhost:4200`. Production `https://www.vettyou.com` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google sign-in. Both required, or the button stays a "not set up" redirect |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | GitHub sign-in. Same rule |
+| `LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` | LinkedIn sign-in. Same rule |
 | `AI_PROVIDER` / `AI_API_KEY` | LLM provider (backend only) |
 | `STORAGE_*` | S3-compatible object storage |
 | `MAIL_ENCRYPTION_KEY` | Encrypts stored IMAP passwords. Not the mailbox password |

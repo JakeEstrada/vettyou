@@ -1,0 +1,9 @@
+@if (providers().length) {
+  <div class="social">
+    <p class="or">or</p>
+    @for (provider of providers(); track provider) {
+      <a class="btn ghost" [href]="'/api/v1/auth/social/' + provider">Continue with {{ label(provider) }}</a>
+    }
+    <p class="note">Uses the verified email from that provider.</p>
+  </div>
+}

@@ -1,15 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap } from 'rxjs';
 
 import { Session } from '../../core/auth/session';
 import { StartPage } from '../../core/auth/start-page';
 import { applyServerErrors, credentialsForm } from './credentials-form';
+import { socialErrorMessage } from './social-error';
+import { SocialSignIn } from './social-sign-in';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, SocialSignIn],
   templateUrl: './login-page.html',
 })
 export class LoginPage {
@@ -22,6 +24,8 @@ export class LoginPage {
   readonly form = credentialsForm();
 
   readonly formError = signal('');
+
+  readonly socialError = socialErrorMessage(inject(ActivatedRoute).snapshot.queryParamMap.get('error'));
 
   submit(): void {
     this.formError.set('');

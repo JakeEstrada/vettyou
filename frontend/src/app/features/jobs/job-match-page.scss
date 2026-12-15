@@ -22,6 +22,7 @@
   margin: 0;
   padding: var(--space-3);
   border: 1px solid var(--color-line);
+  border-radius: 18px;
 }
 
 .pdf-pane {
@@ -46,7 +47,7 @@
   font-size: 3.5rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: var(--color-copper);
+  color: var(--color-amber);
 }
 
 .out-of {
@@ -107,7 +108,7 @@
 .bar span {
   display: block;
   height: 100%;
-  background: var(--color-copper);
+  background: var(--color-amber);
 }
 
 .formula {
@@ -154,7 +155,7 @@
   max-width: 32rem;
   margin: var(--space-2) auto 0;
   padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--color-copper);
+  border: 1px dashed var(--color-amber);
   font-size: 0.9rem;
 }
 
@@ -171,6 +172,7 @@
 .chips li {
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--color-line);
+  border-radius: 999px;
   font-size: 0.9rem;
 }
 
@@ -184,7 +186,7 @@
   border: 0;
   background: none;
   padding: 0 0 0 0.25rem;
-  color: var(--color-copper);
+  color: var(--color-amber);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;

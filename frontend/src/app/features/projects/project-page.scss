@@ -66,7 +66,7 @@
 }
 
 .bullets li.approved::before {
-  color: var(--color-copper);
+  color: var(--color-amber);
 }
 
 .bullets li.rejected .text {
@@ -94,7 +94,7 @@
 }
 
 .state {
-  color: var(--color-copper);
+  color: var(--color-amber);
   font-size: 0.85rem;
 }
 
@@ -131,6 +131,7 @@ textarea.readme {
 .claim {
   padding: var(--space-2);
   border: 1px solid var(--color-line);
+  border-radius: 14px;
 }
 
 .claim-head {
@@ -143,7 +144,7 @@ textarea.readme {
 blockquote {
   margin: 0.6rem 0 0.25rem;
   padding-left: 0.75rem;
-  border-left: 2px solid var(--color-copper);
+  border-left: 2px solid var(--color-amber);
   color: var(--color-ink);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
@@ -178,6 +179,7 @@ h3 {
 .chips li {
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--color-line);
+  border-radius: 999px;
   font-size: 0.9rem;
 }
 
@@ -194,7 +196,7 @@ h3 {
   border: 0;
   background: none;
   padding: 0 0 0 0.35rem;
-  color: var(--color-copper);
+  color: var(--color-amber);
   font: inherit;
   font-size: 0.8rem;
   text-decoration: underline;

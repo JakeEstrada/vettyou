@@ -1,0 +1,21 @@
+.social {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 22rem;
+  margin: 1rem auto 0;
+}
+
+.social a {
+  width: 100%;
+}
+
+.or,
+.note {
+  margin: 0;
+  text-align: center;
+  color: var(--color-muted);
+}
+
+.note {
+  font-size: 0.85rem;
+}

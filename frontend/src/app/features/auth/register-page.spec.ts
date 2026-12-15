@@ -29,6 +29,9 @@ describe('RegisterPage', () => {
     await fixture.whenStable();
 
     expect(router.navigateByUrl).toHaveBeenCalledWith('/resume');
+    for (const request of http.match('/api/v1/auth/providers')) {
+      request.flush({ providers: [] });
+    }
     http.verify();
   });
 });

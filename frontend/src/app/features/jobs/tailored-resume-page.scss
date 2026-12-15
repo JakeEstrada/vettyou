@@ -28,6 +28,7 @@
   color: var(--color-ink);
   background: var(--color-field);
   border: 1px solid var(--color-line);
+  border-radius: 12px;
   font: inherit;
   color-scheme: dark;
 }
@@ -36,7 +37,7 @@
   max-width: 32rem;
   margin: var(--space-2) auto 0;
   padding: 0.5rem 0.75rem;
-  border: 1px dashed var(--color-copper);
+  border: 1px dashed var(--color-amber);
   font-size: 0.9rem;
 }
 
@@ -62,6 +63,7 @@
   margin: 0;
   padding: var(--space-3);
   border: 1px solid var(--color-line);
+  border-radius: 18px;
   text-align: center;
 }
 
@@ -83,7 +85,7 @@
   font-size: 3.5rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-  color: var(--color-copper);
+  color: var(--color-amber);
 }
 
 .out-of {
@@ -144,7 +146,7 @@
 .bar span {
   display: block;
   height: 100%;
-  background: var(--color-copper);
+  background: var(--color-amber);
 }
 
 .formula {
@@ -179,7 +181,7 @@
 }
 
 .read-checks .mark {
-  color: var(--color-copper);
+  color: var(--color-amber);
 }
 
 .read-checks .failed .mark {
@@ -247,6 +249,7 @@
 .chips li {
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--color-line);
+  border-radius: 999px;
   font-size: 0.9rem;
 }
 

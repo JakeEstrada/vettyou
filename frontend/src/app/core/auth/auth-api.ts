@@ -12,6 +12,10 @@ export interface Credentials {
   password: string;
 }
 
+export interface AuthProviders {
+  providers: string[];
+}
+
 export interface ApiErrorBody {
   status: number;
   code: string;
@@ -37,5 +41,9 @@ export class AuthApi {
 
   logout(): Observable<void> {
     return this.http.post<void>('/api/v1/auth/logout', {});
+  }
+
+  providers(): Observable<AuthProviders> {
+    return this.http.get<AuthProviders>('/api/v1/auth/providers');
   }
 }

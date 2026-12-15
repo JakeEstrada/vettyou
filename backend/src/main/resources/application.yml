@@ -50,6 +50,14 @@ springdoc:
     enabled: false
 
 vettyou:
+  auth:
+    frontend-origin: ${APP_FRONTEND_ORIGIN:http://localhost:4200}
+    google-client-id: ${GOOGLE_CLIENT_ID:}
+    google-client-secret: ${GOOGLE_CLIENT_SECRET:}
+    github-client-id: ${GITHUB_CLIENT_ID:}
+    github-client-secret: ${GITHUB_CLIENT_SECRET:}
+    linkedin-client-id: ${LINKEDIN_CLIENT_ID:}
+    linkedin-client-secret: ${LINKEDIN_CLIENT_SECRET:}
   ai:
     api-key: ${OPENAI_API_KEY:${AI_API_KEY:}}
     model: ${AI_MODEL:}
@@ -107,6 +115,14 @@ spring:
 server:
   shutdown: immediate
 vettyou:
+  auth:
+    frontend-origin: http://localhost:4200
+    google-client-id: ""
+    google-client-secret: ""
+    github-client-id: ""
+    github-client-secret: ""
+    linkedin-client-id: ""
+    linkedin-client-secret: ""
   ai:
     api-key: ""
     model: ""

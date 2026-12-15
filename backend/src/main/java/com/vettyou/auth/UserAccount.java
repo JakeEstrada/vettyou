@@ -19,7 +19,7 @@ public class UserAccount {
 	@Column(nullable = false, unique = true)
 	private String email;
 
-	@Column(name = "password_hash", nullable = false)
+	@Column(name = "password_hash")
 	private String passwordHash;
 
 	@Column(name = "created_at", nullable = false)
@@ -35,6 +35,12 @@ public class UserAccount {
 		UserAccount account = new UserAccount();
 		account.email = email;
 		account.passwordHash = passwordHash;
+		return account;
+	}
+
+	public static UserAccount createExternal(String email) {
+		UserAccount account = new UserAccount();
+		account.email = email;
 		return account;
 	}
 

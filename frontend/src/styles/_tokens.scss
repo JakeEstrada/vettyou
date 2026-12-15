@@ -1,12 +1,14 @@
 :root {
   --color-petrol: #183e45;
-  --color-copper: #c48962;
-  --color-bg: #14161c;
+  --color-amber: #f2c27b;
+  --color-lime: #d6f25c;
+  --color-bg: #050505;
   --color-rail: #0c0e12;
-  --color-line: #2a2e36;
-  --color-ink: #f3f4f6;
-  --color-muted: #9aa1ab;
-  --color-field: #0e1014;
+  --color-card: #101010;
+  --color-line: #2a2a2a;
+  --color-ink: #f5f5f5;
+  --color-muted: #a3a3a3;
+  --color-field: #121317;
   --color-danger: #e07a6a;
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -31,12 +33,13 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-copper);
+  outline: 2px solid var(--color-lime);
   outline-offset: 3px;
 }
 
 a {
-  color: var(--color-copper);
+  color: var(--color-lime);
+  text-underline-offset: 0.18em;
 }
 
 .page {
@@ -45,17 +48,12 @@ a {
 }
 
 .page h1 {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 0.8rem;
   text-align: center;
-  font-size: 2.25rem;
-  font-weight: 560;
-  letter-spacing: -0.03em;
-}
-
-@media (max-width: 720px) {
-  .page h1 {
-    font-size: 1.75rem;
-  }
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 520;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
 .lede {
@@ -85,11 +83,27 @@ a {
 .form textarea,
 .form select {
   width: 100%;
-  padding: 0.7rem 0.75rem;
+  padding: 0.75rem 0.9rem;
   color: var(--color-ink);
   background: var(--color-field);
   border: 1px solid var(--color-line);
+  border-radius: 12px;
+  font: inherit;
   color-scheme: dark;
+}
+
+.form input:focus,
+.form textarea:focus,
+.form select:focus {
+  border-color: var(--color-lime);
+  outline: none;
+}
+
+.form input[type='radio'],
+.form input[type='checkbox'] {
+  width: auto;
+  padding: 0;
+  accent-color: var(--color-lime);
 }
 
 .form textarea {
@@ -97,34 +111,56 @@ a {
   resize: vertical;
 }
 
+.form fieldset {
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 0.7rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid #343434;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
 .form button,
-.page .action {
-  border: 0;
-  background: #f3f4f6;
-  color: #121418;
-  padding: 0.75rem 1rem;
+.page .action,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-lime);
+  border-radius: 999px;
+  background: var(--color-lime);
+  color: #111;
+  padding: 0.65rem 1.15rem;
+  font: inherit;
+  font-weight: 650;
   text-decoration: none;
   cursor: pointer;
 }
 
-.btn {
-  border: 0;
-  background: #f3f4f6;
-  color: #121418;
-  padding: 0.6rem 0.9rem;
-  cursor: pointer;
-  font: inherit;
-}
-
 .btn.ghost {
-  border: 1px solid var(--color-line);
+  border-color: #343434;
   background: transparent;
   color: var(--color-ink);
+  font-weight: 500;
+}
+
+.btn.ghost:hover {
+  border-color: #5a5a5a;
 }
 
 .btn.danger {
-  background: var(--color-danger);
-  color: #121418;
+  border-color: #e8a397;
+  background: #e8a397;
+  color: #111;
 }
 
 .btn:disabled {
@@ -133,7 +169,7 @@ a {
 }
 
 .btn.small {
-  padding: 0.35rem 0.7rem;
+  padding: 0.3rem 0.75rem;
   font-size: 0.85rem;
 }
 
@@ -146,24 +182,26 @@ a {
   list-style: none;
 }
 
-.list .btn {
+.list a.btn {
   display: block;
   width: 100%;
+  border-radius: 14px;
   text-decoration: none;
   text-align: left;
 }
 
 .tag {
   display: inline-block;
-  padding: 0.05rem 0.45rem;
+  padding: 0.05rem 0.5rem;
   border: 1px solid var(--color-line);
+  border-radius: 999px;
   color: var(--color-muted);
   font-size: 0.75rem;
 }
 
 .tag.warn {
-  border-color: var(--color-copper);
-  color: var(--color-copper);
+  border-color: var(--color-amber);
+  color: var(--color-amber);
 }
 
 .section {
@@ -173,8 +211,9 @@ a {
 
 .section > h2 {
   margin: 0 0 var(--space-1);
-  font-size: 1.1rem;
-  font-weight: 560;
+  font-size: 1.3rem;
+  font-weight: 520;
+  letter-spacing: -0.02em;
 }
 
 .field-error,

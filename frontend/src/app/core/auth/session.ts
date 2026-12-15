@@ -35,6 +35,11 @@ export class Session {
     return this.api.logout().pipe(tap(() => this.account.set(null)));
   }
 
+  /** The browser came back from a provider with a session cookie already set. */
+  adopt(account: Account): void {
+    this.account.set(account);
+  }
+
   /** Set before the refresh returns, so the next page never sees the signed-out state. */
   private signedIn(account: Account): void {
     this.account.set(account);

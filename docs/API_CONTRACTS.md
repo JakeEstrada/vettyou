@@ -59,9 +59,11 @@ Session cookie. The browser also gets an `XSRF-TOKEN` cookie and sends it back a
 | POST | `/api/v1/auth/register` | public | `201` `{ "id", "email" }` and a session. `409 EMAIL_TAKEN` if the email exists. `422` for a bad email or a password outside 8–72 characters. |
 | POST | `/api/v1/auth/login` | public | `200` `{ "id", "email" }` and a session. `401 UNAUTHENTICATED` with message “Email or password is incorrect”. |
 | POST | `/api/v1/auth/logout` | public | `204`. Clears the session. |
+| GET | `/api/v1/auth/providers` | public | `200` `{ "providers": ["google", "github", "linkedin"] }`. Only providers with both a client id and a secret are listed. |
+| GET | `/api/v1/auth/social/{provider}` | public | Browser navigation. `302` to that provider, or to `{APP_FRONTEND_ORIGIN}/login?error=unavailable` when it is not configured. `provider` is `google`, `github`, or `linkedin`. |
 | GET | `/api/v1/me` | session | `200` `{ "id", "email" }` for the signed-in account only. `401 UNAUTHENTICATED` when there is no session. |
 
-Emails are stored lowercase. The response never includes the password hash.
+Emails are stored lowercase. The response never includes the password hash. A provider sign-in stores the provider account id and can leave the password empty. Password login then stays refused. The provider access token is not stored. After the provider redirects back, the browser is sent to `/auth/continue`, which opens the resume upload for an empty account and the dashboard otherwise. A missing verified email redirects to `/login?error=email` and creates no account. Cancelling at the provider redirects to `/login?error=denied`.
 
 ### Resume import
 

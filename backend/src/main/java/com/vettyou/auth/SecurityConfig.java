@@ -39,7 +39,9 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, ApiErrorHttpWriter errors) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, ApiErrorHttpWriter errors,
+			SocialSignInSuccessHandler socialSuccess, SocialSignInFailureHandler socialFailure,
+			GitHubOAuth2UserService gitHubUsers, DiscardingAuthorizedClientRepository authorizedClients) throws Exception {
 		http.csrf(csrf -> csrf.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
 			.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
 			.addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
@@ -48,8 +50,16 @@ public class SecurityConfig {
 				.permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/logout")
 				.permitAll()
+				.requestMatchers(HttpMethod.GET, "/api/v1/auth/providers", "/api/v1/auth/social/**", "/api/v1/auth/oauth/**")
+				.permitAll()
 				.anyRequest()
 				.authenticated())
+			.oauth2Login(oauth -> oauth.authorizationEndpoint(endpoint -> endpoint.baseUri("/api/v1/auth/oauth"))
+				.redirectionEndpoint(endpoint -> endpoint.baseUri("/api/v1/auth/oauth/callback"))
+				.userInfoEndpoint(info -> info.userService(gitHubUsers))
+				.authorizedClientRepository(authorizedClients)
+				.successHandler(socialSuccess)
+				.failureHandler(socialFailure))
 			.exceptionHandling(handling -> handling
 				.authenticationEntryPoint((request, response, authException) -> errors.write(response, 401,
 						"UNAUTHENTICATED", "Authentication is required"))

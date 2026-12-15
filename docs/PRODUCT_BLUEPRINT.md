@@ -370,7 +370,7 @@ The application list supports search, filters, sorting, kanban/list views option
 
 A `No reply` label should be user-configurable or manually applied after a defined waiting period; elapsed time is not proof of rejection.
 
-**Built: the dashboard.** Signed-in navigation is Home, Resume, ATS global, How it works, and Meet Limmy. Signed out, it is How it works, Meet Limmy, Log in, and Create an account; on a phone the first three fold behind a Menu button. How it works (`/how-it-works`) walks through six steps, from the master resume to the dashboard, and marks Limmy's conversation as coming next (section 10A). Home is the dashboard. It holds, in order: the lines waiting for approval (shown only when some are), the application totals and charts, the applications board, Email (connect, read, confirm), and the person's own added record. The old `/applications`, `/mailbox`, `/review`, and `/knowledge` URLs redirect to it. Learning is linked from the dashboard. Capacity is linked from Account, only for accounts the server lets read it.
+**Built: the dashboard.** Sign-in is the account email and password, or Google, GitHub, or LinkedIn. A provider sign-in uses only that provider's account id and a verified email. It does not read a profile, contacts, or mailbox, and it does not keep the provider token. The same verified email joins the existing account. A new account still opens the resume upload. Signed-in navigation is Home, Resume, ATS global, How it works, and Meet Limmy. Signed out, it is How it works, Meet Limmy, Log in, and Create an account; on a phone the first three fold behind a Menu button. How it works (`/how-it-works`) walks through six steps, from the master resume to the dashboard, and marks Limmy's conversation as coming next (section 10A). Home is the dashboard. It holds, in order: the lines waiting for approval (shown only when some are), the application totals and charts, the applications board, Email (connect, read, confirm), and the person's own added record. The old `/applications`, `/mailbox`, `/review`, and `/knowledge` URLs redirect to it. Learning is linked from the dashboard. Capacity is linked from Account, only for accounts the server lets read it.
 
 **Built: the job card.** The detail view is a pop-up card over the applications board on the dashboard, addressable as `/?card=<id>`. An old `/applications?card=<id>` link still opens it.
 
@@ -448,6 +448,7 @@ Use migrations to implement these tables with UUID PKs, `user_id` scoping, creat
 | Table | Main purpose |
 | --- | --- |
 | `users` | Accounts, auth identities, settings |
+| `user_identities` | Google, GitHub, or LinkedIn account id for sign-in. No provider token |
 | `profiles` | Contact/profile fields and preferences |
 | `work_experiences` | Exact titles/dates and original text |
 | `educations` | Schools/degrees/credentials |

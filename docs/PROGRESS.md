@@ -31,6 +31,57 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-14 (late night): Sign in with Google, GitHub, or LinkedIn
+
+Nothing here is committed or pushed. V26 is not on Neon until the API next starts against that database.
+
+- **Decision:** ADR 0013. A provider sign-in is another way into the same server session. It keeps the provider account id and a verified email. It does not keep the access token, and it does not copy a name, profile, contacts, or mailbox.
+- **Behavior:**
+  - Log in and Create account show Continue with Google, GitHub, and LinkedIn.
+  - A provider with both a client id and a secret is the one that can finish. The others send the browser back to Log in with "That sign-in is not set up yet."
+  - A known provider account id returns to that Vettyou account. A new verified email joins the password account with the same address, or opens an account with no password.
+  - A missing or unverified email creates nothing.
+  - Afterward `/auth/continue` opens the resume upload when the account is empty, and the dashboard when it already has a record.
+  - The callback stays under `/api`, so the existing Vercel proxy reaches the API. `APP_FRONTEND_ORIGIN` has to be the exact origin in the browser bar.
+- **Schema:** V26 lets `users.password_hash` be empty and adds `user_identities`.
+- **Tests run / results:**
+  - `SocialRegistrationsTest`, `GitHubVerifiedEmailTest`, and `AuthIntegrationTest` passed. The integration test covers a new provider account, joining a password account, a refused unverified email, password login refused for a provider-only account, and nurse vs welder sessions.
+  - 120 frontend tests passed. `ng build` still has only the existing `scores-page.scss` budget warning (4.70 kB).
+  - Headless Chrome on the local app: Log in, Create account, and the verified-email error. The three buttons are there.
+- **Not checked:** a real Google, GitHub, or LinkedIn round trip. Those client ids and secrets are not set. A real phone.
+- **Next step:** Put the three apps' client ids and secrets in `.env` (and on Render, with `APP_FRONTEND_ORIGIN=https://www.vettyou.com`). Register each callback URL. Then try one provider with a synthetic account. The embedding slice is still later.
+
+### 2026-12-14 (late night): The signed-in app matches the landing design
+
+Nothing here is committed or pushed. Styles only. No behavior, copy, or data changes.
+
+- **Shared look** (`styles/_tokens.scss`):
+  - The landing's near-black background and lime (`--color-lime`) are now app-wide.
+  - Panels use `--color-card`. Links and focus rings are lime.
+  - Page titles are large and light, like the landing headline.
+  - Buttons are pills: lime for the main action, outlined (`.btn.ghost`) for the rest.
+  - Fields, fieldsets, and the file picker's button have rounded corners.
+  - Only link rows in lists (`.list a.btn`) stretch full width, so Delete buttons beside them stay small.
+- **Accent colors:**
+  - The copper accent is now the landing's amber (`--color-amber`, `#f2c27b`), renamed in every stylesheet.
+  - ATS global uses lime for 75 and above, amber where a hard requirement is open, and coral under 75.
+- **Signed-in rail:** quieter links with a soft rounded highlight on the current tab. Account and Sign out are outlined pills.
+- **Panels:**
+  - The dashboard's waiting list, tiles, charts, Applications board, Email, and Your record now sit in rounded cards like the How it works steps.
+  - The board's columns can shrink to 13rem, so all four fit across inside the dashboard card.
+  - ATS global's job list, chart, and tips use the same cards. The selected job gets a lime border.
+- **Rounded corners elsewhere:** score boxes, chips, status tags, notes, selects, and textareas on job match, tailored resume, package, report, tailor, project, resume, and skills pages. The resume sheet itself is unchanged.
+- **Tests run / results:**
+  - 114 frontend tests pass.
+  - `ng build` is clean apart from the existing `scores-page.scss` budget warning, now 4.70 kB (was 4.66 kB).
+- **Headless Chrome against the local stand-in:**
+  - Signed in: dashboard, Job match, a job's match page, ATS global, Skills to learn, and Account.
+  - Signed out: Log in, Create an account, the landing preview, and How it works at 390px and 360px. None scroll sideways.
+- **Not checked:**
+  - The package, tailored resume, report, tailor, project, and resume pages with real data. The stand-in does not serve them.
+  - A real phone.
+- **Next step:** unchanged. ADR 0013 and V26.
+
 ### 2026-12-14 (late night): How it works
 
 Nothing here is committed or pushed.
@@ -49,6 +100,7 @@ Nothing here is committed or pushed.
   - Step 5 now says what tracking replies gives you: which jobs moved you forward, which rejected you, and which companies have not replied.
   - New step 6, "Your dashboard shows where you are valued": sends per week, the Vettyou estimate of each resume when sent, and moving forward, rejected, and no reply yet. Its picture uses the landing sample's 22 applications.
   - The real jobs form's button still says "Generate Application Package", not "Create new job".
+- **Fixed: unreadable Create an account button.** The signed-out header's lime button had near-white text (`#f4f4f4`) on every page. Angular's scoped styles made the header link rule outrank `.pill`, and this was already in production. The rule is now `nav a.pill`, and headless Chrome reads `#111` on lime on `/`, `/how-it-works`, and `/register`.
 - **Navigation:**
   - How it works is in the signed-out header and the signed-in rail (now five tabs).
   - On phones (560px and under), the signed-out header keeps the brand and Create an account, and folds How it works, Meet Limmy, and Log in behind a Menu button. Menu closes on navigation and on Escape, which returns focus to it.
