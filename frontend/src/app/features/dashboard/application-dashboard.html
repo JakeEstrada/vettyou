@@ -1,0 +1,108 @@
+@if (sent().length === 0) {
+  <p class="empty">No sent applications yet. An application shows here once a confirmed email moves it past draft.</p>
+} @else {
+  <div class="dash">
+    <ul class="tiles" aria-label="Totals">
+      <li>
+        <span class="name">Applications sent</span>
+        <strong>{{ sent().length }}</strong>
+        <span class="sub">{{ window() }}</span>
+      </li>
+      <li>
+        <span class="name">Heard back</span>
+        <strong>{{ heard() }}</strong>
+        <span class="sub">of {{ sent().length }} sent · {{ waiting() }} still waiting</span>
+      </li>
+      <li>
+        <span class="name">Moving forward</span>
+        <strong class="forward">{{ forward().length }}</strong>
+        <span class="sub">{{ stages() }}</span>
+      </li>
+      <li>
+        <span class="name">Median Vettyou estimate</span>
+        <strong>{{ medianEstimate() ?? '—' }}</strong>
+        <span class="sub">of the resumes you sent</span>
+      </li>
+    </ul>
+
+    <p class="legend">
+      @for (key of tones(); track key.tone) {
+        <span><i [attr.data-tone]="key.tone"></i>{{ key.label }}</span>
+      }
+    </p>
+
+    <div class="charts">
+      <section class="panel" aria-labelledby="dash-sent-heading">
+        <h3 id="dash-sent-heading">Applications sent</h3>
+        <p class="sub">Per week, colored by where each one stands now</p>
+        <app-sent-chart [weeks]="weeks()" />
+      </section>
+      <section class="panel" aria-labelledby="dash-estimate-heading">
+        <h3 id="dash-estimate-heading">Vettyou estimate when sent</h3>
+        <p class="sub">One point per application, out of 100</p>
+        @if (scored().length) {
+          <app-estimate-chart [points]="scored()" />
+        } @else {
+          <p class="empty">No estimates yet.</p>
+        }
+      </section>
+    </div>
+
+    <div class="lower">
+      <section class="panel" aria-labelledby="dash-standing-heading">
+        <h3 id="dash-standing-heading">Where they stand</h3>
+        <ul class="standing">
+          @for (row of standing(); track row.status) {
+            <li>
+              <span>{{ row.label }}</span>
+              <span class="track" aria-hidden="true">
+                <i [attr.data-tone]="row.tone" [style.width.%]="(100 * row.count) / sent().length"></i>
+              </span>
+              <strong>{{ row.count }}</strong>
+            </li>
+          }
+        </ul>
+      </section>
+      <section class="panel" aria-labelledby="dash-forward-heading">
+        <h3 id="dash-forward-heading" class="forward">
+          Moving you forward <span>{{ forward().length }}</span>
+        </h3>
+        <ng-container *ngTemplateOutlet="list; context: { $implicit: forwardRows() }" />
+      </section>
+      <section class="panel" aria-labelledby="dash-rejected-heading">
+        <h3 id="dash-rejected-heading" class="rejected">
+          Rejected <span>{{ rejected().length }}</span>
+        </h3>
+        <ng-container *ngTemplateOutlet="list; context: { $implicit: rejectedRows() }" />
+      </section>
+    </div>
+
+    <p class="note">
+      {{ summary() }} Each estimate is the Vettyou estimate of the resume you sent. It is not an employer ATS score and
+      not your odds of hearing back.
+    </p>
+  </div>
+}
+
+<ng-template #list let-rows>
+  @if (rows.shown.length === 0) {
+    <p class="empty">None yet.</p>
+  } @else {
+    <ul class="rows">
+      @for (row of rows.shown; track row.id) {
+        <li>
+          @if (links()) {
+            <a class="title" routerLink="/applications" [queryParams]="{ card: row.id }">{{ row.title }}</a>
+          } @else {
+            <span class="title">{{ row.title }}</span>
+          }
+          <span class="meta">{{ row.meta }}</span>
+          <span class="num">{{ row.estimate }}</span>
+        </li>
+      }
+    </ul>
+    @if (rows.more) {
+      <p class="more">and {{ rows.more }} more</p>
+    }
+  }
+</ng-template>

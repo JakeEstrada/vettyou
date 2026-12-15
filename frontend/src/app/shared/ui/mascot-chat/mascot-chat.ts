@@ -14,7 +14,7 @@ const MAX_QUESTION = 300;
   selector: 'app-mascot-chat',
   imports: [ReactiveFormsModule],
   templateUrl: './mascot-chat.html',
-  styleUrl: './mascot-chat.scss',
+  styleUrls: ['./mascot-figure.scss', './mascot-chat.scss'],
   host: {
     '(document:keydown.escape)': 'close()',
   },

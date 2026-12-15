@@ -1,0 +1,49 @@
+<div class="cols">
+  <section>
+    <p class="h" role="heading" [attr.aria-level]="level()">Recent activity</p>
+    @if (activity().length === 0) {
+      <p class="empty">Nothing yet. Replies you confirm on Email show here.</p>
+    } @else {
+      <ol class="activity">
+        @for (entry of activity(); track entry.id) {
+          <li>
+            <span class="when">{{ day(entry.at) }}</span>
+            <span class="what" [attr.data-tone]="entry.tone">{{ entry.label }}</span>
+            @if (entry.note) {
+              <span class="note">{{ entry.note }}</span>
+            }
+            @if (entry.from) {
+              <span class="from">{{ entry.from }}</span>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  <section>
+    <p class="h" role="heading" [attr.aria-level]="level()">On file</p>
+    <dl class="file">
+      <div>
+        <dt>Job posting</dt>
+        <dd>{{ postingLine() }}</dd>
+      </div>
+      <div>
+        <dt>Tailored resume</dt>
+        <dd>{{ resumeLine() }}</dd>
+      </div>
+      <div>
+        <dt>Cover letter</dt>
+        <dd>{{ view().application.coverLetterId ? 'On file' : 'None' }}</dd>
+      </div>
+      <div>
+        <dt>Emails</dt>
+        <dd>{{ mailLine() }}</dd>
+      </div>
+    </dl>
+    @if (view().application.notes) {
+      <p class="h notes-h" role="heading" [attr.aria-level]="level()">Your notes</p>
+      <p class="notes">{{ view().application.notes }}</p>
+    }
+  </section>
+</div>

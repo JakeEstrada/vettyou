@@ -1,9 +1,4 @@
-// The wave arm turns around the cuff and the head around the neck; mascot_layers.py prints these canvas percentages.
-$wave-pivot: 75.4% 62%;
-$head-pivot: 53.4% 57.5%;
 $lime: #d6f25c;
-// Half of one up-and-down cycle; the idle animations play alternate.
-$float: 1.6s;
 
 :host {
   position: fixed;
@@ -21,121 +16,6 @@ $float: 1.6s;
 
   > * {
     pointer-events: auto;
-  }
-}
-
-.mascot {
-  position: relative;
-  display: block;
-  width: 5.5rem;
-  height: 9.4rem;
-  padding: 0;
-  border: 0;
-  border-radius: 1rem;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-}
-
-// Hover is decided by the button's fixed box, never by the moving layers, so motion cannot toggle it.
-.figure {
-  position: absolute;
-  inset: 0 0 0.5rem;
-  pointer-events: none;
-  animation: float $float ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.3)) drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
-
-  * {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-}
-
-.head,
-.head img {
-  transform-origin: $head-pivot;
-}
-
-.head {
-  transition: transform 0.45s;
-
-  img {
-    animation: sway 2.3s ease-in-out infinite alternate;
-  }
-}
-
-.arm-rest {
-  transition: opacity 0.12s;
-}
-
-.arm-raise,
-.arm-wave {
-  transform-origin: $wave-pivot;
-}
-
-.arm-raise {
-  opacity: 0;
-  transform: rotate(90deg);
-  transition:
-    transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
-    opacity 0.12s;
-}
-
-.mascot:is(:hover, :focus-visible) {
-  .head {
-    transform: rotate(-3deg);
-  }
-
-  .arm-rest {
-    opacity: 0;
-  }
-
-  .arm-raise {
-    opacity: 1;
-    transform: rotate(0);
-  }
-
-  .arm-wave {
-    animation: wave 1s ease-in-out 0.35s;
-  }
-}
-
-.glow {
-  position: absolute;
-  left: 46%;
-  bottom: 0.1rem;
-  width: 3.4rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: rgb(214 242 92 / 0.22);
-  filter: blur(3px);
-  transform: translateX(-50%);
-  animation: glow $float ease-in-out infinite alternate;
-}
-
-// The outer box stays still and covers the float travel, so the bubble's hover area never moves.
-.bubble {
-  position: absolute;
-  top: 0;
-  right: 82%;
-  padding-top: 0.4rem;
-
-  span {
-    display: block;
-    width: max-content;
-    max-width: 10.5rem;
-    padding: 0.45rem 0.7rem;
-    border-radius: 0.9rem 0.9rem 0.2rem 0.9rem;
-    background: #f3f4f6;
-    color: #121418;
-    font-size: 0.8rem;
-    font-weight: 600;
-    line-height: 1.3;
-    text-align: left;
-    box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
-    animation: float $float ease-in-out infinite alternate;
   }
 }
 
@@ -258,69 +138,10 @@ form {
   }
 }
 
-@keyframes float {
-  to {
-    transform: translateY(-0.4rem);
-  }
-}
-
-@keyframes glow {
-  to {
-    transform: translateX(-50%) scale(0.8);
-    opacity: 0.6;
-  }
-}
-
-@keyframes wave {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-
-  20% {
-    transform: rotate(-14deg);
-  }
-
-  45% {
-    transform: rotate(10deg);
-  }
-
-  70% {
-    transform: rotate(-10deg);
-  }
-}
-
-@keyframes sway {
-  from {
-    transform: rotate(-2deg);
-  }
-
-  to {
-    transform: rotate(2deg);
-  }
-}
-
 @media (max-width: 720px) {
   :host {
     right: 0.5rem;
     bottom: 0.5rem;
-  }
-
-  .mascot {
-    width: 4rem;
-    height: 6.9rem;
-  }
-
-  .bubble span {
-    max-width: 8.5rem;
-    font-size: 0.75rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mascot * {
-    animation: none !important;
-    transition: none !important;
   }
 }
 

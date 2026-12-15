@@ -8,45 +8,142 @@
         <div class="copy">
           <h1 id="home-heading">Paste the job. Keep what you can prove.</h1>
           <p class="lede">
-            Vettyou tracks every application, tailors a resume from your own experience, and names the requirements you
-            still don't have. It never invents a skill, title, date, or number.
+            Paste the job description, or just its link. Vettyou scores your resume against it and tailors it from your
+            own experience. It never invents a skill, title, date, or number.
           </p>
           <a class="lime" routerLink="/register">Create an account <span aria-hidden="true">→</span></a>
         </div>
 
         <div class="shot">
-          <article class="posting">
-            <p class="kicker">Sample posting</p>
-            <h2>County clinic</h2>
-            <p class="role">Registered nurse</p>
-            <ul>
-              <li class="hit">Care for assigned patients</li>
-              <li class="hit">Record medications given</li>
-              <li class="hit">Teach a new nurse the unit routine</li>
-              <li class="miss">Flight nursing</li>
-              <li class="miss">A charge nurse role before this one</li>
-            </ul>
-          </article>
-          <article class="sheet">
-            <header>
-              <p class="who">Sample record</p>
-              <p class="where">Not a real person</p>
-            </header>
-            <p class="jobline"><strong>Registered nurse</strong> · County clinic</p>
-            <ul>
-              <li>Cared for assigned patients on a medical unit</li>
-              <li>Recorded medications and flagged unclear orders</li>
-              <li>Taught a new nurse the unit routine</li>
-            </ul>
-            <p class="from">Your account starts empty.</p>
-          </article>
-          <aside class="guide">
-            <p class="kicker">Still open</p>
-            <p class="missing">You're missing flight nursing, and a prior charge nurse role.</p>
-            <p class="note">A Vettyou estimate of this draft, not an employer ATS score.</p>
-            <a class="lime" routerLink="/register">Create an account</a>
-            <a class="lime quiet" routerLink="/login">Log in</a>
-          </aside>
+          <app-sample-sheet [picked]="picked()" (pick)="choose($event)" />
+          <p class="legend" role="status">
+            @if (pickedNeed(); as need) {
+              <span [class]="'key ' + kindOf(need.status)">{{ need.status }}</span><strong> {{ need.ask }}.</strong>
+              {{ need.read }}
+            } @else {
+              <span class="key ok">Lime</span> lines matched a requirement in the posting.
+              <span class="key part">Amber</span> lines partly matched. Select one to see what it counts toward.
+            }
+          </p>
+        </div>
+      </section>
+
+      <section class="score" aria-labelledby="score-heading">
+        <div class="card">
+          <p class="kicker">Requirement coverage</p>
+          <p class="big"><strong>{{ score }}</strong><span>/100</span></p>
+          <p class="kicker">Vettyou estimate · not an employer ATS score</p>
+          <p class="math">
+            {{ matched }} matched count 1 each. {{ partial }} partial count half. {{ gaps }} missing. {{ credit }} of
+            {{ needs.length }} requirements is {{ score }}.
+          </p>
+        </div>
+
+        <div class="reqs">
+          <h2 id="score-heading">Then it scores the resume against the job</h2>
+          <p>
+            Matched counts fully, partial counts half, and missing counts as zero. Communication and drive are not
+            scored. Export-control eligibility is left out until you answer it.
+          </p>
+          <div class="groups">
+            @for (group of groups; track group.status) {
+              <section [attr.data-kind]="kindOf(group.status)">
+                <h3>
+                  <span [class]="'key ' + kindOf(group.status)">{{ group.status }}</span>
+                  {{ group.items.length }}
+                </h3>
+                <ul>
+                  @for (need of group.items; track need.id) {
+                    <li [class.on]="picked() === need.id">
+                      <button
+                        type="button"
+                        [attr.aria-pressed]="picked() === need.id"
+                        (click)="choose(need.id)"
+                      >
+                        {{ need.ask }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
+          <p class="picked" role="status">
+            @if (pickedNeed(); as need) {
+              <span [class]="'key ' + kindOf(need.status)">{{ need.status }}</span> {{ need.read }}
+            } @else {
+              The missing column is what this resume can't show. Select one to read why.
+            }
+          </p>
+        </div>
+      </section>
+
+      <section class="paste" aria-labelledby="paste-heading">
+        <h2 id="paste-heading">Just paste the text, or the link</h2>
+        <p>
+          Paste the job description, or the link to the posting. Vettyou reads the requirements, scores your resume, and
+          tailors it to the job from lines you already wrote.
+        </p>
+        <p class="fine">
+          Greenhouse, Lever, and many company career pages import from the link. LinkedIn, Indeed, and Workday links ask
+          you to paste the text.
+        </p>
+        <div class="ctas">
+          <a class="lime" routerLink="/register">Tailor your resume</a>
+          <a class="lime quiet" routerLink="/login">Log in</a>
+        </div>
+      </section>
+
+      <section class="track" aria-labelledby="track-heading">
+        <div>
+          <p class="kicker">Sample card</p>
+          <h2 id="track-heading">Every job gets its own card</h2>
+          <p>
+            Each job you track gets a card. It shows whether you sent the application and whether the employer received
+            it, with the Vettyou estimate you sent at the top. Tabs hold the ATS breakdown, the tailored resume, the
+            posting, the email tied to the job, and your notes. Status comes only from employer emails you confirm, so
+            the card stays current without retyping.
+          </p>
+        </div>
+        <app-job-card [view]="sampleCard" [sample]="true" [resumeArt]="sheet" />
+        <ng-template #sheet><app-sample-sheet /></ng-template>
+      </section>
+
+      <section class="seen" aria-labelledby="seen-heading">
+        <p class="kicker">Sample dashboard</p>
+        <h2 id="seen-heading">See where you're being recognized</h2>
+        <p>
+          Your home page is a dashboard of every application you send: how many went out each week, the Vettyou estimate
+          of each resume when it was sent, and which jobs are moving you forward or turned you down. See which resumes
+          get answers, and tailor the next one toward them.
+        </p>
+        <app-dashboard-preview [items]="sampleApplications" />
+      </section>
+
+      <section class="coach" aria-labelledby="coach-heading">
+        <div class="art" aria-hidden="true">
+          <img src="mascot/body.webp" alt="" width="240" height="389" />
+          <img src="mascot/side-wave.webp" alt="" width="240" height="389" />
+          <img src="mascot/head.webp" alt="" width="240" height="389" />
+          <img src="mascot/arm-wave.webp" alt="" width="240" height="389" />
+        </div>
+        <div>
+          <p class="kicker">Your companion</p>
+          <h2 id="coach-heading">Meet your interdimensional job coach</h2>
+          <p>
+            Ask him how to get started, what the score means, how job links work, or what happens with your email, and he
+            gives you a straight answer.
+          </p>
+          <p>
+            Vettyou also asks about the work a job wants that your record only partly shows. Your answers stay yours to
+            approve, so the resume shows the best version of you, in your own words, with nothing made up.
+          </p>
+          <p class="next">
+            <span>Coming next</span> Talk it through with him in plain English. He'll ask about your work, turn your
+            answers into resume wording you approve, and recommend what to tailor for each job from recruiter guidance and
+            your own record.
+          </p>
+          <a class="lime" routerLink="/register">Start your resume</a>
         </div>
       </section>
 
@@ -72,6 +169,6 @@
     <h1 id="home-heading" class="sr-only">Home</h1>
     <p class="form-error" role="alert">{{ error() }}</p>
   } @else {
-    <app-scores-page />
+    <app-dashboard-page />
   }
 </section>

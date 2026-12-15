@@ -51,4 +51,8 @@ class MailLink {
 		createdAt = Instant.now();
 	}
 
+	UUID getMessageId() {
+		return messageId;
+	}
+
 }

@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { words } from '../dashboard/dashboard-fixtures';
 import { ApplicationTracker } from './application-tracker';
 
 describe('ApplicationTracker', () => {
@@ -64,7 +65,7 @@ describe('ApplicationTracker', () => {
     expect(text).toContain('Score');
     expect(text).toContain('83/100');
     expect(text).toContain('Vettyou estimate');
-    expect(text).toContain('Waiting on email');
+    expect(text).toContain('Not sent yet');
     expect(text).toContain('not an employer ATS score');
     expect(fixture.nativeElement.querySelector('select')).toBeNull();
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
@@ -260,7 +261,146 @@ describe('ApplicationTracker', () => {
     expect(fixture.nativeElement.textContent).toContain('L3Harris Technologies');
     expect(fixture.nativeElement.textContent).toContain('$97,000 – $180,000');
     expect(fixture.nativeElement.textContent).toContain('Imported 1 job.');
-    expect(fixture.nativeElement.textContent).toContain('Waiting on email');
+    expect(fixture.nativeElement.textContent).toContain('Not sent yet');
+    http.verify();
+  });
+
+  it('opens the job card from the title, ties the email to it, and saves notes without changing the status', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ApplicationTracker],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ApplicationTracker);
+    const item = {
+      id: 'w1',
+      postingId: null,
+      title: 'Welder',
+      company: 'Harbor Fabrication',
+      location: 'Long Beach, CA',
+      pay: '$32 per hour',
+      status: 'moving_forward' as const,
+      appliedAt: '2026-11-02T16:00:00Z',
+      notes: 'Bring the weld test certificate.',
+      createdAt: '2026-11-01T16:00:00Z',
+      estimate: 71,
+      sentResumeVersion: 2,
+      coverLetterId: 'c1',
+      snappedAt: '2026-11-02T16:01:00Z',
+      events: [
+        { id: 'e1', status: 'applied' as const, note: '', createdAt: '2026-11-02T16:00:00Z' },
+        { id: 'e2', status: 'moving_forward' as const, note: 'Shop lead asked for a weld test.', createdAt: '2026-11-06T16:00:00Z' },
+      ],
+    };
+    fixture.componentRef.setInput('items', [item]);
+    fixture.componentRef.setInput('openings', []);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(Array.from(el.querySelectorAll('.actions button')).map((button) => button.textContent?.trim())).toEqual([
+      'Delete',
+    ]);
+    const open = el.querySelector<HTMLButtonElement>('button.ticket')!;
+    expect(open.getAttribute('aria-haspopup')).toBe('dialog');
+    open.focus();
+    open.click();
+    fixture.detectChanges();
+
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/v1/applications/w1/mail').flush({
+      confirmed: [
+        {
+          id: 'm1',
+          sentAt: '2026-11-06T15:00:00Z',
+          fromName: 'Harbor Fabrication',
+          fromAddress: 'shop@harbor.example',
+          subject: 'Weld test',
+          snippet: 'Shop lead asked for a weld test.',
+          quote: 'Shop lead asked for a weld test.',
+          folder: 'INBOX',
+          section: 'wins',
+          category: 'moving_forward',
+          reviewState: 'accepted',
+          proposedApplicationId: 'w1',
+          proposedTitle: 'Welder',
+          proposedCompany: 'Harbor Fabrication',
+        },
+      ],
+      waiting: [],
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const dialog = el.querySelector('dialog') as HTMLDialogElement;
+    expect(dialog.hasAttribute('open')).toBe(true);
+    const card = dialog.querySelector('app-job-card') as HTMLElement;
+    expect(card.querySelector('h2')?.textContent).toContain('Welder');
+    expect(card.querySelector('.pill')?.textContent).toContain('Moving forward');
+    expect(card.querySelector('.score')?.textContent).toContain('71');
+    expect(card.querySelector('.score')?.textContent).toContain('When sent · resume version 2');
+    expect(card.querySelector('.score')?.textContent).toContain('Not an employer ATS score');
+    const steps = Array.from(card.querySelectorAll('.steps li')).map(words);
+    expect(steps).toEqual([
+      'Saved Nov 1, 2026',
+      'Sent Nov 2, 2026',
+      'Received Shown by their reply',
+      'Moving forward Nov 6, 2026',
+    ]);
+    expect(card.textContent).toContain('Email from Harbor Fabrication · Nov 6, 2026');
+    expect(card.textContent).toContain('No saved posting');
+    expect(el.querySelector('select')).toBeNull();
+    expect(fixture.componentInstance.card()).toBe('w1');
+
+    const notesTab = Array.from(card.querySelectorAll<HTMLButtonElement>('[role="tab"]')).find(
+      (tab) => tab.textContent?.trim() === 'Notes',
+    )!;
+    notesTab.click();
+    fixture.detectChanges();
+    const box = card.querySelector('textarea') as HTMLTextAreaElement;
+    expect(box.value).toBe('Bring the weld test certificate.');
+    expect(card.querySelector(`label[for="${box.id}"]`)).not.toBeNull();
+    box.value = 'Weld test Friday at 9. Bring the certificate.';
+    box.dispatchEvent(new Event('input'));
+    card.querySelector('form')!.dispatchEvent(new Event('submit'));
+
+    const saved = http.expectOne('/api/v1/applications/w1');
+    expect(saved.request.method).toBe('PUT');
+    expect(saved.request.body).toEqual({
+      title: 'Welder',
+      company: 'Harbor Fabrication',
+      location: 'Long Beach, CA',
+      pay: '$32 per hour',
+      status: 'moving_forward',
+      postingId: null,
+      appliedAt: '2026-11-02T16:00:00Z',
+      notes: 'Weld test Friday at 9. Bring the certificate.',
+      coverLetterId: 'c1',
+    });
+    saved.flush({ ...item, notes: 'Weld test Friday at 9. Bring the certificate.' });
+    fixture.detectChanges();
+    expect(card.textContent).toContain('Notes saved.');
+    expect(fixture.componentInstance.shown()[0].notes).toBe('Weld test Friday at 9. Bring the certificate.');
+    expect(fixture.componentInstance.shown()[0].status).toBe('moving_forward');
+
+    const edited = card.querySelector('textarea') as HTMLTextAreaElement;
+    edited.value = 'Weld test moved to Monday.';
+    edited.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(card.textContent).not.toContain('Notes saved.');
+
+    card.querySelector('form')!.dispatchEvent(new Event('submit'));
+    const inFlight = http.expectOne('/api/v1/applications/w1');
+    edited.value = 'Weld test moved to Monday. Bring boots.';
+    edited.dispatchEvent(new Event('input'));
+    inFlight.flush({ ...item, notes: 'Weld test moved to Monday.' });
+    fixture.detectChanges();
+    expect(card.textContent).not.toContain('Notes saved.');
+
+    Array.from(dialog.querySelectorAll<HTMLButtonElement>('button')).find((button) => button.textContent?.trim() === 'Close')!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('dialog')).toBeNull();
+    expect(fixture.componentInstance.card()).toBe('');
+    expect(document.activeElement).toBe(el.querySelector('button.ticket'));
     http.verify();
   });
 

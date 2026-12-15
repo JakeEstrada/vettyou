@@ -1,0 +1,89 @@
+<div class="wrap">
+  <svg
+    class="chart"
+    [attr.viewBox]="'0 0 ' + chart().width + ' ' + chart().height"
+    role="img"
+    aria-label="Applications sent per week, colored by where each one stands now. Left and right arrow keys read each week."
+    tabindex="0"
+    (pointermove)="track($event)"
+    (pointerleave)="active.set(null)"
+    (focus)="active.set(active() ?? weeks().length - 1)"
+    (blur)="active.set(null)"
+    (keydown)="step($event)"
+  >
+    @for (tick of chart().ticks; track tick.value) {
+      <line
+        [class]="tick.value === 0 ? 'base' : 'grid'"
+        [attr.x1]="chart().left"
+        [attr.x2]="chart().right"
+        [attr.y1]="tick.y"
+        [attr.y2]="tick.y"
+      />
+      <text class="axis" [attr.x]="chart().left - 8" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
+    }
+    @for (bar of chart().bars; track $index) {
+      @if (active() === $index) {
+        <rect
+          class="hover"
+          [attr.x]="bar.slot"
+          [attr.y]="chart().top"
+          [attr.width]="chart().band"
+          [attr.height]="chart().bottom - chart().top"
+        />
+      }
+      @for (part of bar.parts; track part.tone) {
+        <rect
+          class="part"
+          [attr.x]="bar.x"
+          [attr.y]="part.y"
+          [attr.width]="bar.width"
+          [attr.height]="part.height"
+          [attr.data-tone]="part.tone"
+          rx="2"
+        />
+      }
+      @if (bar.label) {
+        <text class="axis" [attr.x]="bar.center" [attr.y]="chart().bottom + 19" text-anchor="middle">{{ bar.label }}</text>
+      }
+    }
+  </svg>
+  @if (tip(); as tip) {
+    <div class="tip" role="status" [attr.data-side]="tip.side" [style.left.%]="tip.left" [style.top.%]="tip.top">
+      <strong>{{ tip.title }}</strong>
+      <span>{{ tip.total }}</span>
+      @for (row of tip.rows; track row.tone) {
+        <span><i [attr.data-tone]="row.tone"></i>{{ row.label }}: {{ row.count }}</span>
+      }
+    </div>
+  }
+</div>
+
+<div class="sr-only">
+  <table>
+    <caption>
+      Applications sent per week
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Week of</th>
+        <th scope="col">Sent</th>
+        <th scope="col">Moving forward</th>
+        <th scope="col">Rejected</th>
+        <th scope="col">Waiting on a reply</th>
+        <th scope="col">Withdrawn</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track week.start) {
+        <tr>
+          <th scope="row">{{ week.label }}</th>
+          <td>{{ week.total }}</td>
+          <td>{{ week.counts.forward }}</td>
+          <td>{{ week.counts.rejected }}</td>
+          <td>{{ week.counts.waiting }}</td>
+          <td>{{ week.counts.withdrawn }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

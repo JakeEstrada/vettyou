@@ -1,0 +1,22 @@
+@use './chart';
+
+.area {
+  fill: rgb(214 242 92 / 7%);
+}
+
+.line {
+  fill: none;
+  stroke: #a7adb7;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.cross {
+  stroke: #5b616b;
+  stroke-dasharray: 3 3;
+}
+
+circle {
+  stroke: #141414;
+  stroke-width: 2;
+}

@@ -1,0 +1,49 @@
+:host {
+  display: grid;
+  gap: 1.2rem;
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+blockquote {
+  margin: 0;
+}
+
+.h {
+  margin-bottom: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.count {
+  margin-left: 0.3rem;
+  color: var(--color-ink);
+  letter-spacing: 0;
+}
+
+.empty,
+.lead,
+.fine,
+.when {
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 0.9rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.88rem;
+}

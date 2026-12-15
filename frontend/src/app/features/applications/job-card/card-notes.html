@@ -1,0 +1,31 @@
+@if (readonly()) {
+  @if (item().notes) {
+    <p class="notes">{{ item().notes }}</p>
+  } @else {
+    <p class="empty">No notes yet.</p>
+  }
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <label [for]="uid">Your notes on this job</label>
+    <p class="fine" [id]="uid + '-hint'">Only you see these. They never go on a resume. Up to 4,000 characters.</p>
+    <textarea
+      [id]="uid"
+      formControlName="notes"
+      rows="7"
+      [attr.aria-describedby]="uid + '-hint'"
+      (input)="done.set(false)"
+    ></textarea>
+    @if (form.controls.notes.invalid && form.controls.notes.touched) {
+      <p class="field-error" role="alert">Keep notes under 4,000 characters.</p>
+    }
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+    <p class="actions">
+      <button type="submit" class="btn small" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save notes' }}</button>
+      @if (done()) {
+        <span class="fine" role="status">Notes saved.</span>
+      }
+    </p>
+  </form>
+}

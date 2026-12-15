@@ -1,0 +1,115 @@
+<ng-template #segs let-line>
+  @for (seg of line; track $index) {
+    @if (seg.need) {
+      <span
+        role="button"
+        tabindex="0"
+        [class]="'hit ' + kind(seg.need)"
+        [class.b]="seg.strong"
+        [class.a]="seg.link"
+        [class.on]="picked() === seg.need"
+        [attr.aria-pressed]="picked() === seg.need"
+        (click)="choose(seg.need)"
+        (keydown.enter)="choose(seg.need, $event)"
+        (keydown.space)="choose(seg.need, $event)"
+        >{{ seg.text }}</span
+      >
+    } @else {
+      <span [class.b]="seg.strong" [class.a]="seg.link">{{ seg.text }}</span>
+    }
+  }
+</ng-template>
+
+<ng-template #bullets let-lines>
+  @if (lines.length) {
+    <ul>
+      @for (line of lines; track $index) {
+        <li><ng-container *ngTemplateOutlet="segs; context: { $implicit: line }" /></li>
+      }
+    </ul>
+  }
+</ng-template>
+
+<ng-template #entry let-item>
+  <div class="job">
+    <p class="row">
+      <span>
+        @if (item.title) {
+          <span class="role">{{ item.title }}</span>
+        }
+        @if (item.title && item.org) {
+          <span class="dot">·</span>
+        }
+        @if (item.org) {
+          <span class="org" [class.a]="item.link">{{ item.org }}</span>
+        }
+      </span>
+      @if (item.dates) {
+        <span class="dates">{{ item.dates }}</span>
+      }
+    </p>
+    @if (item.meta) {
+      <p class="meta">{{ item.meta }}</p>
+    }
+    <ng-container *ngTemplateOutlet="bullets; context: { $implicit: item.lines }" />
+    @for (role of item.roles ?? []; track role.title) {
+      <p class="row subrole">
+        <span class="role">{{ role.title }}</span>
+        <span class="dates">{{ role.dates }}</span>
+      </p>
+      <ng-container *ngTemplateOutlet="bullets; context: { $implicit: role.lines }" />
+    }
+  </div>
+</ng-template>
+
+<div class="frame" tabindex="0" role="region" aria-label="Sample resume">
+  <article class="page">
+    <header>
+      <h2>Sample candidate</h2>
+      <p class="contact">
+        @for (item of contact; track item.text; let first = $first) {
+          @if (!first) {
+            <span class="sep">·</span>
+          }
+          <ng-container *ngTemplateOutlet="segs; context: { $implicit: [item] }" />
+        }
+      </p>
+    </header>
+
+    <section>
+      <h3><span>Summary</span></h3>
+      <p class="summary"><ng-container *ngTemplateOutlet="segs; context: { $implicit: summary }" /></p>
+    </section>
+
+    <section>
+      <h3><span>Professional experience</span></h3>
+      @for (item of jobs; track $index) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: item }" />
+      }
+    </section>
+
+    <section>
+      <h3><span>Projects</span></h3>
+      @for (item of projects; track item.title) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: item }" />
+      }
+    </section>
+
+    <section class="edu">
+      <h3><span>Education</span></h3>
+      @for (item of schools; track item.title) {
+        <ng-container *ngTemplateOutlet="entry; context: { $implicit: item }" />
+      }
+    </section>
+
+    <section>
+      <h3><span>Technical skills</span></h3>
+      <dl>
+        @for (row of skills; track row[0]) {
+          <dt>{{ row[0] }}</dt>
+          <dd>{{ row[1] }}</dd>
+        }
+      </dl>
+    </section>
+  </article>
+</div>

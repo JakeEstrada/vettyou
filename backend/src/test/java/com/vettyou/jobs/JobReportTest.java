@@ -64,7 +64,7 @@ class JobReportTest {
 			"ready", "openai:test-model", "openai:test-model",
 			Instant.parse("2026-11-07T17:05:00Z"), true, "",
 			"Position: Strategic Project Lead\n\tDrive automation of pipeline workflows, including task generation 🦀",
-			Instant.parse("2026-11-07T17:00:00Z"), List.of(leading, automation), score);
+			Instant.parse("2026-11-07T17:00:00Z"), List.of(leading, automation), score, "");
 
 	@Test
 	void textShowsTheFormulaEveryPartAndWhereEachQuoteCameFrom() {

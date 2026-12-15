@@ -1,0 +1,42 @@
+@let posting = view().posting;
+@if (posting === undefined) {
+  <p class="empty" role="status">Loading the posting…</p>
+} @else if (posting === null) {
+  @if (view().errors?.posting; as error) {
+    <p class="error">Could not load the posting. {{ error }}</p>
+  } @else {
+    <p class="empty">No job posting is saved for this application.</p>
+  }
+} @else {
+  @if (link() || (!sample() && view().application.postingId)) {
+    <p class="links">
+      @if (link()) {
+        <a [href]="link()" target="_blank" rel="noopener noreferrer"
+          >Original posting<span class="sr-only"> (opens in a new tab)</span></a
+        >
+      }
+      @if (!sample() && view().application.postingId) {
+        <a [routerLink]="['/jobs', view().application.postingId]">Requirements and match</a>
+      }
+    </p>
+  }
+  <div class="posting">
+    @for (block of blocks(); track $index) {
+      @switch (block.kind) {
+        @case ('heading') {
+          <p class="head">{{ block.text }}</p>
+        }
+        @case ('list') {
+          <ul>
+            @for (line of block.items; track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+        @default {
+          <p>{{ block.text }}</p>
+        }
+      }
+    }
+  </div>
+}

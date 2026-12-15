@@ -2,9 +2,10 @@
 
 Usage: python3 frontend/scripts/mascot_layers.py <source.png> <out-dir> [preview-dir]
 
-Writes body.webp (no head, no right arm), head.webp, arm-rest.webp (left arm
-mirrored, hanging) and arm-wave.webp (the raised arm). All four share one canvas
-so they stack exactly. Coordinates below are for the 1080x1456 source.
+Writes body.webp (no head, no right side), head.webp, arm-wave.webp (the raised
+arm), side-wave.webp (the right side as drawn, raised sleeve included) and
+side-rest.webp (the left side mirrored: a hanging sleeve and arm). All five share
+one canvas so they stack exactly. Coordinates below are for the 1080x1456 source.
 """
 
 import sys
@@ -26,8 +27,13 @@ REST_SEED = (330, 1000)
 REST_BOX = (280, 880, 430, 1170)
 # Below the shirt hem the left hand touches the left leg; stop the fill there.
 HAND_MEETS_LEG = (1078, 382)
-MIRROR_X = 540
-REST_SHIFT_Y = -36
+# The torso and legs are symmetric about this column. The resting right side is
+# the left side mirrored from SIDE_X outward, which starts right of the logo, and
+# down to LEGS_Y, where only the hanging hand continues over the original leg.
+MIRROR_X = 544
+SIDE_X = 640
+LEGS_Y = 1090
+FEATHER = 18
 
 HEAD_SEED = (540, 400)
 # The head tapers straight into the neck; the collar starts just below this row.
@@ -70,6 +76,32 @@ def inside_sleeve(x, y):
     return (bx - ax) * (y - ay) - (by - ay) * (x - ax) > 0
 
 
+def split_side(body, rest_pixels, px):
+    """Moves the right side out of the body into a waving and a resting version."""
+    body_px = body.load()
+    source = body.copy().load()
+    rest = Image.new("RGBA", body.size)
+    wave = Image.new("RGBA", body.size)
+    rest_px, wave_px = rest.load(), wave.load()
+    for y in range(min(body.height, LEGS_Y + FEATHER)):
+        for x in range(SIDE_X, body.width):
+            ramp = min(1.0, (x - SIDE_X) / FEATHER) * min(1.0, (LEGS_Y + FEATHER - y) / FEATHER)
+            mirrored = source[2 * MIRROR_X - x, y]
+            r, g, b, a = mirrored
+            rest_px[x, y] = (r, g, b, round(a * ramp))
+            wave_px[x, y] = source[x, y]
+            r, g, b, a = source[x, y]
+            if ramp >= 1:
+                body_px[x, y] = (0, 0, 0, 0)
+            elif mirrored[3] == 0:
+                # Outside the resting outline, e.g. the shoulder the raised arm pulls up.
+                body_px[x, y] = (r, g, b, round(a * (1 - ramp) ** 2))
+    for x, y in rest_pixels:
+        if y >= LEGS_Y:
+            rest_px[2 * MIRROR_X - x, y] = px[x, y]
+    return rest, wave
+
+
 def finish(layer):
     cropped = layer.crop(CANVAS)
     height = round(cropped.height * OUT_WIDTH / cropped.width)
@@ -93,11 +125,6 @@ def main():
         wave_px[x, y] = px[x, y]
         body_px[x, y] = SLEEVE_INSIDE if inside_sleeve(x, y) else (0, 0, 0, 0)
 
-    rest = Image.new("RGBA", art.size)
-    rest_px = rest.load()
-    for x, y in rest_pixels:
-        rest_px[2 * MIRROR_X - x, y + REST_SHIFT_Y] = px[x, y]
-
     head_pixels = flood(body_px, HEAD_SEED, (0, 0, art.width, HEAD_CUT_Y), keep=is_opaque)
     neck_row = [x for x, y in head_pixels if y == HEAD_CUT_Y - 1]
     neck_left, neck_right = min(neck_row), max(neck_row)
@@ -113,7 +140,10 @@ def main():
             body_px[x, y] = (0, 0, 0, 0)
         head_px[x, y] = (r, g, b, a)
 
-    layers = {"body": finish(body), "head": finish(head), "arm-rest": finish(rest), "arm-wave": finish(wave)}
+    side_rest, side_wave = split_side(body, rest_pixels, px)
+
+    layers = {"body": finish(body), "head": finish(head), "arm-wave": finish(wave),
+              "side-wave": finish(side_wave), "side-rest": finish(side_rest)}
     for name, image in layers.items():
         image.save(f"{out_dir}/{name}.webp", "WEBP", quality=88, method=6)
 
@@ -137,9 +167,8 @@ def main():
                  ("head-left", None, 4), ("head-right", None, -4), ("wave-tilt", 0, 5))
         for label, angle, tilt in poses:
             frame = Image.new("RGBA", size, (5, 5, 5, 255))
-            if angle is None:
-                frame.alpha_composite(layers["arm-rest"])
             frame.alpha_composite(layers["body"])
+            frame.alpha_composite(layers["side-rest" if angle is None else "side-wave"])
             frame.alpha_composite(layers["head"].rotate(tilt, Image.BICUBIC, center=at(head_pivot)))
             if angle is not None:
                 frame.alpha_composite(layers["arm-wave"].rotate(angle, Image.BICUBIC, center=at(wave_pivot)))

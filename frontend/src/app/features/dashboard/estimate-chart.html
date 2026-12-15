@@ -1,0 +1,80 @@
+<div class="wrap">
+  <svg
+    class="chart"
+    [attr.viewBox]="'0 0 ' + chart().width + ' ' + chart().height"
+    role="img"
+    aria-label="Vettyou estimate of each resume when it was sent, by date. Left and right arrow keys read each application."
+    tabindex="0"
+    (pointermove)="track($event)"
+    (pointerleave)="active.set(null)"
+    (focus)="active.set(active() ?? points().length - 1)"
+    (blur)="active.set(null)"
+    (keydown)="step($event)"
+  >
+    @for (tick of chart().ticks; track tick.value) {
+      <line
+        [class]="tick.value === 0 ? 'base' : 'grid'"
+        [attr.x1]="chart().left"
+        [attr.x2]="chart().right"
+        [attr.y1]="tick.y"
+        [attr.y2]="tick.y"
+      />
+      <text class="axis" [attr.x]="chart().left - 8" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.value }}</text>
+    }
+    @for (week of chart().weeks; track week.start) {
+      @if (week.label) {
+        <text class="axis" [attr.x]="week.x" [attr.y]="chart().bottom + 19" text-anchor="middle">{{ week.label }}</text>
+      }
+    }
+    <path class="area" [attr.d]="chart().area" />
+    <path class="line" [attr.d]="chart().line" />
+    @if (tip(); as tip) {
+      <line class="cross" [attr.x1]="tip.x" [attr.x2]="tip.x" [attr.y1]="chart().top" [attr.y2]="chart().bottom" />
+    }
+    @for (dot of chart().dots; track dot.point.id; let index = $index) {
+      <circle
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+        [attr.r]="active() === index ? 6.5 : 4.5"
+        [attr.data-tone]="dot.point.tone"
+      />
+    }
+  </svg>
+  @if (tip(); as tip) {
+    <div class="tip" role="status" [attr.data-side]="tip.side" [style.left.%]="tip.left" [style.top.%]="tip.top">
+      <strong>{{ tip.title }}</strong>
+      @if (tip.company) {
+        <span>{{ tip.company }}</span>
+      }
+      <span>{{ tip.estimate }}</span>
+      <span><i [attr.data-tone]="tip.tone"></i>{{ tip.status }}</span>
+      <span>{{ tip.sent }}</span>
+    </div>
+  }
+</div>
+
+<div class="sr-only">
+  <table>
+    <caption>
+      Vettyou estimate when sent
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">Job</th>
+        <th scope="col">Sent</th>
+        <th scope="col">Vettyou estimate</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (dot of chart().dots; track dot.point.id) {
+        <tr>
+          <th scope="row">{{ dot.point.title }}</th>
+          <td>{{ dot.sent }}</td>
+          <td>{{ dot.point.estimate }}</td>
+          <td>{{ dot.status }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

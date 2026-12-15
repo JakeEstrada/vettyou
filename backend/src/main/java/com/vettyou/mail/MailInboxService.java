@@ -56,6 +56,20 @@ public class MailInboxService {
 		return responses(userId, messages.findByUserIdAndReviewStateOrderBySentAtDesc(userId, "pending"));
 	}
 
+	@Transactional(readOnly = true)
+	public ApplicationMailResponse forApplication(UUID userId, UUID applicationId) {
+		applications.requireOwned(userId, applicationId);
+		List<UUID> linked = links.findByUserIdAndApplicationId(userId, applicationId)
+			.stream()
+			.map(MailLink::getMessageId)
+			.toList();
+		List<MailMessage> confirmed = linked.isEmpty() ? List.of()
+				: messages.findByUserIdAndIdInOrderBySentAtDesc(userId, linked);
+		List<MailMessage> waiting = messages.findByUserIdAndReviewStateAndProposedApplicationIdOrderBySentAtDesc(userId,
+				"pending", applicationId);
+		return new ApplicationMailResponse(responses(userId, confirmed), responses(userId, waiting));
+	}
+
 	public MailSyncResponse sync(UUID userId) {
 		MailConnection connection = connections.require(userId);
 		String password = connections.password(connection);

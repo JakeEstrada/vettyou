@@ -1,0 +1,23 @@
+<section class="dashboard" aria-labelledby="dashboard-heading">
+  <header>
+    <div>
+      <h1 id="dashboard-heading">Dashboard</h1>
+      <p class="intro">Every application you sent, where it stands, and the Vettyou estimate of the resume behind it.</p>
+    </div>
+    <nav aria-label="Dashboard shortcuts">
+      <a class="btn ghost" routerLink="/applications">Applications</a>
+      <a class="btn ghost" routerLink="/scores">ATS global</a>
+      <a class="btn" routerLink="/jobs">Match a posting</a>
+    </nav>
+  </header>
+
+  @if (loading()) {
+    <p class="intro" role="status">Loading…</p>
+  } @else if (missing()) {
+    <p class="intro"><a routerLink="/login">Log in</a> to see your dashboard.</p>
+  } @else if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  } @else {
+    <app-application-dashboard [items]="items()" [links]="true" />
+  }
+</section>

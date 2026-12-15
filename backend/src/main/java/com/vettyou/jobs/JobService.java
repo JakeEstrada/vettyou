@@ -237,7 +237,8 @@ public class JobService {
 		return new JobPostingResponse(posting.getId(), title, company, PostingCopy.pay(posting.getBody()),
 				PostingCopy.preview(posting.getBody(), title, company), posting.getStatus(),
 				posting.getReader(), posting.getMatcher(), posting.getMatchedAt(), match.evidenceChanged(),
-				posting.getError(), posting.getBody(), posting.getCreatedAt(), match.requirements(), match.score());
+				posting.getError(), posting.getBody(), posting.getCreatedAt(), match.requirements(), match.score(),
+				posting.getSourceUrl() == null ? "" : posting.getSourceUrl());
 	}
 
 	private JobPosting notBusy(JobPosting posting) {

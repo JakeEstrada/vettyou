@@ -1,0 +1,64 @@
+@let mail = view().mail;
+@if (mail === undefined) {
+  <p class="empty" role="status">Loading email…</p>
+} @else if (mail === null) {
+  <p class="error">Could not load email for this job. {{ view().errors?.mail }}</p>
+} @else {
+  <section>
+    <p class="h" role="heading" [attr.aria-level]="level()">
+      Confirmed for this job<span class="count">{{ mail.confirmed.length }}</span>
+    </p>
+    @if (mail.confirmed.length === 0) {
+      <p class="empty">
+        No email is tied to this job yet. When you confirm the employer's email on Email, it shows here and sets the
+        status.
+      </p>
+    } @else {
+      <ol class="mails">
+        @for (message of mail.confirmed; track message.id) {
+          <li>
+            <p class="meta">
+              <span class="cat" [attr.data-category]="message.category">{{ label(message) }}</span>
+              <span>{{ sender(message) }}</span>
+              @if (message.fromName && message.fromAddress) {
+                <span class="when">{{ message.fromAddress }}</span>
+              }
+              <span class="when">{{ day(message.sentAt) }}</span>
+            </p>
+            <p class="subject">{{ message.subject }}</p>
+            @if (message.quote || message.snippet) {
+              <blockquote>{{ message.quote || message.snippet }}</blockquote>
+            }
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  @if (mail.waiting.length > 0) {
+    <section>
+      <p class="h" role="heading" [attr.aria-level]="level()">
+        Waiting for you to confirm<span class="count">{{ mail.waiting.length }}</span>
+      </p>
+      <p class="fine">These look like they belong to this job. They change nothing until you confirm them.</p>
+      <ol class="mails waiting">
+        @for (message of mail.waiting; track message.id) {
+          <li>
+            <p class="meta">
+              <span class="cat" [attr.data-category]="message.category">{{ label(message) }}</span>
+              <span>{{ sender(message) }}</span>
+              <span class="when">{{ day(message.sentAt) }}</span>
+            </p>
+            <p class="subject">{{ message.subject }}</p>
+            @if (message.quote || message.snippet) {
+              <blockquote>{{ message.quote || message.snippet }}</blockquote>
+            }
+          </li>
+        }
+      </ol>
+      @if (!sample()) {
+        <p class="links"><a routerLink="/mailbox">Review on Email</a></p>
+      }
+    </section>
+  }
+}

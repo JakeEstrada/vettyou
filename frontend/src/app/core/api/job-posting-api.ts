@@ -109,6 +109,8 @@ export interface JobPosting extends JobPostingSummary {
   body: string;
   requirements: RequirementMatch[];
   score: MatchScore;
+  /** The link it was imported from; empty for pasted text. */
+  sourceUrl: string;
 }
 
 export function reportUrl(id: string, format: 'txt' | 'pdf'): string {

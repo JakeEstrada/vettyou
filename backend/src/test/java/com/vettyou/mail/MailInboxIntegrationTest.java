@@ -204,6 +204,80 @@ class MailInboxIntegrationTest {
 			.andExpect(jsonPath("$.status").value("interview"));
 	}
 
+	@Test
+	void eachJobCardShowsOnlyItsOwnersConfirmedAndWaitingMail() throws Exception {
+		MockHttpSession nurse = register("card-nurse-" + UUID.randomUUID() + "@example.com");
+		MockHttpSession welder = register("card-welder-" + UUID.randomUUID() + "@example.com");
+		connect(nurse);
+		when(imap.fetch(anyString(), anyInt(), anyString(), anyString(), anyString(), anyLong(), anyLong(), anyInt()))
+			.thenReturn(ImapFetch.empty());
+		when(imap.fetch(anyString(), anyInt(), anyString(), anyString(), eq("INBOX"), anyLong(), anyLong(), anyInt()))
+			.thenReturn(new ImapFetch(4, 21, List.of(
+					new ImapMessage(20, "<thanks@hoag>", "jobs@hoag.org", "Hoag Recruiting", "Thank you for applying",
+							Instant.parse("2026-02-02T00:00:00Z"), "We received your application for Charge Nurse."),
+					new ImapMessage(21, "<screen@hoag>", "recruiter@hoag.org", "Hoag Recruiting", "Next steps",
+							Instant.parse("2026-02-09T00:00:00Z"),
+							"We would like to schedule a phone screen for Charge Nurse."))));
+
+		String nurseJob = created(nurse, """
+				{"title":"Charge Nurse","company":"Hoag Hospital","status":"draft"}
+				""");
+		String welderJob = created(welder, """
+				{"title":"Pipe Welder","company":"Gulf Fabrication","status":"draft"}
+				""");
+
+		MvcResult synced = mvc.perform(post("/api/v1/mail/sync").with(csrf()).session(nurse))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.pending").value(2))
+			.andExpect(jsonPath("$.messages[1].category").value("applied"))
+			.andExpect(jsonPath("$.messages[1].proposedApplicationId").value(nurseJob))
+			.andExpect(jsonPath("$.messages[0].proposedApplicationId").value(nurseJob))
+			.andReturn();
+		String thanksId = json.readTree(synced.getResponse().getContentAsString()).get("messages").get(1).get("id")
+			.asString();
+
+		mvc.perform(get("/api/v1/applications/" + nurseJob + "/mail").session(nurse))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.confirmed.length()").value(0))
+			.andExpect(jsonPath("$.waiting.length()").value(2));
+
+		mvc.perform(post("/api/v1/mail/messages/" + thanksId + "/accept").with(csrf()).session(nurse))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("applied"));
+
+		mvc.perform(get("/api/v1/applications/" + nurseJob + "/mail").session(nurse))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.confirmed.length()").value(1))
+			.andExpect(jsonPath("$.confirmed[0].id").value(thanksId))
+			.andExpect(jsonPath("$.confirmed[0].category").value("applied"))
+			.andExpect(jsonPath("$.confirmed[0].reviewState").value("accepted"))
+			.andExpect(jsonPath("$.waiting.length()").value(1))
+			.andExpect(jsonPath("$.waiting[0].category").value("interview"))
+			.andExpect(content().string(not(containsString("app-pass-1"))));
+
+		mvc.perform(get("/api/v1/applications/" + nurseJob + "/mail").session(welder))
+			.andExpect(status().isNotFound());
+		mvc.perform(get("/api/v1/applications/" + welderJob + "/mail").session(welder))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.confirmed.length()").value(0))
+			.andExpect(jsonPath("$.waiting.length()").value(0))
+			.andExpect(content().string(not(containsString("Hoag"))));
+		mvc.perform(get("/api/v1/applications/" + welderJob + "/mail").session(nurse))
+			.andExpect(status().isNotFound());
+		mvc.perform(get("/api/v1/applications/" + UUID.randomUUID() + "/mail").session(nurse))
+			.andExpect(status().isNotFound());
+	}
+
+	private String created(MockHttpSession session, String body) throws Exception {
+		MvcResult result = mvc.perform(post("/api/v1/applications").with(csrf())
+			.session(session)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(body))
+			.andExpect(status().isCreated())
+			.andReturn();
+		return json.readTree(result.getResponse().getContentAsString()).get("id").asString();
+	}
+
 	private void connect(MockHttpSession session) throws Exception {
 		mvc.perform(post("/api/v1/mail/connections").with(csrf())
 			.session(session)

@@ -10,6 +10,7 @@ import com.vettyou.matching.RequirementMatch;
 /**
  * A posting with its match. {@code matcher} is what judged the evidence ({@code openai:<model>}, {@code rules}, or
  * empty for postings read before evidence matching). {@code evidenceChanged} is true when saved lines changed since.
+ * {@code sourceUrl} is the link it was imported from, or empty for pasted text.
  */
 public record JobPostingResponse(
 		UUID id,
@@ -26,5 +27,6 @@ public record JobPostingResponse(
 		String body,
 		Instant createdAt,
 		List<RequirementMatch> requirements,
-		MatchScore score) {
+		MatchScore score,
+		String sourceUrl) {
 }

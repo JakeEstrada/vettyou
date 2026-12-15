@@ -31,6 +31,175 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-14 (evening): Cleaner coverage, an X on the card, and the applications board
+
+- **Done:**
+  - Removed the "Sample resume / Scored against…" line above the landing resume. The sheet's accessible name is unchanged.
+  - The landing coverage list is three columns: Matched, Partial, and Missing. Missing is its own column, with Jira, system design, and data structures. Selecting one shows why it isn't on the resume. Those three count as zero, so the sample estimate is 54 (6.5 of 12), and the sample dashboard median is 72.5.
+  - The job card's gap count is labeled Missing. The pop-up has an X at the top right, and the card fades in.
+  - Applications is a board: Not sent yet, Applications, Moving forward, Rejections, and Withdrawn only when one exists. A card opens from its column. Jobs not tracked yet stay in the table under the board. Status is not dragged.
+- **Tests run / results:** 103 frontend tests pass. `ng build` is clean apart from the existing `scores-page.scss` warning. Headless Chrome at 1280 and 390: the caption is gone, the three columns fit with no page overflow, the board fits, and opening the rejected Pipe Welder shows the X on a real modal.
+- **Not checked:** the board animation itself, beyond the CSS. A phone with untracked jobs can still be widened by the old table.
+- **Sign out:** the local stand-in API was rejecting logout, so the button did nothing. It now accepts logout. The home page also switches to the public page when the session clears, instead of keeping the dashboard.
+- **Next step:** unchanged. ADR 0013 and a V26 migration to embed job-card text per account.
+
+### 2026-12-14 (later): Job card pop-up tied to email
+
+- **Done:**
+  - **Backend.** New read-only `GET /api/v1/applications/{id}/mail` (`ApplicationMailController` and `MailInboxService.forApplication`) returns two lists, newest first:
+    - `confirmed`: messages accepted for that application, through `mail_application_links`;
+    - `waiting`: pending messages proposed for it.
+
+    Another account's application, or an unknown id, returns 404 through the new `ApplicationService.requireOwned`. No migration. `JobPostingResponse` now carries `sourceUrl` (empty for pasted text).
+  - **Job card** (`features/applications/job-card/`). It replaces the inline `application-card`, which was never committed and is now deleted. Layout follows the reference:
+    - Header: title, company, location, pay, and links to the original posting, match report, and application package.
+    - Top right: the Vettyou estimate box. It shows the frozen sent estimate, or the newest version marked "not sent", with Shown, Partial, Needs you, and Not shown counts, and "Not an employer ATS score".
+    - Status pill: "Not sent yet", "Applied", "Received", or the reply status.
+    - Strip: Saved, Sent, Received, Reply. Received comes from the earliest confirmed "we received your application" email, or from a reply.
+    - Tabs: Overview, ATS breakdown, Tailored resume, Job posting, Email, Notes. They use roving tabindex, with the arrow keys, Home, and End.
+    - Footer: Created, Sent, Last activity, and the posting source.
+  - **Pop-up** (`JobCardDialog`). A native modal `<dialog>` loads mail, the resume, and the posting in parallel, and reports each failure separately. Close, Esc, or a click outside closes it, and focus returns to the job title. The Applications table opens it from a tracked job's title and keeps `?card=<id>` in the URL. The inline Notes row and button are gone; notes moved to the Notes tab with the same PUT body, status unchanged. The draft label is "Not sent yet" everywhere.
+  - **Dashboard.** Signed-in list rows link to `/applications?card=<id>`. The landing preview stays unlinked.
+  - **Landing.** "Every job gets its own card" now shows the hero's Forward Deployed Engineer sample. It is sent and received, waiting on a reply, with all six tabs working. It has the same 9 requirements and the 72 math, plus export control under "Needs you", 8 of 8 readability checks, the sample resume on the Tailored resume tab, and a receipt email from "Talent team" with no address. The Solutions Engineer entry stays in the 22 sample applications, so the dashboard numbers are unchanged.
+- **Decisions:**
+  - The mail lookup lives in the mail package and calls into applications, so applications never depends on mail.
+  - The card shows one score only. Version totals in the Tailored resume tab are each version's own Vettyou estimate for the same posting, with no up or down arrows between them.
+  - A reply (moving forward, interview, offer, rejected) counts as proof the employer received the application, even with no receipt email.
+  - Posting links are shown only for `http` and `https`, open in a new tab, and use `rel="noopener noreferrer"`.
+  - The Applications table title opens the card for tracked jobs. Untracked openings keep the inline posting preview.
+- **Tests run / results:**
+  - Backend:
+    - `MailInboxIntegrationTest.eachJobCardShowsOnlyItsOwnersConfirmedAndWaitingMail` covers a nurse and a welder. The owner sees confirmed and waiting mail before and after accepting. The other account gets 404 both ways. An unknown id gets 404.
+    - Full suite: 188 tests, 0 failures, 1 skipped.
+  - Frontend:
+    - 103 tests pass, up from 93: `job-card-data.spec` (7), `job-card-dialog.spec` (3), the card flow in `application-tracker.spec`, the landing card in `home-page.spec`, and dashboard links in `dashboard-page.spec`.
+    - `ng build` is clean apart from the existing `scores-page.scss` budget warning.
+  - Headless Chrome at 1280 and 390:
+    - The landing card and its tabs, with no page overflow.
+    - The Applications pop-up against a signed-in stub with synthetic nurse data: every tab, Esc closing and clearing `?card`, and `:modal` true.
+- **Not checked:**
+  - Against the real API or a real mailbox.
+  - Notes edits are lost when switching tabs before saving.
+  - The Applications page itself is 781 px wide at 390 px, without the card. The shell's main column grows to the table's natural width. That is older code and was left alone.
+  - The blueprint's older line "User can manually change any status" conflicts with the standing rule that status comes only from confirmed email. It is left for you to decide.
+- **Next step:** ADR 0013 and a V26 migration to embed job-card text per account: posting, tailored resume, notes, and confirmed email subject and preview. Re-embed only changed text and stub embeddings in tests. First uses: matching email to cards, and search across cards.
+
+### 2026-12-14: Dashboard home, mascot sleeve fix, and the coach plan
+
+- **Done:**
+  - **Mascot rest pose fixed.** At rest his right arm and sleeve had been cut from the waving art, so the shirt looked wrong. `mascot_layers.py` now splits the right side into two layers: `side-rest.webp`, a mirror of his left side with a real hanging sleeve, and `side-wave.webp`, the raised sleeve. `arm-rest.webp` is gone. On hover the resting side fades out over the raised sleeve, and on mouse-out the raised sleeve leaves only after the resting side is back. The same fix, regenerated from its own recolored layers, is in the portfolio site (`public/mascot/`, `AskJake.tsx`, `global.css`).
+  - **Dashboard** (`features/dashboard/`). The signed-in Home page now opens on it, and ATS global keeps its own page.
+    - Four tiles: applications sent with the date window, heard back with the count still waiting, moving forward with offers and interviews, and the median Vettyou estimate.
+    - "Applications sent": weekly stacked bars colored by where each one stands now (moving forward, rejected, waiting, withdrawn), with empty weeks kept.
+    - "Vettyou estimate when sent": one point per application, out of 100, colored by status.
+    - "Where they stand": a bar for each status.
+    - "Moving you forward" and "Rejected" lists, newest first, five each, then "and N more".
+    - A closing line with the sample size, the date window, and "not an employer ATS score and not your odds of hearing back".
+    - Both charts are hand-built SVG with no chart library. Each has a hover tooltip, arrow-key, Home, and End reading when focused, and a screen-reader table.
+  - **Landing:** "See where you're being recognized" now shows the same dashboard in an app-window frame with a decorative side rail and a "Sample data" badge. It runs on 22 sample applications across ten weeks with generic companies. The coach section uses the waving art. It no longer says he floats in the corner, and it adds a "Coming next" note about talking with him in plain English.
+  - **Applications page:** the old outcome graph is removed, replaced by a link to the dashboard. `application-outcomes.*` was never committed and is deleted.
+  - **Blueprint:** a new section 10A, "Planned — conversational job coach", plus a line in Feature G and the screens list saying Home is the dashboard.
+- **Decisions:**
+  - A dashboard counts as sent when it has any status past draft. Its date is `appliedAt`, falling back to `createdAt`. Weeks start Monday in UTC.
+  - The companion is planned, not built. It needs its own ADR and milestone. Guardrails in 10A:
+    - every bullet traces to the user's own answer or approved record;
+    - nothing is invented, and gaps become questions;
+    - advice comes from public or curated recruiter guidance, never other accounts' data or a shared model trained on private text;
+    - AI proposes and Java validates;
+    - estimates stay labeled;
+    - it works for every profession, and each account is isolated.
+  - Each chart's screen-reader table sits inside a `div.sr-only`, because a table ignores the 1 px width and was widening the page by about 260 px.
+  - The mascot widget's styles are split into `mascot-figure.scss` (art and motion) and `mascot-chat.scss` (panel), so neither file goes over the 4 kB budget.
+- **Tests run / results:**
+  - New `dashboard-data.spec.ts` (5 tests) and `application-dashboard.spec.ts` (5 tests), using a synthetic nurse, welder, science teacher, withdrawn welding inspector, and a draft that must not count:
+    - drafts are left out, empty weeks kept, Monday weeks, status order, median, and the date window, including one across years;
+    - keyboard steps read each week's tooltip, and the pointer picks the nearest point;
+    - lists are capped with "and 2 more", and the empty state shows.
+  - New `dashboard-page.spec.ts` (3 tests): the account's own applications from `/api/v1/applications`, a log-in prompt on 401, and an alert on a load failure. The backend's cross-account tests for applications already cover what this page reads.
+  - `home-page.spec.ts`:
+    - the sample dashboard's exact tiles, 10 weeks, 22 points, lists, and summary line;
+    - the coach's "Coming next", no "corner", and the four art layers;
+    - signed-in Home shows "Dashboard" with an ATS global link;
+    - the no-real-names test still passes.
+  - The mascot spec checks the five layers in order.
+  - Frontend suite: 93 passed. `ng build` succeeded; the only warning is the old scores-page budget.
+  - Headless Chrome screenshots against the Angular dev server:
+    - **Landing** (401 stand-in API): the dashboard preview, the weekly tooltip ("Week of Nov 16, 2 sent, Moving forward: 1, Rejected: 1"), the point tooltip, and the coach art. No horizontal overflow at 1280 or 390 px.
+    - **Mascot:** at rest, mid-raise, waving, leaving, and back.
+    - **Signed-in Home** (stub API with a synthetic nurse account; not Neon): it opens on the dashboard with Home active, at 1280 and 390 px.
+  - **Portfolio:** `astro build --outDir /tmp/portfolio-dist` built 22 pages. Screenshots from its dev server show the same rest, wave, and return.
+- **Not checked:** A real mouse, a real account, or Neon data. Nothing committed or deployed, in either repo.
+- **Next step:** Look it over locally, then commit and push when wanted. The unpushed docs commit `22e820d` goes with it.
+
+### 2026-12-14: Job cards, outcome graph, and the job coach
+
+- **Done:**
+  - **Job card** (`applications/application-card`): title, company, location, and pay; a status pill (lime for moving forward, interview, or offer; red for rejected); the Vettyou estimate and resume version that were sent; your notes; and an Updates timeline, newest first, built from the application's status events. A save with no status yet reads "Saved".
+  - **Notes on the Applications page:** each row has a Notes button that opens that job's card with a notes box (typed Reactive Form, 4,000-character limit, labeled, error text). Saving PUTs the whole application with its status unchanged. "Notes saved." shows only while the box still holds what was saved.
+  - **Outcome graph** (`applications/application-outcomes`), above the tracker under "Where you're moving forward":
+    - a plot of every sent application by the date sent and its Vettyou estimate, colored moving forward, rejected, or still waiting;
+    - a "Moving you forward" list and a "Rejected" list side by side, each with the estimate when sent;
+    - a count still waiting and the line "It is not an employer ATS score and not your odds of hearing back."
+    - Drafts and withdrawn applications are left off.
+  - **Landing**, after "Just paste the text, or the link":
+    - "Every job gets its own card", with a sample card;
+    - "See where you're being recognized", with the same graph and lists over 11 sample applications;
+    - "Meet your interdimensional job coach", with the mascot art. It describes what exists today: he answers questions about getting started, the score, job links, and email; Vettyou asks about work a job wants that your record only partly shows; and answers stay yours to approve.
+- **Decisions:**
+  - Status stays email-only, per the owner's earlier instruction that status is tracked from the email connection and not updated by hand. The card has no status control. Notes are the only thing you edit, and the save sends the current status back as is.
+  - The landing uses the real card and graph components with sample data (`features/home/sample-applications.ts`), so it can't drift from the app. The sample jobs use generic companies ("Logistics software company") and are labeled "Sample card" and "Sample data". The hero's Forward Deployed Engineer posting appears on the graph as applied at 72.
+  - The coach copy doesn't claim he writes the resume. He gives fixed answers, and the gap questions come from the Related work interview.
+  - Name per the owner: "interdimensional job coach".
+- **Tests run / results:**
+  - `application-outcomes.spec.ts`, 2 tests: four dots from six items (draft and withdrawn left off), tone counts, date labels, both lists, "1 still waiting", the not-an-ATS-score line, and the empty state.
+  - `application-tracker.spec.ts`, new test: opens a welder's card, checks the estimate, resume version, and newest-first updates, and confirms there is no status select. It saves notes and checks the exact PUT body with status `moving_forward`. It then checks that "Notes saved." clears on the next edit and doesn't appear when the box changed while a save was in flight.
+  - `home-page.spec.ts`, new test: checks the sample card (status, estimate, notes, updates, no text box), 11 dots, the forward and rejected lists, and the coach heading and three art layers. The test for no real names, employers, or contact details still passes on the whole page.
+  - Frontend suite: 82 passed. `ng build` succeeded; the only warning is the old scores-page budget.
+  - Local browser, using the Angular dev server:
+    - **Landing** (401 stand-in API): the card showed four updates newest first, the graph had 11 dots, the lists had 4 forward and 4 rejected with "3 still waiting", and the three mascot layers loaded with no horizontal overflow.
+    - **Applications page** (stub API with a synthetic nurse, welder, and draft; not Neon): the outcomes listed the nurse as moving forward and the welder as rejected. Opening a card closed the other one. A save logged a PUT with the typed note and `status: "moving_forward"`.
+    - That run found that "Notes saved." stayed up after a new edit; it was fixed and rechecked.
+- **Not checked:** Screenshots, because the browser panel was hidden. Not deployed.
+- **Next step:** Look it over locally, then push when wanted.
+
+### 2026-12-14: Landing sample resume
+
+- **Done:** The signed-out home page has three new parts:
+  - **Hero:** a full one-page sample resume in a scrollable sheet. Lines that count toward the sample posting are marked lime (matched) or amber (partial). Selecting a mark by click, Enter, or Space shows the requirement it backs and why it is full or partial.
+  - **Score section:** a sticky 72/100 "Requirement coverage" card with its math (4 matched count 1, 5 partial count half, 0 missing, 6.5 of 9). Beside it are the nine requirements, each with its status and what the resume shows. The page explains that communication and drive are not scored, and that the posting's export-control eligibility is asked about rather than guessed.
+  - **"Just paste the text, or the link":** says which links import (Greenhouse, Lever, many career pages) and which ask for pasted text (LinkedIn, Indeed, Workday).
+  - The three-card band is unchanged.
+- **Decisions:**
+  - Built from the owner's Hadrian resume, posting, and coverage write-up at his request, anonymized by his choice. The name, contact line, employers, schools, and project names are replaced with generic labels ("Sample candidate", "Custom woodworking shop", "Shop ERP", "State university"). The posting is "a manufacturing company", and the platform name is removed. The bullets, dates, and tools are his own wording.
+  - The score is the real 72, not raised. The rule matches `MatchScorer` (direct 1, partial 0.5, not shown 0), and the page computes 72 from the nine sample requirements, so the number and the list can't drift apart.
+  - Data lives in `features/home/sample-resume.ts`. The sheet is its own component (`sample-sheet`), which keeps each stylesheet under the 4 kB budget.
+  - The marks are inline `role="button"` spans so they wrap with the text; a native button would break the line. The rejected synthetic financial-analyst sample was removed.
+  - At the owner's request, the sheet copies the design of his own resume template, not the Signature template:
+    - a centered uppercase name over a 2 px dark rule;
+    - a gray contact line with blue link items;
+    - centered section titles with a small dark square between thin rules;
+    - a thin left border on each job, with the shop's two roles nested under one employer row;
+    - blue underlined employer names and gray semibold dates;
+    - disc bullets and a rounded gray skills box.
+  - Sizes are in `em`, so the whole page scales from one base font size. The placeholder "links" (Email, Portfolio, GitHub, LinkedIn) are colored text, not real links.
+- **Tests run / results:**
+  - `home-page.spec.ts`, 4 passed:
+    - landing copy, 72, and the math line;
+    - no real name, employer, school, project, phone, or email (Jake, Estrada, Hadrian, Opus, Liminal, Liminnality, San Clemente, Lake Forest, Finantrac, Lightwall, Fullerton, Saddleback, Udemy, 949, @);
+    - every requirement is cited by at least one mark, and every mark cites a real requirement;
+    - click and Enter show the requirement;
+    - the signed-in ATS global view is unchanged.
+  - Frontend suite: 78 passed. `ng build` succeeded; the only warning is the old scores-page budget.
+  - Local browser (Angular dev server with a 401 stand-in on port 8080, not Neon):
+    - the hero showed the sheet with lime and amber marks;
+    - clicking "bringing job tracking…" outlined it and showed "Partial · Turn field learnings into platform direction";
+    - the score card and the nine rows rendered, and the matching row was outlined;
+    - the paste section rendered;
+    - at 390 px everything stacked with no horizontal overflow.
+    - after the redesign, the computed styles matched the template: the 2 px `#0f172a` header rule, `#e2e8f0` heading lines, the 7 px square, blue underlined employers, `#64748b` semibold dates, disc bullets, and the `#f8fafc` rounded skills box. The frame is 576 px tall over a 1230 px page.
+- **Not checked:** A screenshot after the redesign, because the browser panel was hidden. Not deployed.
+- **Next step:** Push when wanted; a push rebuilds the free API.
+
 ### 2026-12-14: Mascot hover fix and head motion
 
 - **Done:** Hovering the mascot no longer glitches. Before, the hanging arm vanished and the raised arm appeared already swung out to 30 degrees, then snapped back down on mouse-out, and the moving image boxes could switch hover on and off by themselves. Now only the button's fixed box and a still bubble box decide hover. The arm swings up from his side in about 0.35 seconds while the resting arm fades out, waves once after it is up, and swings back down on mouse-out. A half-finished hover reverses instead of snapping. His head is its own layer: it sways about 2 degrees either way while idle and tilts 3 degrees while he waves.

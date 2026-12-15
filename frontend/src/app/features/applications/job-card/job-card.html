@@ -1,0 +1,125 @@
+<article class="card" [attr.aria-labelledby]="uid + '-title'">
+  <header class="top">
+    <div class="who">
+      <p class="pill" [attr.data-tone]="headline().tone">{{ headline().label }}</p>
+      @if (level() === 2) {
+        <h2 class="title" [id]="uid + '-title'">{{ item().title || 'Job posting' }}</h2>
+      } @else {
+        <h3 class="title" [id]="uid + '-title'">{{ item().title || 'Job posting' }}</h3>
+      }
+      @if (where()) {
+        <p class="where">{{ where() }}</p>
+      }
+      @if (postingLink() || (!sample() && item().postingId)) {
+        <p class="links">
+          @if (postingLink()) {
+            <a [href]="postingLink()" target="_blank" rel="noopener noreferrer"
+              >Original posting<span class="sr-only"> (opens in a new tab)</span></a
+            >
+          }
+          @if (!sample() && item().postingId) {
+            <a [routerLink]="['/jobs', item().postingId]">Match report</a>
+            <a [routerLink]="['/jobs', item().postingId, 'package']">Application package</a>
+          }
+        </p>
+      }
+    </div>
+
+    <aside class="score" aria-label="Vettyou estimate">
+      <p class="kicker">Vettyou estimate</p>
+      <p class="total">
+        @if (score().total !== null) {
+          <strong>{{ score().total }}</strong><span>/100</span>
+        } @else {
+          <strong>—</strong>
+        }
+      </p>
+      <p class="caption">{{ score().caption }}</p>
+      @if (groups().length > 0) {
+        <dl class="groups">
+          @for (group of groups(); track group.key) {
+            <div [attr.data-group]="group.key">
+              <dt>{{ group.label }}</dt>
+              <dd>{{ group.items.length }}</dd>
+            </div>
+          }
+        </dl>
+      }
+      <p class="fine">Not an employer ATS score</p>
+    </aside>
+  </header>
+
+  <ol class="steps" aria-label="Where this application stands">
+    @for (step of steps(); track step.key) {
+      <li [attr.data-state]="step.state" [attr.data-tone]="step.tone || null">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="step">{{ step.label }}</span>
+        <span class="when">{{ step.detail }}</span>
+      </li>
+    }
+  </ol>
+
+  <div class="tabs" role="tablist" [attr.aria-label]="'Parts of ' + (item().title || 'this job')">
+    @for (entry of tabs; track entry.id; let i = $index) {
+      <button
+        type="button"
+        role="tab"
+        [id]="uid + '-tab-' + entry.id"
+        [attr.aria-selected]="tab() === entry.id"
+        [attr.aria-controls]="uid + '-panel'"
+        [tabIndex]="tab() === entry.id ? 0 : -1"
+        (click)="select(entry.id)"
+        (keydown)="onKey($event, i)"
+      >
+        {{ entry.label }}
+        @if (entry.id === 'email' && mailCount() > 0) {
+          <span class="count">{{ mailCount() }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  <section class="panel" role="tabpanel" tabindex="0" [id]="uid + '-panel'" [attr.aria-labelledby]="uid + '-tab-' + tab()">
+    @switch (tab()) {
+      @case ('overview') {
+        <app-card-overview [view]="view()" [level]="level() + 1" />
+      }
+      @case ('ats') {
+        <app-card-breakdown [view]="view()" [level]="level() + 1" [sample]="sample()" />
+      }
+      @case ('resume') {
+        <app-card-resume [view]="view()" [level]="level() + 1" [sample]="sample()" [art]="resumeArt()" />
+      }
+      @case ('posting') {
+        <app-card-posting [view]="view()" [sample]="sample()" />
+      }
+      @case ('email') {
+        <app-card-mail [view]="view()" [level]="level() + 1" [sample]="sample()" />
+      }
+      @case ('notes') {
+        <app-card-notes [item]="item()" [readonly]="sample()" (saved)="saved.emit($event)" />
+      }
+    }
+  </section>
+
+  <footer>
+    <dl class="facts">
+      <div>
+        <dt>Created</dt>
+        <dd>{{ day(item().createdAt) }}</dd>
+      </div>
+      <div>
+        <dt>Sent</dt>
+        <dd>{{ item().status === 'draft' ? 'Not sent yet' : day(item().appliedAt) }}</dd>
+      </div>
+      <div>
+        <dt>Last activity</dt>
+        <dd>{{ day(lastActivity()) }}</dd>
+      </div>
+      <div>
+        <dt>Posting</dt>
+        <dd>{{ source() }}</dd>
+      </div>
+    </dl>
+  </footer>
+</article>

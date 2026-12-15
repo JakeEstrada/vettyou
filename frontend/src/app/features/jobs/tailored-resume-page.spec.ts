@@ -22,6 +22,7 @@ const posting: JobPosting = {
   evidenceChanged: false,
   error: '',
   body: 'We need React and PostgreSQL.',
+  sourceUrl: '',
   requirements: [],
   score: {
     total: 69,

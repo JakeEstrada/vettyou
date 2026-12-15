@@ -18,7 +18,13 @@ describe('MascotChat', () => {
     expect(toggle.getAttribute('aria-label')).toBe('Open the Vettyou helper');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(el.querySelector('[role="dialog"]')).toBeNull();
-    expect(el.querySelectorAll('.figure img').length).toBe(4);
+    expect(Array.from(el.querySelectorAll('.figure img')).map((img) => img.getAttribute('src'))).toEqual([
+      'mascot/body.webp',
+      'mascot/side-wave.webp',
+      'mascot/side-rest.webp',
+      'mascot/head.webp',
+      'mascot/arm-wave.webp',
+    ]);
   });
 
   it('opens, answers a typed question, and says it is not an AI', async () => {

@@ -140,6 +140,12 @@ public class ApplicationService {
 		applications.delete(owned(userId, id));
 	}
 
+	/** Throws not found unless this account owns the application. */
+	@Transactional(readOnly = true)
+	public void requireOwned(UUID userId, UUID id) {
+		owned(userId, id);
+	}
+
 	@Transactional(readOnly = true)
 	public List<ApplicationHint> hints(UUID userId) {
 		return applications.findByUserIdOrderByCreatedAtDesc(userId)

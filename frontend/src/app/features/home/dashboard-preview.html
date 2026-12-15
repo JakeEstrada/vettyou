@@ -1,0 +1,19 @@
+<div class="window">
+  <div class="chrome" aria-hidden="true">
+    <span class="dots"><i></i><i></i><i></i></span>
+    <span class="tab">Vettyou · Dashboard</span>
+    <span class="badge">Sample data</span>
+  </div>
+  <div class="app">
+    <div class="rail" aria-hidden="true">
+      <span class="brand"><img src="vettyou-logo.png" alt="" width="20" height="19" />Vettyou</span>
+      @for (link of rail; track link) {
+        <span [class.on]="link === 'Home'">{{ link }}</span>
+      }
+    </div>
+    <div class="screen">
+      <p class="title">Dashboard</p>
+      <app-application-dashboard [items]="items()" />
+    </div>
+  </div>
+</div>

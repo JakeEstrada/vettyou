@@ -1,0 +1,20 @@
+<dialog
+  #dialog
+  [attr.aria-label]="'Job card: ' + (application().title || 'Job posting')"
+  (cancel)="onCancel($event)"
+  (mousedown)="onPress($event)"
+  (click)="onClick($event)"
+>
+  <div class="frame">
+    <p class="bar">
+      <span class="kicker">Job card</span>
+      <button type="button" class="close" aria-label="Close" (click)="close()">
+        <span aria-hidden="true">×</span>
+      </button>
+    </p>
+    <app-job-card [view]="view()" [level]="2" [(tab)]="tab" (saved)="changed.emit($event)" />
+    <p class="bottom">
+      <button type="button" class="btn ghost small" (click)="close()">Close</button>
+    </p>
+  </div>
+</dialog>

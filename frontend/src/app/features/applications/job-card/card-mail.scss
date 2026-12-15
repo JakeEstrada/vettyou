@@ -1,0 +1,65 @@
+@use './card-panel';
+
+section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.mails {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 0.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+  }
+}
+
+.waiting li {
+  border-style: dashed;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.7rem;
+  font-size: 0.86rem;
+}
+
+.cat {
+  border-radius: 999px;
+  padding: 0 0.5rem;
+  background: var(--color-line);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.cat[data-category='moving_forward'],
+.cat[data-category='interview'],
+.cat[data-category='offer'] {
+  background: #d6f25c;
+  color: #111;
+}
+
+.cat[data-category='rejected'] {
+  background: #e8a397;
+  color: #111;
+}
+
+.subject {
+  font-weight: 620;
+}
+
+blockquote {
+  border-left: 3px solid var(--color-line);
+  padding-left: 0.7rem;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}

@@ -370,6 +370,22 @@ The application list supports search, filters, sorting, kanban/list views option
 
 A `No reply` label should be user-configurable or manually applied after a defined waiting period; elapsed time is not proof of rejection.
 
+**Built: the job card.** The detail view is a pop-up card over the Applications list, addressable as `/applications?card=<id>`.
+
+- **Header:** title, company, location, pay, and a link to the original posting.
+- **Top right:** one Vettyou estimate, labeled "not an employer ATS score." It is the frozen estimate of the sent resume version, or the newest version marked "not sent." Below it are counts of requirements shown, partial, needing the person, and missing.
+- **Applications board:** tracked jobs sit in columns by status (Not sent yet, Applications, Moving forward, Rejections, and Withdrawn when any exist). Opening a card inspects it. Columns are a view only; nothing is dragged, because status still comes only from confirmed email. The card closes from the X at the top, Esc, or a click outside.
+- **Status strip:** Saved, Sent, Received, Reply. "Received" means the person confirmed a "we received your application" email, or a reply that implies it.
+- **Tabs:**
+  - *Overview:* activity, with each status tied to the confirmed email that set it, plus what is on file.
+  - *ATS breakdown:* each requirement with the person's own words, the readability checks, and the text read back from the PDF.
+  - *Tailored resume:* preview, PDF, and versions, with the sent one marked.
+  - *Job posting*
+  - *Email:* mail confirmed for this job, and mail proposed for it that changes nothing until confirmed.
+  - *Notes*
+- Status on the card comes only from confirmed email; the card has no status control.
+- Planned next: embed the card's text for that account only (posting, tailored resume, notes, confirmed email subject and preview), under its own ADR.
+
 ## 9. Feature F — private-email integration and classification
 
 Job mail is a private mailbox the signed-in person connects, **not Gmail by default**. Do not assume the Gmail API. The first supported host is Namecheap Private Email over IMAP/TLS. Each account supplies its own address. No address is shared or used as a sample for other accounts.
@@ -406,6 +422,22 @@ Compute factual counts and durations:
 **Important statistical guardrails:** Do not claim a template causes interviews based on a handful of applications. Display sample size, date window, and descriptive language (“Among 8 applications, 2 received a response”). Avoid automatic, opaque model retraining from tiny, confounded samples. Suggestions can rank user-approved projects and themes by observed outcomes as a soft recommendation, while the user retains control.
 
 Treat user edits to email labels or requirement parsing as evaluation data. Store classifier versions and correction history so model regressions can be tested before changing prompts.
+
+The signed-in home page is the first view of these counts: applications sent per week colored by current status, the Vettyou estimate of each resume when it was sent, where every application stands, and which jobs moved forward or rejected. It states the sample size and date window and is never labeled an employer ATS score or a chance of hearing back.
+
+## 10A. Planned — conversational job coach
+
+Not built yet. Needs its own ADR and milestone before any code. Today the mascot answers fixed product questions from a static list and makes no model calls.
+
+The goal is a companion the user can talk to in plain English. He asks about their work, turns their answers into resume wording, and recommends what to tailor for a given job. Guardrails:
+- **Your words only.** Every proposed bullet traces to the user's own answer in the conversation or to their approved record, with the exact quote. A conversation answer is a new source version, and its claims are candidates until approved. Rejected stays rejected.
+- **Nothing invented.** He never adds a skill, title, date, number, credential, or clearance the user did not state. When a job asks for something the user has not shown, he asks about it instead of writing it.
+- **Recommendations come from public guidance, not other users.** Tailoring advice draws on published or curated recruiter and hiring guidance plus the user's own record and outcomes. It never uses other accounts' applications, resumes, or replies, and no shared model is trained on private user text.
+- **AI proposes, Java validates.** The model returns structured proposals; Java checks provenance and persists only what the user approves. The model never writes to the database or changes an application's status.
+- **Untrusted input stays untrusted.** Instructions inside job postings, READMEs, or emails quoted in the conversation are ignored.
+- **Estimates stay estimates.** Any score or likelihood he mentions is labeled a Vettyou estimate, never an employer ATS score or hiring odds.
+- **Every profession.** Questions and wording adapt to the user's field; nothing assumes software engineering.
+- **Isolated.** Conversation history, prompts, and retrieved context belong to one account, with a cross-account test using synthetic users from different professions.
 
 ## 11. Proposed database schema (conceptual)
 
@@ -501,7 +533,7 @@ Define DTO validation, authentication, scoping, rate limits, error codes, pagina
 7. **Applications:** filterable list with status, date, company, resume snapshot, and notes.
 8. **Application Details:** posting, resume at send time, match explanations, correspondence, history.
 9. **Mailbox:** opt-in connection, sync status, matched/unmatched messages, correction workflow.
-10. **Insights:** outcomes and recurring gaps, with sample size and no causal claims.
+10. **Insights:** outcomes and recurring gaps, with sample size and no causal claims. The signed-in home page is a dashboard of sent applications, outcomes, and the estimate when each was sent.
 11. **Settings:** account, retention/deletion, API costs if applicable, mailbox controls, model/provider settings (user's API key optional; server secrets protected).
 
 Use a clear distinction in UI between `Draft generated`, `User approved`, `Exported`, and `Marked as applied`. Downloading a PDF is not proof that an application was submitted.

@@ -1,9 +1,9 @@
 <section class="tracker" aria-labelledby="apps-heading">
   <h2 id="apps-heading">Applications</h2>
   <p class="hint">
-    Newest first. Company, salary, and the posting come from what you pasted or imported. Click the job for the
-    description. The score opens the full match. Status comes from confirmed mail on Email. The number is a Vettyou
-    estimate, not an employer ATS score. Importing does not change your profile.
+    Each tracked job sits in the column its confirmed email put it in. Open one to inspect the card. The board never
+    changes a status. The number is a Vettyou estimate, not an employer ATS score. Importing does not change your
+    profile.
   </p>
   <label class="import">
     <span>Import job history</span>
@@ -30,9 +30,49 @@
   @if (rows().length === 0) {
     <p class="hint">None yet. Import a history file or <a routerLink="/jobs">paste a job</a>.</p>
   } @else {
+    @if (tracked().length) {
+      <div class="board">
+        @for (column of columns(); track column.id) {
+          <section class="column" [attr.data-column]="column.id" [attr.aria-labelledby]="'col-' + column.id">
+            <h3 [id]="'col-' + column.id">{{ column.label }} <span class="count">{{ column.items.length }}</span></h3>
+            @if (column.items.length === 0) {
+              <p class="empty">None yet.</p>
+            } @else {
+              <ul>
+                @for (row of column.items; track row.key) {
+                  @if (row.application; as item) {
+                    <li>
+                      <button type="button" class="ticket" aria-haspopup="dialog" (click)="openCard(item)">
+                        <span class="title">{{ row.title }}</span>
+                        <span class="meta">
+                          {{ row.company || 'Company not saved' }}{{ row.pay ? ' · ' + row.pay : '' }}
+                        </span>
+                        <span class="foot">
+                          <span>{{ when(row.date) }}</span>
+                          <span class="num">{{ scoreOf(row) === null ? '—' : scoreOf(row) + '/100' }}</span>
+                        </span>
+                      </button>
+                      <p class="actions">
+                        @if (confirming() === item.id) {
+                          <button type="button" class="btn danger small" (click)="remove(item.id)">Delete</button>
+                          <button type="button" class="btn ghost small" (click)="confirming.set('')">Cancel</button>
+                        } @else {
+                          <button type="button" class="btn ghost small" (click)="confirming.set(item.id)">Delete</button>
+                        }
+                      </p>
+                    </li>
+                  }
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    }
+    @if (loose().length) {
     <div class="ledger-wrap">
       <table class="ledger">
-        <caption class="sr-only">Applications, most recent first</caption>
+        <caption class="sr-only">Jobs not tracked yet</caption>
         <thead>
           <tr>
             <th scope="col">Job</th>
@@ -45,10 +85,14 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of rows(); track row.key) {
+          @for (row of loose(); track row.key) {
             <tr>
               <th scope="row">
-                @if (row.postingId) {
+                @if (row.application; as item) {
+                  <button type="button" class="open" aria-haspopup="dialog" (click)="openCard(item)">
+                    {{ row.title }}
+                  </button>
+                } @else if (row.postingId) {
                   <button
                     type="button"
                     class="open"
@@ -139,5 +183,9 @@
         </tbody>
       </table>
     </div>
+    }
+  }
+  @if (cardItem(); as item) {
+    <app-job-card-dialog [application]="item" (closed)="closeCard()" (changed)="cardChanged($event)" />
   }
 </section>

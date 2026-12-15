@@ -47,6 +47,12 @@ export interface MailMessage {
   confidence?: string;
 }
 
+/** The mail on one application's card: confirmed for it, and pending mail proposed for it. Newest first. */
+export interface ApplicationMail {
+  confirmed: MailMessage[];
+  waiting: MailMessage[];
+}
+
 export interface MailSync {
   fetched: number;
   pending: number;
@@ -93,6 +99,10 @@ export class MailApi {
 
   messages(): Observable<MailMessage[]> {
     return this.http.get<MailMessage[]>('/api/v1/mail/messages');
+  }
+
+  forApplication(applicationId: string): Observable<ApplicationMail> {
+    return this.http.get<ApplicationMail>(`/api/v1/applications/${applicationId}/mail`);
   }
 
   sync(): Observable<MailSync> {

@@ -120,6 +120,7 @@ const reading: JobPosting = {
   evidenceChanged: false,
   error: '',
   body: 'Strategic Project Lead',
+  sourceUrl: '',
   requirements: [],
   score: {
     total: null,

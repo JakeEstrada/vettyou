@@ -22,6 +22,7 @@ function posting(overrides: Partial<JobPosting> = {}): JobPosting {
     evidenceChanged: false,
     error: '',
     body: 'Build screens in React.\nRust required.',
+    sourceUrl: '',
     requirements: [
       {
         id: 'a',

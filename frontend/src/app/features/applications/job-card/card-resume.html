@@ -1,0 +1,64 @@
+@let resume = view().resume;
+@if (resume === undefined) {
+  <p class="empty" role="status">Loading the tailored resume…</p>
+} @else if (resume === null) {
+  <p [class]="view().errors?.resume ? 'error' : 'empty'">{{ missing() }}</p>
+  @if (!sample() && postingId()) {
+    <p class="links"><a [routerLink]="['/jobs', postingId(), 'package']">Build a tailored resume</a></p>
+  }
+} @else {
+  <div class="split">
+    <div class="sheet">
+      @if (art(); as template) {
+        <ng-container [ngTemplateOutlet]="template" />
+      } @else if (preview()) {
+        <img
+          [src]="preview()"
+          [alt]="'First page of resume version ' + resume.version"
+          [width]="width"
+          [height]="height"
+          loading="lazy"
+        />
+      }
+    </div>
+
+    <div class="side">
+      <p class="lead">
+        <strong>Version {{ resume.version }}</strong> · built {{ day(resume.createdAt) }} ·
+        {{ resume.pages === 1 ? 'one page' : resume.pages + ' pages' }}
+      </p>
+      <p class="lead">
+        @if (resume.sent) {
+          This is the version you sent. Every version stays exactly as it was built.
+        } @else {
+          Not sent yet. The version you send is kept exactly as it was.
+        }
+      </p>
+      @if (!sample() && pdf()) {
+        <p class="links">
+          <a [href]="pdf()" target="_blank" rel="noopener">Open the PDF<span class="sr-only"> (opens in a new tab)</span></a>
+          <a [routerLink]="['/jobs', postingId(), 'resume']">Resume page</a>
+        </p>
+      }
+
+      <section>
+        <p class="h" role="heading" [attr.aria-level]="level()">
+          Versions<span class="count">{{ resume.versions.length }}</span>
+        </p>
+        <ol class="versions">
+          @for (version of resume.versions; track version.id) {
+            <li [class.on]="version.id === resume.id">
+              <span>Version {{ version.version }}</span>
+              <span class="num">{{ version.total === null ? '—' : version.total + '/100' }}</span>
+              <span class="when">{{ day(version.createdAt) }}</span>
+              @if (version.sent) {
+                <span class="tag">Sent</span>
+              }
+            </li>
+          }
+        </ol>
+        <p class="fine">Each number is that version's Vettyou estimate for this posting.</p>
+      </section>
+    </div>
+  </div>
+}

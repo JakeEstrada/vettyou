@@ -12,6 +12,12 @@ export function day(iso: string | null | undefined): string {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
 }
 
+/** Month and day in UTC, for chart axes. */
+export function monthDay(time: number): string {
+  const date = new Date(time);
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+
 export function monthYear(date: string | null): string {
   if (!date) {
     return '';

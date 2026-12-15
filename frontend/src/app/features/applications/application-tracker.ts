@@ -1,12 +1,24 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { ApplicationInput, ApplicationsApi, JobApplication, statusLabel } from '../../core/api/applications-api';
+import { ApplicationInput, ApplicationsApi, JobApplication } from '../../core/api/applications-api';
 import { jobsFromHistory } from '../../core/api/history-file';
 import { JobPosting, JobPostingApi } from '../../core/api/job-posting-api';
 import { messageOf } from '../../core/auth/session';
 import { day } from '../../shared/format/dates';
 import { postingBlocks } from '../../shared/format/posting';
+import { labelOf } from './application-status';
+import { JobCardDialog } from './job-card/job-card-dialog';
+
+/** Status comes from confirmed email, so a column is only a view. Nothing is dragged between them. */
+const BOARD: { id: string; label: string; statuses: JobApplication['status'][] }[] = [
+  { id: 'draft', label: 'Not sent yet', statuses: ['draft'] },
+  { id: 'sent', label: 'Applications', statuses: ['applied', 'no_reply'] },
+  { id: 'forward', label: 'Moving forward', statuses: ['moving_forward', 'interview', 'offer'] },
+  { id: 'rejected', label: 'Rejections', statuses: ['rejected'] },
+  { id: 'withdrawn', label: 'Withdrawn', statuses: ['withdrawn'] },
+];
 
 export interface TrackableJob {
   postingId: string;
@@ -33,7 +45,7 @@ export interface LedgerRow {
 
 @Component({
   selector: 'app-application-tracker',
-  imports: [RouterLink],
+  imports: [RouterLink, JobCardDialog],
   templateUrl: './application-tracker.html',
   styleUrl: './application-tracker.scss',
 })
@@ -41,6 +53,10 @@ export class ApplicationTracker {
   private readonly api = inject(ApplicationsApi);
 
   private readonly postings = inject(JobPostingApi);
+
+  private readonly router = inject(Router);
+
+  private readonly route = inject(ActivatedRoute);
 
   readonly items = input<JobApplication[]>([]);
 
@@ -66,7 +82,27 @@ export class ApplicationTracker {
 
   readonly rows = computed(() => this.ledger());
 
+  readonly tracked = computed(() => this.rows().filter((row) => row.application));
+
+  readonly loose = computed(() => this.rows().filter((row) => !row.application));
+
+  readonly columns = computed(() => {
+    const tracked = this.tracked();
+    return BOARD.filter((column) => column.id !== 'withdrawn' || tracked.some((row) => row.status === 'withdrawn')).map(
+      (column) => ({
+        ...column,
+        items: tracked.filter((row) => row.status !== null && column.statuses.includes(row.status)),
+      }),
+    );
+  });
+
+  /** The application whose card is open; kept in the `card` query parameter. */
+  readonly card = signal('');
+
+  readonly cardItem = computed(() => this.shown().find((item) => item.id === this.card()) ?? null);
+
   constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => this.card.set(params.get('card') ?? ''));
     effect(() => {
       for (const row of this.rows()) {
         if (row.postingId && this.scoreOf(row) === null && !this.details()[row.postingId]) {
@@ -85,7 +121,21 @@ export class ApplicationTracker {
   }
 
   statusOf(item: JobApplication): string {
-    return item.status === 'draft' ? 'Waiting on email' : statusLabel(item.status);
+    return labelOf(item.status);
+  }
+
+  openCard(item: JobApplication): void {
+    this.card.set(item.id);
+    this.remember(item.id);
+  }
+
+  closeCard(): void {
+    this.card.set('');
+    this.remember(null);
+  }
+
+  cardChanged(saved: JobApplication): void {
+    this.changed.set(this.shown().map((existing) => (existing.id === saved.id ? saved : existing)));
   }
 
   scoreOf(row: LedgerRow): number | null {
@@ -169,6 +219,15 @@ export class ApplicationTracker {
         this.changed.set(this.shown().filter((item) => item.id !== id));
       },
       error: (error: unknown) => this.error.set(messageOf(error)),
+    });
+  }
+
+  private remember(card: string | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { card },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 

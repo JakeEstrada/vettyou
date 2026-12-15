@@ -1,0 +1,65 @@
+@let resume = view().resume;
+@if (resume === undefined) {
+  <p class="empty" role="status">Loading the tailored resume…</p>
+} @else if (resume === null) {
+  <p [class]="view().errors?.resume ? 'error' : 'empty'">{{ missing() }}</p>
+  @if (!sample() && view().application.postingId) {
+    <p class="links"><a [routerLink]="['/jobs', view().application.postingId, 'package']">Build a tailored resume</a></p>
+  }
+} @else {
+  <p class="lead">
+    How resume version {{ resume.version }}{{ resume.sent ? ', as sent,' : '' }} covers each requirement in this posting.
+    It is a Vettyou estimate, not an employer ATS score.
+  </p>
+  @if (resume.formula) {
+    <p class="formula"><span>How it adds up:</span> {{ resume.formula }}</p>
+  }
+
+  @for (group of groups(); track group.key) {
+    <section [attr.data-group]="group.key">
+      <p class="h" role="heading" [attr.aria-level]="level()">
+        {{ group.label }}<span class="count">{{ group.items.length }}</span>
+      </p>
+      <ul class="reqs">
+        @for (req of group.items; track req.id) {
+          <li>
+            <strong>{{ req.ask }}</strong>
+            @if (req.shows) {
+              <span class="shows">{{ req.shows }}</span>
+            }
+            <span class="status">{{ labels[req.status] }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (resume.checks.length > 0) {
+    <section>
+      <p class="h" role="heading" [attr.aria-level]="level()">
+        Readability checks<span class="count">{{ passed() }} of {{ resume.checks.length }} passed</span>
+      </p>
+      <p class="fine">Vettyou read the text back out of the PDF, the way an applicant tracking system would.</p>
+      <ul class="checks">
+        @for (check of resume.checks; track check.label) {
+          <li [class.failed]="!check.passed">
+            <span class="mark" aria-hidden="true">{{ check.passed ? '✓' : '✗' }}</span>
+            <span>
+              {{ check.label }}<span class="sr-only">: {{ check.passed ? 'passed' : 'failed' }}</span>
+              @if (!check.passed && check.detail) {
+                <span class="detail">{{ check.detail }}</span>
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (resume.plainText) {
+    <details>
+      <summary>What an applicant tracking system reads from the PDF</summary>
+      <pre>{{ resume.plainText }}</pre>
+    </details>
+  }
+}
