@@ -2,12 +2,14 @@ package com.vettyou.ai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 import com.vettyou.evidence.ClaimView;
+import com.vettyou.knowledge.KnowledgeResponse;
 import com.vettyou.profile.ExperienceText;
 import com.vettyou.profile.ProfileResponse;
 
@@ -34,6 +36,18 @@ class LimmyBriefTest {
 			.contains("med-surg nights");
 		assertThat(welder).doesNotContain("orbital welding secret").doesNotContain("City Hospital");
 		assertThat(nurse).contains("City Hospital").doesNotContain("Harbor Metal").doesNotContain("stainless pipe");
+	}
+
+	@Test
+	void aWaitingAwardIsNotSpokenAsAFact() {
+		KnowledgeResponse award = new KnowledgeResponse(UUID.randomUUID(), "award", "professional", "", "Night shift",
+				null, null, "Received the night-shift award for the ward.", "received the night-shift award for the ward.",
+				"", "candidate", "hash", Instant.EPOCH, Instant.EPOCH);
+		String text = LimmyBrief.render(blank(), List.of(), List.of(), List.of(), List.of(), List.of(award), List.of(),
+				List.of());
+
+		assertThat(text).contains("Waiting for approval").contains("night-shift award");
+		assertThat(text).doesNotContain("Approved answers");
 	}
 
 	@Test

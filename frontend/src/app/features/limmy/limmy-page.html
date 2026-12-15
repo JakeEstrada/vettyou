@@ -10,15 +10,19 @@
       <h1 id="limmy-heading">Talk with Limmy</h1>
       @if (session.account()) {
         <p class="lede">
-          Type and press Enter, or press Talk and speak. He answers from this account's saved record and says it out loud.
-          Hall puts a room around his voice. This tryout is not saved, and it does not change your resume. The corner
-          helper is still the short list of answers.
+          Type and press Enter, or press Talk and speak. He answers from this account's record and says it out loud.
+          Hall puts a room around his voice. This tryout is not saved. He can suggest a shorter wording, and you save
+          it on your record. The corner helper is still the short list of answers.
           <a routerLink="/different">Meet Limmy</a>
         </p>
 
         <div class="thread" role="log" aria-live="polite" aria-relevant="additions">
           @if (lines().length === 0) {
-            <p class="empty">Ask him about the score, a job, or how to get started.</p>
+            <p class="limmy">
+              <span class="who">Limmy</span>
+              This is not your resume. These are the skills, projects, awards, and certifications you have before we
+              tailor a resume to a job. Tell me your skills and accomplishments.
+            </p>
           }
           @for (line of lines(); track $index) {
             <p [class]="line.from">

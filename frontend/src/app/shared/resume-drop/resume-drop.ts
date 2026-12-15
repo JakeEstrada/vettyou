@@ -23,7 +23,7 @@ export class ResumeDrop {
 
   readonly busy = input(false);
 
-  readonly picked = output<ResumeFile>();
+  readonly picked = output<ResumeFile[]>();
 
   readonly over = signal(false);
 
@@ -47,44 +47,62 @@ export class ResumeDrop {
   async drop(event: DragEvent): Promise<void> {
     event.preventDefault();
     this.over.set(false);
-    await this.read(event.dataTransfer?.files?.[0]);
+    await this.readAll(event.dataTransfer?.files);
   }
 
   async choose(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
-    await this.read(input.files?.[0]);
+    await this.readAll(input.files ?? undefined);
     input.value = '';
   }
 
-  private async read(file: File | undefined): Promise<void> {
+  private async readAll(list: FileList | undefined): Promise<void> {
     this.error.set('');
-    if (!file || this.busy()) {
+    if (!list || list.length === 0 || this.busy()) {
       return;
     }
+    if (list.length > 30) {
+      this.error.set('Drop up to 30 files at a time.');
+      return;
+    }
+    const files: ResumeFile[] = [];
+    const problems: string[] = [];
+    for (const file of Array.from(list)) {
+      const read = await this.read(file);
+      if (typeof read === 'string') {
+        problems.push(`${file.name}: ${read}`);
+      } else {
+        files.push(read);
+      }
+    }
+    if (problems.length > 0) {
+      this.error.set(problems.join(' '));
+    }
+    if (files.length > 0) {
+      this.picked.emit(files);
+    }
+  }
+
+  private async read(file: File): Promise<ResumeFile | string> {
     const pdf = /\.pdf$/i.test(file.name);
     const text = /\.(txt|md|markdown)$/i.test(file.name);
     if (!pdf && !text) {
-      this.error.set('Use a .txt, .md, or .pdf file. For Word, export a PDF or paste the text.');
-      return;
+      return 'Use a .txt, .md, or .pdf file. For Word, export a PDF or paste the text.';
     }
     if (pdf) {
       if (file.size > MAX_PDF_BYTES) {
-        this.error.set('That PDF is over 5 MB. Paste the text instead.');
-        return;
+        return 'That PDF is over 5 MB. Paste the text instead.';
       }
-      this.picked.emit({ fileName: file.name, body: await toBase64(file), encoding: 'base64' });
-      return;
+      return { fileName: file.name, body: await toBase64(file), encoding: 'base64' };
     }
     const body = await file.text();
     if (body.trim().length === 0) {
-      this.error.set('That file is empty.');
-      return;
+      return 'That file is empty.';
     }
     if (body.length > MAX_TEXT) {
-      this.error.set('That file is too long. Keep it under 200,000 characters.');
-      return;
+      return 'That file is too long. Keep it under 200,000 characters.';
     }
-    this.picked.emit({ fileName: file.name, body, encoding: 'text' });
+    return { fileName: file.name, body, encoding: 'text' };
   }
 }
 

@@ -65,14 +65,15 @@ public class LimmyBrief {
 	@Transactional(readOnly = true)
 	public String forUser(UUID userId) {
 		return render(profiles.forUser(userId), experiences.texts(userId), educations.list(userId), projects.list(userId),
-				evidence.claimsFor(userId), knowledge.approved(userId), applications.list(userId), jobs.list(userId));
+				evidence.claimsFor(userId), knowledge.list(userId), applications.list(userId), jobs.list(userId));
 	}
 
 	static String render(ProfileResponse profile, List<ExperienceText> jobs, List<EducationResponse> schools,
 			List<ProjectSummary> projects, List<ClaimView> claims, List<KnowledgeResponse> knowledge,
 			List<ApplicationResponse> applications, List<JobPostingSummary> postings) {
 		StringBuilder text = new StringBuilder();
-		text.append("This account's saved record. Use only this account. ");
+		text.append("This account's saved record is not a resume. It is the skills, projects, awards, certifications, ");
+		text.append("and accomplishments saved before a resume is tailored to a job. Use only this account. ");
 		text.append("Approved lines may be spoken. Waiting lines are not facts. ");
 		text.append("Rejected lines are omitted. A job posting is not a fact about this person.\n");
 		boolean any = false;
@@ -188,20 +189,34 @@ public class LimmyBrief {
 		if (knowledge == null || knowledge.isEmpty()) {
 			return false;
 		}
-		text.append("Approved answers:\n");
+		StringBuilder approved = new StringBuilder();
+		StringBuilder waiting = new StringBuilder();
 		for (KnowledgeResponse entry : knowledge) {
+			if ("rejected".equals(entry.status())) {
+				continue;
+			}
 			String words = entry.normalizedText() == null || entry.normalizedText().isBlank() ? entry.originalText()
 					: entry.normalizedText();
 			if (words == null || words.isBlank()) {
 				continue;
 			}
-			text.append("- ");
+			StringBuilder row = "approved".equals(entry.status()) ? approved : waiting;
+			row.append("- ").append(entry.sourceType()).append(": ");
 			if (entry.title() != null && !entry.title().isBlank()) {
-				text.append(entry.title()).append(": ");
+				row.append(entry.title()).append(": ");
 			}
-			text.append(clip(words, 400)).append('\n');
+			row.append(clip(words, 400)).append('\n');
 		}
-		return true;
+		boolean any = false;
+		if (!approved.isEmpty()) {
+			text.append("Approved answers:\n").append(approved);
+			any = true;
+		}
+		if (!waiting.isEmpty()) {
+			text.append("Waiting for approval. Do not speak these as facts:\n").append(waiting);
+			any = true;
+		}
+		return any;
 	}
 
 	private static boolean applications(StringBuilder text, List<ApplicationResponse> applications) {

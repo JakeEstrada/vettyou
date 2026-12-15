@@ -10,6 +10,7 @@ export interface KnowledgeInput {
   endDate: string | null;
   originalText: string;
   technologies: string;
+  setting?: string | null;
 }
 
 export interface KnowledgeEntry extends KnowledgeInput {

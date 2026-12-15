@@ -199,6 +199,51 @@ class ResumeParserTest {
 	}
 
 	@Test
+	void aCompanyLineThenRolesFillsEachRoleAndALaterProjectStartsOnItsOwn() {
+		ResumeParser.Parsed parsed = parser.parse("""
+				Avery Chen
+				Portland, OR · (503) 555-0142 · ada@example.org · ada.dev · in/ada-dev
+
+				PROFESSIONAL EXPERIENCE
+				Nurse · City Hospital                                          May 2025 - Present
+				Portland, OR · Med-surg floor
+				Worked nights on a med-surg floor and kept the notes for the next shift.
+				Taught two new nurses the floor routine
+				Harbor Metal                                                    Jun 2022 - Present
+				Salem, OR
+				Welder                                                          2024 - Present
+				Welded stainless pipe for the shop and kept the bay stocked for the next shift.
+				Fitter                                                          Jun 2022 - Present
+				Fit frames before they shipped out to the job site each morning.
+
+				PROJECTS
+				Ward handbook · Shift guide                                     2025 - 2026
+				handbook.example · Notes
+				Wrote the night checklist the floor still uses on every shift.
+				Pantry list · Supplies
+				Counted the supply closet each Monday before the order went out.
+
+				EDUCATION
+				B.S. Nursing · State University                                 Jan 2024 - May 2026
+				""");
+
+		assertEquals(3, parsed.jobs().size());
+		assertEquals("Nurse", parsed.jobs().get(0).title());
+		assertEquals("City Hospital", parsed.jobs().get(0).employer());
+		assertEquals("Welder", parsed.jobs().get(1).title());
+		assertEquals("Harbor Metal", parsed.jobs().get(1).employer());
+		assertEquals("Salem, OR", parsed.jobs().get(1).location());
+		assertTrue(parsed.jobs().get(1).body().contains("Welded stainless pipe"));
+		assertEquals("Fitter", parsed.jobs().get(2).title());
+		assertEquals("Harbor Metal", parsed.jobs().get(2).employer());
+		assertEquals(2, parsed.projects().size());
+		assertEquals("Ward handbook", parsed.projects().get(0).name());
+		assertEquals("Pantry list", parsed.projects().get(1).name());
+		assertEquals(1, parsed.schools().size());
+		assertEquals("State University", parsed.schools().get(0).institution());
+	}
+
+	@Test
 	void noHeadingsDoNotBecomeJobs() {
 		ResumeParser.Parsed parsed = parser.parse("Avery Chen\nWorked on a lot of things.");
 

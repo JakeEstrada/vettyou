@@ -31,6 +31,47 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-15: The record does not ask the person to approve every leftover line
+
+Nothing here is committed or pushed.
+
+- **Page:** A test award that was saved while checking the page is removed. The record no longer shows a copy of each leftover sentence from a resume, and it no longer says nothing counts until it is approved. Experience, projects, schools, and skills stay. A later resume upload stores those sections and does not add a second pile of lines to approve. A cover letter is still stored with the file.
+- **Checked:** Local record after the delete: the award and the approval line are gone, and the stored jobs and schools are still there. Resume page tests passed (7). Resume import and review isolation tests passed. The local API was restarted onto the local database, so the browser session ended.
+
+### 2026-12-15: The record page stores files, it does not build a resume
+
+Nothing here is committed or pushed.
+
+- **Page:** Resume opens as the record. The drop box is first. Name, email, phone, and the other contact boxes are gone, and so is the empty resume page. A name or other detail from a file shows under About you only after it is stored. Experience, projects, summaries, schools, skills, awards, and certifications show only when something was stored. A project's write-up shows with the project.
+- **Checked:** Resume page tests. The public site still has the old builder until this is shipped.
+- **Next step:** Open the local site and drop the files. Sign in again if the session ended.
+
+### 2026-12-15: The record is not a resume yet
+
+Nothing here is committed or pushed.
+
+- **Record:** The Resume page opens on the record. It is the skills, projects, awards, certifications, accomplishments, work, and schools saved before a resume is tailored to a job. The paper preview stays on the Resume tab, which is a resume already built for one posting. Dates, titles, and wording can be edited. A repeated item says so, and it can be removed.
+- **Limmy:** He says this is not the resume and asks for the rest of the skills and accomplishments. He can suggest a shorter wording of a line already saved. He does not save it. The person edits the record.
+- **Checked:** `LimmyBriefTest`, `LimmyChatTest`, the resume page tests, and the Limmy page tests passed. An award can be stored (`V27`).
+- **Next step:** Sign in again on the local site. The local API was restarted for this. Add a line or drop files on the record, then open Limmy.
+
+### 2026-12-15: Many files fill the same account
+
+Nothing here is committed or pushed.
+
+- **Drop:** The master resume box takes many `.txt`, `.md`, and `.pdf` files at once, up to 30. A resume fills the master resume. A readme, or a Markdown note with no resume headings, is saved as a project. A cover letter is saved for approval and does not add jobs. A second drop skips anything already saved.
+- **Checked:** `DocumentKindTest` and `ResumeImportIntegrationTest` cover a nurse account and a welder account. The resume page tests send three files and show one summary.
+- **Checked on the local site:** A new account dropped a resume, a readme, and a cover letter together. The job, the project, and one line waiting for approval all showed. The local API was restarted for this, so an existing local session has to sign in again. Word files still need to be exported as PDF or pasted. This is not on the public site.
+
+### 2026-12-15: A dropped resume fills the master
+
+Nothing here is committed or pushed.
+
+- **Page:** On Master, "Post your resume" is the first block. Dropping a file, or pasting the text, fills that account's master resume: name, phone, location, links, jobs, projects, and schools. The page on the right follows. A second drop adds only lines that are not already saved.
+- **Read:** A company line followed by role lines uses the company as the employer for each role. A later "Name · detail" line starts its own project after the description above it.
+- **Checked:** `ResumeParserTest` passed (5). The resume page tests passed (5).
+- **Next step:** On the local site, open Resume, stay on Master, and drop the file. Sign in again if the page asks, because the local API was restarted.
+
 ### 2026-12-15: Built resume is a plain page
 
 Nothing here is committed or pushed. The words on the resume are unchanged. Only the look changed.

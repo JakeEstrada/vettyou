@@ -20,6 +20,7 @@ function flushLibrary(http: HttpTestingController): void {
   http.expectOne('/api/v1/projects').flush([]);
   http.expectOne('/api/v1/skills').flush([]);
   http.expectOne('/api/v1/jobs').flush([]);
+  http.expectOne('/api/v1/knowledge').flush([]);
 }
 
 describe('ResumePage', () => {
@@ -65,6 +66,62 @@ describe('ResumePage', () => {
     http.verify();
   });
 
+  it('sends every dropped file before it reloads the master resume', async () => {
+    const { fixture, http } = await setup();
+    http.expectOne('/api/v1/profile').flush(PROFILE);
+    flushLibrary(http);
+
+    fixture.componentInstance.importFiles([
+      { fileName: 'nurse-resume.txt', body: 'resume', encoding: 'text' },
+      { fileName: 'README.md', body: '# Ward Notes', encoding: 'text' },
+      { fileName: 'note.txt', body: 'Dear hiring team, I looked after patients.', encoding: 'text' },
+    ]);
+
+    const resume = http.expectOne('/api/v1/resumes/import');
+    expect(resume.request.body.fileName).toBe('nurse-resume.txt');
+    resume.flush({
+      profile: PROFILE,
+      jobs: [{ id: 'j1', label: 'Nurse at City Hospital' }],
+      projects: [],
+      schools: [],
+      skipped: [],
+      reviewLines: [],
+      kind: 'resume',
+    });
+    const notes = http.expectOne('/api/v1/resumes/import');
+    expect(notes.request.body.fileName).toBe('README.md');
+    notes.flush({
+      profile: PROFILE,
+      jobs: [],
+      projects: [{ id: 'p1', label: 'Ward Notes' }],
+      schools: [],
+      skipped: [],
+      reviewLines: [],
+      kind: 'readme',
+    });
+    const letter = http.expectOne('/api/v1/resumes/import');
+    expect(letter.request.body.fileName).toBe('note.txt');
+    letter.flush({
+      profile: PROFILE,
+      jobs: [],
+      projects: [],
+      schools: [],
+      skipped: [],
+      reviewLines: [{ id: 'k1', label: 'note' }],
+      kind: 'cover_letter',
+    });
+    http.expectOne('/api/v1/profile').flush(PROFILE);
+    flushLibrary(http);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).querySelector('.upload-master')?.textContent ?? '';
+    expect(text).toContain('Stored 1 document, 1 project write-up, 1 cover letter.');
+    expect(text).toContain('Nurse at City Hospital');
+    expect(text).toContain('Ward Notes');
+    http.verify();
+  });
+
   it('leads with the upload for a new account and keeps it there after an upload', async () => {
     const { fixture, http } = await setup();
     http.expectOne('/api/v1/profile').flush(PROFILE);
@@ -73,10 +130,13 @@ describe('ResumePage', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    const start = el.querySelector('.start') as HTMLElement;
-    expect(start.querySelector('h2')?.textContent).toBe('Start with your resume');
-    expect(start.querySelector('app-resume-drop')).not.toBeNull();
-    expect(start.compareDocumentPosition(el.querySelector('.switch')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const upload = el.querySelector('.upload-master') as HTMLElement;
+    expect(upload.querySelector('h2')?.textContent).toBe('Drop your files');
+    expect(upload.querySelector('app-resume-drop')).not.toBeNull();
+    expect(el.textContent).toContain('It is not a resume');
+    expect(el.querySelector('input[autocomplete="name"]')).toBeNull();
+    expect(el.querySelector('.sheet')).toBeNull();
+    expect(el.querySelector('app-resume-sheet')).toBeNull();
     expect(el.querySelector('details.upload')).toBeNull();
 
     fixture.componentInstance.paste.setValue('Avery Chen\n\nEXPERIENCE\n\nEngineer\nAcme\n');
@@ -97,6 +157,7 @@ describe('ResumePage', () => {
     http.expectOne('/api/v1/projects').flush([]);
     http.expectOne('/api/v1/skills').flush([]);
     http.expectOne('/api/v1/jobs').flush([]);
+    http.expectOne('/api/v1/knowledge').flush([]);
     http.expectOne('/api/v1/experiences/j1').flush({
       id: 'j1',
       employer: 'Acme',
@@ -111,7 +172,7 @@ describe('ResumePage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(el.querySelector('.start')?.textContent).toContain('Saved from this resume');
+    expect(el.querySelector('.upload-master')?.textContent).toContain('Stored 1 document.');
     http.verify();
   });
 
@@ -125,6 +186,7 @@ describe('ResumePage', () => {
     http.expectOne('/api/v1/projects').flush([]);
     http.expectOne('/api/v1/skills').flush([]);
     http.expectOne('/api/v1/jobs').flush([]);
+    http.expectOne('/api/v1/knowledge').flush([]);
     http.expectOne('/api/v1/experiences/j1').flush({
       id: 'j1',
       employer: 'Acme',
@@ -139,23 +201,24 @@ describe('ResumePage', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const sheet = () => fixture.nativeElement.querySelector('.sheet') as HTMLElement;
-    expect(sheet().querySelector('.mast')).toBeNull();
-    expect(sheet().querySelector('h2')?.textContent).toContain('Ada Lovelace');
-    expect(sheet().textContent).toContain('Professional Experience');
-    expect(sheet().textContent).toContain('Shipped the billing screen');
-    expect(fixture.nativeElement.querySelector('.start')).toBeNull();
-    expect(fixture.nativeElement.querySelector('details.upload summary')?.textContent).toBe('Upload a resume');
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.sheet')).toBeNull();
+    expect(page.textContent).toContain('It is not a resume');
+    expect(page.querySelector('input[autocomplete="name"]')).toBeNull();
+    expect(fixture.componentInstance.bodyControl('j1').value).toContain('Shipped the billing screen');
+    expect((page.querySelector('input[type="date"]') as HTMLInputElement).value).toBe('2020-01-01');
+    expect(page.querySelector('.upload-master app-resume-drop')).not.toBeNull();
 
     fixture.componentInstance.bodyControl('j1').setValue('Shipped the billing screen\nAdded audit logs');
+    fixture.componentInstance.jobForms.controls['j1'].controls.startDate.setValue('2019-06-01');
     fixture.detectChanges();
-    expect(sheet().textContent).toContain('Added audit logs');
     expect(fixture.componentInstance.dirty()).toBe(true);
 
     fixture.componentInstance.save();
     const put = http.expectOne('/api/v1/experiences/j1');
     expect(put.request.method).toBe('PUT');
     expect(put.request.body.body).toContain('Added audit logs');
+    expect(put.request.body.startDate).toBe('2019-06-01');
     put.flush({
       id: 'j1',
       employer: 'Acme',
@@ -169,6 +232,51 @@ describe('ResumePage', () => {
     });
     await fixture.whenStable();
     expect(fixture.componentInstance.dirty()).toBe(false);
+    http.verify();
+  });
+
+  it('shows a project write-up that is still waiting for approval', async () => {
+    const { fixture, http } = await setup();
+    http.expectOne('/api/v1/profile').flush(PROFILE);
+    http.expectOne('/api/v1/experiences').flush([]);
+    http.expectOne('/api/v1/educations').flush([]);
+    http.expectOne('/api/v1/projects').flush([
+      { id: 'p1', name: 'Ward handbook', summary: 'Floor notes', setting: 'professional' },
+    ]);
+    http.expectOne('/api/v1/skills').flush([]);
+    http.expectOne('/api/v1/jobs').flush([]);
+    http.expectOne('/api/v1/knowledge').flush([]);
+    http.expectOne('/api/v1/projects/p1').flush({
+      id: 'p1',
+      name: 'Ward handbook',
+      summary: 'Floor notes',
+      repoUrl: '',
+      liveUrl: '',
+      setting: 'professional',
+      sources: [],
+      claims: [
+        {
+          id: 'c1',
+          kind: 'feature',
+          name: 'Kept a checklist',
+          category: 'feature',
+          quote: '- Kept a checklist the night shift uses before the supply order goes out',
+          lineNumber: 4,
+          sourceVersionId: 's1',
+          planned: false,
+          status: 'candidate',
+        },
+      ],
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Ward handbook');
+    expect(text).toContain('Floor notes');
+    expect(text).not.toContain('Summary');
+    expect(text).toContain('Kept a checklist the night shift uses before the supply order goes out');
+    expect(text).not.toContain('No write-up was found');
     http.verify();
   });
 

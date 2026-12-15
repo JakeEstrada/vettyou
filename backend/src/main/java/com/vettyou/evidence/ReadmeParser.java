@@ -43,7 +43,7 @@ public class ReadmeParser {
 
 	public String title(String body, String fileName) {
 		return heading(body).orElseGet(() -> {
-			String base = fileName.replaceFirst("(?i)\\.(md|markdown|txt)$", "").replaceAll("[-_]+", " ").trim();
+			String base = fileName.replaceFirst("(?i)\\.(md|markdown|txt|pdf)$", "").replaceAll("[-_]+", " ").trim();
 			return base.isEmpty() || base.equalsIgnoreCase("readme") ? "Untitled project" : limit(base, 160);
 		});
 	}

@@ -11,7 +11,8 @@ public record ResumeImportResponse(
 		List<Added> projects,
 		List<Added> schools,
 		List<String> skipped,
-		List<Added> reviewLines) {
+		List<Added> reviewLines,
+		String kind) {
 
 	public record Added(UUID id, String label) {
 	}

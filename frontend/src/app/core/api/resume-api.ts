@@ -16,6 +16,7 @@ export interface ResumeImport {
   schools: ResumeAdded[];
   skipped: string[];
   reviewLines: ResumeAdded[];
+  kind?: 'resume' | 'readme' | 'cover_letter';
 }
 
 @Injectable({ providedIn: 'root' })

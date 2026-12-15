@@ -8,13 +8,13 @@
   (drop)="drop($event)"
 >
   @if (busy()) {
-    <p class="title" role="status">Reading the resume…</p>
+    <p class="title" role="status">Reading the files…</p>
   } @else {
     <p class="title">{{ label() }}</p>
     <p class="or">or</p>
     <label class="pick">
-      Choose a file
-      <input type="file" accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown" (change)="choose($event)" />
+      Choose files
+      <input type="file" multiple accept=".pdf,.txt,.md,.markdown,application/pdf,text/plain,text/markdown" (change)="choose($event)" />
     </label>
   }
 </div>

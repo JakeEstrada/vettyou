@@ -95,21 +95,12 @@ class ReviewIsolationTest {
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(json.writeValueAsString(java.util.Map.of("fileName", "nurse.txt", "body", resume, "encoding", "text"))))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.reviewLines.length()").value(1))
-			.andExpect(jsonPath("$.reviewLines[0].label").value(
-					"Cared for assigned patients on a medical unit and recorded each medication given."));
-
-		mvc.perform(post("/api/v1/resumes/import").with(csrf())
-			.session(nurse)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content(json.writeValueAsString(java.util.Map.of("fileName", "nurse.txt", "body", resume, "encoding", "text"))))
-			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.reviewLines.length()").value(0));
 
 		mvc.perform(get("/api/v1/review").session(nurse))
 			.andExpect(status().isOk())
 			.andExpect(content().string(containsString("Taught a new nurse the medication routine before the shift")))
-			.andExpect(content().string(containsString("assigned patients")))
+			.andExpect(content().string(not(containsString("assigned patients"))))
 			.andExpect(content().string(not(containsString("structural steel"))));
 		mvc.perform(get("/api/v1/review").session(welder))
 			.andExpect(status().isOk())

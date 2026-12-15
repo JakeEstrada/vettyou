@@ -10,7 +10,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vettyou.common.InvalidFieldsException;
 import com.vettyou.common.LineText;
+import com.vettyou.evidence.ReadmeParser;
 import com.vettyou.knowledge.KnowledgeRequest;
 import com.vettyou.knowledge.KnowledgeResponse;
 import com.vettyou.knowledge.KnowledgeService;
@@ -54,9 +56,11 @@ public class ResumeImportService {
 
 	private final KnowledgeService knowledge;
 
+	private final ReadmeParser readmes;
+
 	public ResumeImportService(ResumeFileReader files, ResumeParser parser, ResumeUploadRepository uploads,
 			ProfileService profiles, ExperienceService experiences, EducationService educations, ProjectService projects,
-			KnowledgeService knowledge) {
+			KnowledgeService knowledge, ReadmeParser readmes) {
 		this.files = files;
 		this.parser = parser;
 		this.uploads = uploads;
@@ -65,17 +69,44 @@ public class ResumeImportService {
 		this.educations = educations;
 		this.projects = projects;
 		this.knowledge = knowledge;
+		this.readmes = readmes;
 	}
 
 	@Transactional
 	public ResumeImportResponse importResume(UUID userId, String email, ResumeUploadRequest request) {
 		String text = files.text(request);
 		uploads.save(ResumeUpload.create(userId, request.fileName().trim(), text));
-		Parsed parsed = parser.parse(text);
+		String kind = DocumentKind.of(request.fileName(), text);
 		List<String> skipped = new ArrayList<>();
+		if (DocumentKind.README.equals(kind)) {
+			return readme(userId, email, request.fileName(), text, skipped);
+		}
+		if (DocumentKind.COVER_LETTER.equals(kind)) {
+			return letter(userId, email, request.fileName(), text, skipped);
+		}
+		Parsed parsed = parser.parse(text);
 		return new ResumeImportResponse(mergeProfile(email, parsed.contact(), skipped), jobs(email, parsed.jobs(), skipped),
 				projects(userId, parsed.projects(), skipped), schools(userId, parsed.schools(), skipped), skipped,
-				storeLines(userId, text));
+				List.of(), DocumentKind.RESUME);
+	}
+
+	private ResumeImportResponse readme(UUID userId, String email, String fileName, String text, List<String> skipped) {
+		String title = readmes.title(text, fileName);
+		for (ProjectSummary existing : projects.list(userId)) {
+			if (existing.name().equalsIgnoreCase(title.strip())) {
+				skipped.add(title + " was already saved.");
+				return new ResumeImportResponse(profiles.get(email), List.of(), List.of(), List.of(), skipped, List.of(),
+						DocumentKind.README);
+			}
+		}
+		ProjectResponse saved = projects.importExtractedText(userId, fileName.trim(), text);
+		return new ResumeImportResponse(profiles.get(email), List.of(), List.of(new Added(saved.id(), saved.name())),
+				List.of(), skipped, List.of(), DocumentKind.README);
+	}
+
+	private ResumeImportResponse letter(UUID userId, String email, String fileName, String text, List<String> skipped) {
+		return new ResumeImportResponse(profiles.get(email), List.of(), List.of(), List.of(), skipped,
+				storeLetter(userId, fileName, text, skipped), DocumentKind.COVER_LETTER);
 	}
 
 	private ProfileResponse mergeProfile(String email, Contact contact, List<String> skipped) {
@@ -156,63 +187,62 @@ public class ResumeImportService {
 		return added.reversed();
 	}
 
-	private List<Added> storeLines(UUID userId, String text) {
-		Set<String> saved = savedLines(userId);
+	private List<Added> storeLetter(UUID userId, String fileName, String text, List<String> skipped) {
+		String title = stem(fileName);
 		List<Added> added = new ArrayList<>();
-		for (String line : ResumeLines.split(text)) {
-			String normalized = LineText.normalize(line);
-			if (saved.contains(normalized.toLowerCase(Locale.ROOT))) {
+		for (String chunk : chunks(text)) {
+			if (chunk.split(" ").length < 2) {
+				skipped.add(title + " is too short to save.");
 				continue;
 			}
+			String normalized = LineText.normalize(chunk);
 			if (knowledge.existsHash(userId, LineText.sha256(normalized))) {
+				skipped.add(title + " was already saved.");
 				continue;
 			}
-			KnowledgeResponse created = knowledge.create(userId,
-					new KnowledgeRequest("resume", "", "", null, null, line, "", null));
-			added.add(new Added(created.id(), created.originalText()));
+			try {
+				KnowledgeResponse created = knowledge.create(userId, new KnowledgeRequest("cover_letter", "", title, null,
+						null, chunk, "", "professional"));
+				added.add(new Added(created.id(), title));
+			}
+			catch (InvalidFieldsException ex) {
+				skipped.add(title + " could not be saved.");
+			}
 		}
 		return added;
 	}
 
-	private Set<String> savedLines(UUID userId) {
-		Set<String> saved = new HashSet<>();
-		for (var job : experiences.texts(userId)) {
-			remember(saved, job.body());
-			remember(saved, job.title());
-			remember(saved, job.employer());
-		}
-		for (var school : educations.list(userId)) {
-			remember(saved, school.institution());
-			remember(saved, (school.credential() + " " + school.fieldOfStudy()).strip());
-		}
-		for (ProjectSummary summary : projects.list(userId)) {
-			ProjectResponse project = projects.get(userId, summary.id());
-			remember(saved, project.summary());
-			for (ProjectResponse.Source source : project.sources()) {
-				remember(saved, source.body());
-			}
-			for (var claim : project.claims()) {
-				remember(saved, claim.quote());
-				remember(saved, claim.name());
-			}
-		}
-		return saved;
-	}
-
-	private static void remember(Set<String> saved, String text) {
-		if (text == null || text.isBlank()) {
-			return;
-		}
-		for (String raw : text.split("\\R")) {
-			String line = LineText.normalize(raw);
-			if (!line.isEmpty()) {
-				saved.add(line.toLowerCase(Locale.ROOT));
-			}
-		}
-	}
-
 	private static String prefer(String incoming, String current) {
 		return incoming == null || incoming.isBlank() ? current : incoming;
+	}
+
+	private static List<String> chunks(String text) {
+		String trimmed = text == null ? "" : text.strip();
+		List<String> chunks = new ArrayList<>();
+		int at = 0;
+		while (at < trimmed.length()) {
+			int end = Math.min(trimmed.length(), at + 4000);
+			if (end < trimmed.length()) {
+				int breakAt = trimmed.lastIndexOf('\n', end);
+				if (breakAt > at + 200) {
+					end = breakAt;
+				}
+			}
+			String chunk = trimmed.substring(at, end).strip();
+			if (!chunk.isEmpty()) {
+				chunks.add(chunk);
+			}
+			at = Math.max(end, at + 1);
+		}
+		return chunks;
+	}
+
+	private static String stem(String fileName) {
+		String base = fileName.strip().replaceFirst("(?i)\\.(pdf|txt|md|markdown)$", "").replaceAll("[-_]+", " ").strip();
+		if (base.length() > 160) {
+			base = base.substring(0, 160).strip();
+		}
+		return base.isEmpty() ? "Cover letter" : base;
 	}
 
 	private static String key(String... parts) {

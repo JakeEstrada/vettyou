@@ -236,6 +236,12 @@ public class ResumeParser {
 				current.dates = dated.dates();
 				continue;
 			}
+			if (current != null && !bullet && newHeadingAfterBody(current, line)) {
+				current = new Entry(line, null);
+				entries.add(current);
+				sawBullet = false;
+				continue;
+			}
 			if (current == null || (marked && !bullet && sawBullet)) {
 				current = new Entry(bullet ? stripBullet(line) : line, null);
 				entries.add(current);
@@ -307,16 +313,78 @@ public class ResumeParser {
 
 	private List<Job> jobs(List<Entry> entries) {
 		List<Job> jobs = new ArrayList<>();
-		for (Entry entry : entries) {
-			Job job = job(entry);
+		String carriedEmployer = "";
+		String carriedLocation = "";
+		for (int index = 0; index < entries.size(); index++) {
+			Entry entry = entries.get(index);
+			if (employerHeading(entry, entries, index)) {
+				carriedEmployer = splitParts(entry.header).get(0);
+				carriedLocation = firstLocation(entry);
+				continue;
+			}
+			Job job = job(entry, carriedEmployer, carriedLocation);
 			if (job != null) {
 				jobs.add(job);
+				if (!carriedEmployer.isBlank() && !carriedEmployer.equals(job.employer())) {
+					carriedEmployer = "";
+					carriedLocation = "";
+				}
 			}
 		}
 		return jobs;
 	}
 
+	/**
+	 * A company line with its own dates, then role lines under it. The company is the employer for those roles, not a
+	 * job by itself.
+	 */
+	private boolean employerHeading(Entry entry, List<Entry> entries, int index) {
+		List<String> facts = splitParts(entry.header);
+		if (facts.size() != 1 || isTitle(facts.get(0)) || facts.get(0).length() > 80) {
+			return false;
+		}
+		for (String line : entry.lines) {
+			if (BULLET.matcher(line).matches() || line.endsWith(".") || line.split("\\s+").length > 6) {
+				return false;
+			}
+		}
+		if (index + 1 >= entries.size()) {
+			return false;
+		}
+		List<String> next = splitParts(entries.get(index + 1).header);
+		return next.size() == 1 && shortLabel(next.get(0)) && !LOCATION.matcher(next.get(0)).matches()
+				&& !isDegree(next.get(0));
+	}
+
+	private static String firstLocation(Entry entry) {
+		for (String line : entry.lines) {
+			for (String part : splitParts(line)) {
+				if (LOCATION.matcher(part).matches()) {
+					return part;
+				}
+			}
+		}
+		return "";
+	}
+
+	/** A short "Name · detail" line after the description starts the next job or project. */
+	private static boolean newHeadingAfterBody(Entry current, String line) {
+		if (line.length() > 90 || line.endsWith(".") || !line.contains(" · ") && !line.contains(" | ")) {
+			return false;
+		}
+		for (String existing : current.lines) {
+			if (BULLET.matcher(existing).matches() || existing.length() > 70 || existing.endsWith(".")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private Job job(Entry entry) {
+		return job(entry, "", "");
+	}
+
+	private Job job(Entry entry, String carriedEmployer, String carriedLocation) {
 		Shape shape = shape(entry);
 		List<String> facts = new ArrayList<>();
 		List<String> notes = new ArrayList<>();
@@ -342,6 +410,12 @@ public class ResumeParser {
 			if (at.matches() && shortLabel(at.group(1)) && shortLabel(at.group(2))) {
 				title = at.group(1).strip();
 				employer = at.group(2).strip();
+			} else if (!carriedEmployer.isBlank() && shortLabel(facts.get(0))) {
+				title = facts.get(0);
+				employer = carriedEmployer;
+				if (location.isEmpty()) {
+					location = carriedLocation;
+				}
 			} else {
 				title = facts.get(0);
 				employer = facts.get(0);

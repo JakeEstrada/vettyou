@@ -74,10 +74,21 @@ public class ProjectService {
 	@Transactional
 	public ProjectResponse importReadme(UUID userId, ReadmeUploadRequest request) {
 		validate(request);
-		String fileName = request.fileName().trim();
-		Project project = projects.save(Project.fromReadme(userId, parser.title(request.body(), fileName),
-				parser.summary(request.body())));
-		saveReadme(userId, project, request);
+		return createFromText(userId, request.fileName().trim(), request.body());
+	}
+
+	/** Saves text already read out of a dropped file. The name is the file the person dropped. */
+	@Transactional
+	public ProjectResponse importExtractedText(UUID userId, String fileName, String body) {
+		if (body.indexOf('\0') >= 0) {
+			throw new InvalidFieldsException("body", "That file is not plain text.");
+		}
+		return createFromText(userId, fileName.trim(), body);
+	}
+
+	private ProjectResponse createFromText(UUID userId, String fileName, String body) {
+		Project project = projects.save(Project.fromReadme(userId, parser.title(body, fileName), parser.summary(body)));
+		saveReadme(userId, project, new ReadmeUploadRequest(fileName, body));
 		return toResponse(project);
 	}
 

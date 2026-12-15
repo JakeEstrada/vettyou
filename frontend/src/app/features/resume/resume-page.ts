@@ -4,13 +4,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, FormRecord, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { forkJoin, merge, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { forkJoin, from, merge, of } from 'rxjs';
+import { catchError, concatMap, map, switchMap, toArray } from 'rxjs/operators';
 
-import { Education, EducationApi } from '../../core/api/education-api';
+import { Education, EducationApi, EducationInput } from '../../core/api/education-api';
 import { JobPostingApi, JobPostingSummary } from '../../core/api/job-posting-api';
+import { KnowledgeApi, KnowledgeEntry } from '../../core/api/knowledge-api';
 import { ProfileApi } from '../../core/api/profile-api';
-import { Project, ProjectApi } from '../../core/api/project-api';
+import { Project, ProjectApi, ProjectDetails } from '../../core/api/project-api';
 import { ResumeApi, ResumeImport } from '../../core/api/resume-api';
 import { SkillItem, SkillsApi } from '../../core/api/skills-api';
 import { TailoredResume, TailoredResumeApi, TailoredResumeSummary } from '../../core/api/tailored-resume-api';
@@ -19,7 +20,7 @@ import { Session, fieldErrorsOf, messageOf } from '../../core/auth/session';
 import { dateRange, lines } from '../../shared/format/dates';
 import { noteLike } from '../../shared/format/keywords';
 import { ResumeDrop, ResumeFile } from '../../shared/resume-drop/resume-drop';
-import { EMPTY_SHEET, ResumeSheet, SheetJob, SheetModel, sheetFromDocument } from './resume-sheet';
+import { EMPTY_SHEET, SheetJob, SheetModel, sheetFromDocument } from './resume-sheet';
 
 interface DraftJob {
   id: string;
@@ -35,7 +36,43 @@ interface ProjectBlock {
   id: string;
   name: string;
   bullets: string[];
+  details: ProjectDetails;
 }
+
+interface JobFields {
+  employer: FormControl<string>;
+  title: FormControl<string>;
+  location: FormControl<string>;
+  startDate: FormControl<string>;
+  endDate: FormControl<string>;
+  current: FormControl<boolean>;
+  body: FormControl<string>;
+}
+
+interface SchoolFields {
+  institution: FormControl<string>;
+  credential: FormControl<string>;
+  fieldOfStudy: FormControl<string>;
+  startDate: FormControl<string>;
+  endDate: FormControl<string>;
+}
+
+interface LineFields {
+  originalText: FormControl<string>;
+  startDate: FormControl<string>;
+  endDate: FormControl<string>;
+}
+
+const LINE_GROUPS: [string, string][] = [
+  ['skill', 'Skills you wrote down'],
+  ['accomplishment', 'Accomplishments'],
+  ['certification', 'Certifications'],
+  ['award', 'Awards'],
+  ['cover_letter', 'Cover letters'],
+  ['documentation', 'Notes'],
+  ['github_readme', 'Write-ups'],
+  ['interview', 'Interview answers'],
+];
 
 export interface RecentItem {
   postingId: string;
@@ -58,7 +95,7 @@ const CATEGORIES: Record<string, string> = {
 
 @Component({
   selector: 'app-resume-page',
-  imports: [NgTemplateOutlet, RouterLink, ReactiveFormsModule, ResumeDrop, ResumeSheet],
+  imports: [NgTemplateOutlet, RouterLink, ReactiveFormsModule, ResumeDrop],
   templateUrl: './resume-page.html',
   styleUrl: './resume-page.scss',
 })
@@ -70,6 +107,8 @@ export class ResumePage {
   private readonly projectApi = inject(ProjectApi);
 
   private readonly skillsApi = inject(SkillsApi);
+
+  private readonly knowledge = inject(KnowledgeApi);
 
   private readonly postings = inject(JobPostingApi);
 
@@ -94,18 +133,13 @@ export class ResumePage {
   /** True after the resume library has loaded for this signed-in account. */
   readonly libraryReady = signal(false);
 
-  /** Nothing was saved when the page opened, so the upload leads. Kept after an upload so its result stays put. */
-  readonly fresh = signal(false);
-
-  private loadedOnce = false;
-
   readonly importing = signal(false);
 
   readonly importError = signal('');
 
   readonly pasting = signal(false);
 
-  readonly result = signal<ResumeImport | null>(null);
+  readonly result = signal<ImportOutcome | null>(null);
 
   readonly view = signal<'master' | 'recent'>('master');
 
@@ -116,6 +150,8 @@ export class ResumePage {
   readonly projectBlocks = signal<ProjectBlock[]>([]);
 
   readonly skillItems = signal<SkillItem[]>([]);
+
+  readonly lines = signal<KnowledgeEntry[]>([]);
 
   readonly recents = signal<RecentItem[]>([]);
 
@@ -131,7 +167,13 @@ export class ResumePage {
 
   private readonly savedContact = signal('');
 
-  private readonly savedBodies = signal('');
+  private readonly savedJobs = signal('');
+
+  private readonly savedSchools = signal('');
+
+  private readonly savedProjects = signal('');
+
+  private readonly savedLines = signal('');
 
   private readonly tick = signal(0);
 
@@ -150,7 +192,20 @@ export class ResumePage {
     linkedin: new FormControl('', { nonNullable: true }),
   });
 
-  readonly bodies = new FormRecord<FormControl<string>>({});
+  readonly jobForms = new FormRecord<FormGroup<JobFields>>({});
+
+  readonly schoolForms = new FormRecord<FormGroup<SchoolFields>>({});
+
+  readonly projectForms = new FormRecord<FormGroup<{ summary: FormControl<string> }>>({});
+
+  readonly lineForms = new FormRecord<FormGroup<LineFields>>({});
+
+  readonly added = new FormGroup({
+    sourceType: new FormControl('accomplishment', { nonNullable: true }),
+    originalText: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    startDate: new FormControl('', { nonNullable: true }),
+    endDate: new FormControl('', { nonNullable: true }),
+  });
 
   readonly recentForm = new FormRecord<FormControl<string>>({});
 
@@ -158,7 +213,13 @@ export class ResumePage {
 
   readonly dirty = computed(() => {
     this.tick();
-    return this.contactKey() !== this.savedContact() || this.bodyKey() !== this.savedBodies();
+    return (
+      this.contactKey() !== this.savedContact() ||
+      this.jobSnapshot() !== this.savedJobs() ||
+      this.schoolSnapshot() !== this.savedSchools() ||
+      this.projectSnapshot() !== this.savedProjects() ||
+      this.lineSnapshot() !== this.savedLines()
+    );
   });
 
   readonly shown = computed(() => {
@@ -167,7 +228,14 @@ export class ResumePage {
   });
 
   constructor() {
-    merge(this.contact.valueChanges, this.bodies.valueChanges, this.recentForm.valueChanges)
+    merge(
+      this.contact.valueChanges,
+      this.jobForms.valueChanges,
+      this.schoolForms.valueChanges,
+      this.projectForms.valueChanges,
+      this.lineForms.valueChanges,
+      this.recentForm.valueChanges,
+    )
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
       this.tick.update((n) => n + 1);
@@ -193,7 +261,62 @@ export class ResumePage {
   }
 
   bodyControl(id: string): FormControl<string> {
-    return this.bodies.controls[id];
+    return this.jobForms.controls[id].controls.body;
+  }
+
+  keptSkills(): SkillItem[] {
+    return this.skillItems().filter((skill) => skill.status !== 'rejected');
+  }
+
+  aboutFacts(): { label: string; value: string }[] {
+    const contact = this.contact.getRawValue();
+    return [
+      ['Name', contact.displayName],
+      ['Email', contact.email],
+      ['Phone', contact.phone],
+      ['Location', contact.location],
+      ['Website', contact.website],
+      ['Link', contact.linkedin],
+    ]
+      .filter(([, value]) => value.trim() !== '')
+      .map(([label, value]) => ({ label, value }));
+  }
+
+  hasStored(): boolean {
+    return (
+      this.aboutFacts().length > 0 ||
+      this.jobs().length > 0 ||
+      this.projectBlocks().length > 0 ||
+      this.schools().length > 0 ||
+      this.keptSkills().length > 0 ||
+      this.lineGroups().length > 0
+    );
+  }
+
+  lineGroups(): { id: string; label: string; items: KnowledgeEntry[] }[] {
+    return LINE_GROUPS.map(([id, label]) => ({
+      id,
+      label,
+      items: this.lines().filter((line) => line.sourceType === id && line.status !== 'rejected'),
+    })).filter((group) => group.items.length > 0);
+  }
+
+  repeatsJob(id: string): boolean {
+    this.tick();
+    const key = this.jobLabel(id);
+    if (key === '|') {
+      return false;
+    }
+    return this.jobs().filter((job) => this.jobLabel(job.id) === key).length > 1;
+  }
+
+  repeatsLine(id: string): boolean {
+    this.tick();
+    const key = (this.lineForms.controls[id]?.controls.originalText.value ?? '').trim().toLowerCase();
+    if (key.length < 12) {
+      return false;
+    }
+    return this.lines().filter((line) => (this.lineForms.controls[line.id]?.controls.originalText.value ?? '').trim().toLowerCase() === key).length > 1;
   }
 
   recentControl(key: string): FormControl<string> {
@@ -222,22 +345,76 @@ export class ResumePage {
     if (this.contactKey() !== this.savedContact()) {
       calls.push(this.profiles.save(this.contact.getRawValue()));
     }
-    const saved = new Map(JSON.parse(this.savedBodies() || '[]') as [string, string][]);
+    const savedJobs = new Map(
+      (JSON.parse(this.savedJobs() || '[]') as { id: string }[]).map((job) => [job.id, JSON.stringify(job)]),
+    );
     for (const job of this.jobs()) {
-      const body = this.bodies.controls[job.id]?.value ?? '';
-      if (body !== saved.get(job.id)) {
-        calls.push(
-          this.profiles.saveExperience(job.id, {
-            employer: job.employer,
-            title: job.title,
-            location: job.location,
-            startDate: job.startDate,
-            endDate: job.current ? null : job.endDate,
-            current: job.current,
-            body,
-          }),
-        );
+      const raw = this.jobForms.controls[job.id]?.getRawValue();
+      if (!raw || JSON.stringify({ id: job.id, ...raw }) === savedJobs.get(job.id)) {
+        continue;
       }
+      calls.push(
+        this.profiles.saveExperience(job.id, {
+          employer: raw.employer,
+          title: raw.title,
+          location: raw.location,
+          startDate: raw.startDate || null,
+          endDate: raw.current || raw.endDate === '' ? null : raw.endDate,
+          current: raw.current,
+          body: raw.body,
+        }),
+      );
+    }
+    const savedSchools = new Map(
+      (JSON.parse(this.savedSchools() || '[]') as { id: string }[]).map((school) => [school.id, JSON.stringify(school)]),
+    );
+    for (const school of this.schools()) {
+      const raw = this.schoolForms.controls[school.id]?.getRawValue();
+      if (!raw || JSON.stringify({ id: school.id, ...raw }) === savedSchools.get(school.id)) {
+        continue;
+      }
+      const body: EducationInput = {
+        institution: raw.institution,
+        credential: raw.credential,
+        fieldOfStudy: raw.fieldOfStudy,
+        startDate: raw.startDate || null,
+        endDate: raw.endDate || null,
+      };
+      calls.push(this.educationApi.save(school.id, body));
+    }
+    const savedProjects = new Map(
+      (JSON.parse(this.savedProjects() || '[]') as { id: string; summary: string }[]).map((project) => [
+        project.id,
+        project.summary,
+      ]),
+    );
+    for (const project of this.projectBlocks()) {
+      const summary = this.projectForms.controls[project.id]?.controls.summary.value ?? '';
+      if (summary === (savedProjects.get(project.id) ?? '')) {
+        continue;
+      }
+      calls.push(this.projectApi.save(project.id, { ...project.details, summary }));
+    }
+    const savedLines = new Map(
+      (JSON.parse(this.savedLines() || '[]') as { id: string }[]).map((line) => [line.id, JSON.stringify(line)]),
+    );
+    for (const line of this.lines()) {
+      const raw = this.lineForms.controls[line.id]?.getRawValue();
+      if (!raw || line.status === 'rejected' || JSON.stringify({ id: line.id, ...raw }) === savedLines.get(line.id)) {
+        continue;
+      }
+      calls.push(
+        this.knowledge.save(line.id, {
+          sourceType: line.sourceType,
+          employer: line.employer,
+          title: line.title,
+          startDate: raw.startDate || null,
+          endDate: raw.endDate || null,
+          originalText: raw.originalText,
+          technologies: line.technologies,
+          setting: line.setting,
+        }),
+      );
     }
     if (calls.length === 0) {
       return;
@@ -246,9 +423,8 @@ export class ResumePage {
     forkJoin(calls).subscribe({
       next: () => {
         this.saving.set(false);
-        this.savedContact.set(this.contactKey());
-        this.savedBodies.set(this.bodyKey());
-        this.savedNote.set('Saved. Tailored resumes you already built stay as they were.');
+        this.remember();
+        this.savedNote.set('Saved. A resume for a job is built later, from this record.');
       },
       error: (error: unknown) => {
         this.saving.set(false);
@@ -259,22 +435,42 @@ export class ResumePage {
   }
 
   importResume(file: ResumeFile): void {
+    this.importFiles([file]);
+  }
+
+  importFiles(files: ResumeFile[]): void {
+    if (files.length === 0) {
+      return;
+    }
     this.importError.set('');
     this.result.set(null);
     this.importing.set(true);
-    this.resumes.importResume(file.fileName, file.body, file.encoding).subscribe({
-      next: (imported) => {
+    this.view.set('master');
+    from(files)
+      .pipe(
+        concatMap((file) =>
+          this.resumes.importResume(file.fileName, file.body, file.encoding).pipe(
+            map((imported) => ({ imported, error: '' })),
+            catchError((error: unknown) => {
+              const fieldErrors = fieldErrorsOf(error);
+              const message = fieldErrors.length > 0 ? fieldErrors[0].message : messageOf(error);
+              return of({ imported: null, error: `${file.fileName}: ${message}` });
+            }),
+          ),
+        ),
+        toArray(),
+      )
+      .subscribe((rows) => {
         this.importing.set(false);
-        this.result.set(imported);
         this.pasting.set(false);
-        this.load();
-      },
-      error: (error: unknown) => {
-        this.importing.set(false);
-        const fieldErrors = fieldErrorsOf(error);
-        this.importError.set(fieldErrors.length > 0 ? fieldErrors[0].message : messageOf(error));
-      },
-    });
+        const errors = rows.flatMap((row) => (row.error ? [row.error] : []));
+        const saved = rows.flatMap((row) => (row.imported ? [row.imported] : []));
+        this.importError.set(errors.join(' '));
+        this.result.set(saved.length > 0 ? outcome(saved) : null);
+        if (saved.length > 0) {
+          this.load();
+        }
+      });
   }
 
   pasteResume(): void {
@@ -282,7 +478,7 @@ export class ResumePage {
     if (this.paste.invalid) {
       return;
     }
-    this.importResume({ fileName: 'pasted-resume.txt', body: this.paste.value, encoding: 'text' });
+    this.importFiles([{ fileName: 'pasted-resume.txt', body: this.paste.value, encoding: 'text' }]);
   }
 
   private load(): void {
@@ -299,6 +495,7 @@ export class ResumePage {
             projects: this.projectApi.list(),
             skills: this.skillsApi.list(),
             postings: this.postings.list(),
+            lines: this.knowledge.list(),
           });
         }),
         switchMap((library) =>
@@ -317,43 +514,31 @@ export class ResumePage {
                 : forkJoin(library.postings.map((posting) => this.recentOf(posting))),
             schools: of(library.schools),
             skills: of(library.skills),
+            lines: of(library.lines),
           }),
         ),
       )
       .subscribe({
         next: (library) => {
-          if (!this.loadedOnce) {
-            this.loadedOnce = true;
-            this.fresh.set(library.jobs.length === 0 && library.projects.length === 0 && library.schools.length === 0);
-          }
           this.schools.set(library.schools);
           this.skillItems.set(library.skills);
+          this.lines.set(library.lines);
           this.projectBlocks.set(
             library.projects.map((project) => ({
               id: project.id,
               name: project.name,
               bullets: project.claims
-                .filter((claim) => claim.kind === 'feature' && claim.status === 'approved' && !claim.planned)
-                .map((claim) => claim.name),
+                .filter((claim) => claim.kind === 'feature' && claim.status !== 'rejected')
+                .map((claim) => claim.quote.replace(/^(?:[-*+]|\d+[.)])\s+/, '').trim() || claim.name),
+              details: {
+                summary: project.summary,
+                repoUrl: project.repoUrl,
+                liveUrl: project.liveUrl,
+                setting: project.setting,
+              },
             })),
           );
-          for (const name of Object.keys(this.bodies.controls)) {
-            this.bodies.removeControl(name, { emitEvent: false });
-          }
-          const drafts: DraftJob[] = library.jobs.map((job) => {
-            this.bodies.addControl(job.id, new FormControl(job.body, { nonNullable: true }), { emitEvent: false });
-            return {
-              id: job.id,
-              employer: job.employer,
-              title: job.title,
-              location: job.location,
-              startDate: job.startDate,
-              endDate: job.endDate,
-              current: job.current,
-            };
-          });
-          this.jobs.set(drafts);
-          this.savedBodies.set(this.bodyKey());
+          this.fillRecord(library.jobs, library.schools, library.projects, library.lines);
           const recents = library.recents
             .filter((item): item is RecentItem => item !== null)
             .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -465,7 +650,7 @@ export class ResumePage {
         org: job.employer,
         subtitle: job.location,
         dates: dateRange(job.startDate, job.endDate, job.current),
-        bullets: lines(this.bodies.controls[job.id]?.value ?? '').filter((line) => !noteLike(line)),
+        bullets: lines(this.jobForms.controls[job.id]?.controls.body.value ?? '').filter((line) => !noteLike(line)),
       })),
       projects: this.projectBlocks().map((project) => ({
         title: project.name,
@@ -500,7 +685,219 @@ export class ResumePage {
     return JSON.stringify(this.contact.getRawValue());
   }
 
-  private bodyKey(): string {
-    return JSON.stringify(this.jobs().map((job) => [job.id, this.bodies.controls[job.id]?.value ?? '']));
+  removeJob(id: string): void {
+    this.profiles.deleteExperience(id).subscribe({
+      next: () => this.load(),
+      error: (error: unknown) => this.saveError.set(messageOf(error)),
+    });
   }
+
+  removeProject(id: string): void {
+    this.projectApi.remove(id).subscribe({
+      next: () => this.load(),
+      error: (error: unknown) => this.saveError.set(messageOf(error)),
+    });
+  }
+
+  removeSchool(id: string): void {
+    this.educationApi.remove(id).subscribe({
+      next: () => this.load(),
+      error: (error: unknown) => this.saveError.set(messageOf(error)),
+    });
+  }
+
+  removeSkill(name: string): void {
+    this.skillsApi.decide(name, 'rejected').subscribe({
+      next: (items) => this.skillItems.set(items),
+      error: (error: unknown) => this.saveError.set(messageOf(error)),
+    });
+  }
+
+  removeLine(id: string): void {
+    this.knowledge.remove(id).subscribe({
+      next: () => this.load(),
+      error: (error: unknown) => this.saveError.set(messageOf(error)),
+    });
+  }
+
+  addLine(): void {
+    this.added.markAllAsTouched();
+    if (this.added.invalid) {
+      return;
+    }
+    const raw = this.added.getRawValue();
+    this.knowledge
+      .create({
+        sourceType: raw.sourceType,
+        employer: '',
+        title: '',
+        startDate: raw.startDate || null,
+        endDate: raw.endDate || null,
+        originalText: raw.originalText,
+        technologies: '',
+        setting: 'professional',
+      })
+      .subscribe({
+        next: () => {
+          this.added.reset({ sourceType: 'accomplishment', originalText: '', startDate: '', endDate: '' });
+          this.load();
+        },
+        error: (error: unknown) => {
+          const fieldErrors = fieldErrorsOf(error);
+          this.saveError.set(fieldErrors.length > 0 ? fieldErrors[0].message : messageOf(error));
+        },
+      });
+  }
+
+  private fillRecord(jobs: { id: string; employer: string; title: string; location: string; startDate: string | null; endDate: string | null; current: boolean; body: string }[], schools: Education[], projects: Project[], lines: KnowledgeEntry[]): void {
+    this.clear(this.jobForms);
+    this.clear(this.schoolForms);
+    this.clear(this.projectForms);
+    this.clear(this.lineForms);
+    const drafts: DraftJob[] = jobs.map((job) => {
+      this.jobForms.addControl(
+        job.id,
+        new FormGroup({
+          employer: new FormControl(job.employer, { nonNullable: true, validators: [Validators.required] }),
+          title: new FormControl(job.title, { nonNullable: true, validators: [Validators.required] }),
+          location: new FormControl(job.location, { nonNullable: true }),
+          startDate: new FormControl(job.startDate ?? '', { nonNullable: true }),
+          endDate: new FormControl(job.endDate ?? '', { nonNullable: true }),
+          current: new FormControl(job.current, { nonNullable: true }),
+          body: new FormControl(job.body, { nonNullable: true, validators: [Validators.required] }),
+        }),
+        { emitEvent: false },
+      );
+      return {
+        id: job.id,
+        employer: job.employer,
+        title: job.title,
+        location: job.location,
+        startDate: job.startDate,
+        endDate: job.endDate,
+        current: job.current,
+      };
+    });
+    this.jobs.set(drafts);
+    for (const school of schools) {
+      this.schoolForms.addControl(
+        school.id,
+        new FormGroup({
+          institution: new FormControl(school.institution, { nonNullable: true, validators: [Validators.required] }),
+          credential: new FormControl(school.credential, { nonNullable: true }),
+          fieldOfStudy: new FormControl(school.fieldOfStudy, { nonNullable: true }),
+          startDate: new FormControl(school.startDate ?? '', { nonNullable: true }),
+          endDate: new FormControl(school.endDate ?? '', { nonNullable: true }),
+        }),
+        { emitEvent: false },
+      );
+    }
+    for (const project of projects) {
+      this.projectForms.addControl(
+        project.id,
+        new FormGroup({
+          summary: new FormControl(project.summary, { nonNullable: true }),
+        }),
+        { emitEvent: false },
+      );
+    }
+    for (const line of lines) {
+      this.lineForms.addControl(
+        line.id,
+        new FormGroup({
+          originalText: new FormControl(line.originalText, { nonNullable: true, validators: [Validators.required] }),
+          startDate: new FormControl(line.startDate ?? '', { nonNullable: true }),
+          endDate: new FormControl(line.endDate ?? '', { nonNullable: true }),
+        }),
+        { emitEvent: false },
+      );
+    }
+    this.remember();
+  }
+
+  private clear(record: FormRecord): void {
+    for (const name of Object.keys(record.controls)) {
+      record.removeControl(name, { emitEvent: false });
+    }
+  }
+
+  private remember(): void {
+    this.savedContact.set(this.contactKey());
+    this.savedJobs.set(this.jobSnapshot());
+    this.savedSchools.set(this.schoolSnapshot());
+    this.savedProjects.set(this.projectSnapshot());
+    this.savedLines.set(this.lineSnapshot());
+    this.tick.update((n) => n + 1);
+  }
+
+  private jobLabel(id: string): string {
+    const group = this.jobForms.controls[id];
+    if (!group) {
+      return '|';
+    }
+    return `${group.controls.employer.value}|${group.controls.title.value}`.trim().toLowerCase();
+  }
+
+  private jobSnapshot(): string {
+    return JSON.stringify(
+      this.jobs().map((job) => ({ id: job.id, ...this.jobForms.controls[job.id].getRawValue() })),
+    );
+  }
+
+  private schoolSnapshot(): string {
+    return JSON.stringify(
+      this.schools().map((school) => ({ id: school.id, ...this.schoolForms.controls[school.id].getRawValue() })),
+    );
+  }
+
+  private projectSnapshot(): string {
+    return JSON.stringify(
+      this.projectBlocks().map((project) => ({
+        id: project.id,
+        summary: this.projectForms.controls[project.id]?.controls.summary.value ?? '',
+      })),
+    );
+  }
+
+  private lineSnapshot(): string {
+    return JSON.stringify(
+      this.lines().map((line) => ({ id: line.id, ...this.lineForms.controls[line.id].getRawValue() })),
+    );
+  }
+}
+
+interface ImportOutcome {
+  summary: string;
+  profile: ResumeImport['profile'];
+  jobs: ResumeImport['jobs'];
+  projects: ResumeImport['projects'];
+  schools: ResumeImport['schools'];
+  skipped: string[];
+  reviewLines: ResumeImport['reviewLines'];
+}
+
+function outcome(saved: ResumeImport[]): ImportOutcome {
+  const kinds = saved.map((item) => item.kind ?? 'resume');
+  const last = saved[saved.length - 1];
+  return {
+    summary: tally(kinds),
+    profile: saved.find((item) => item.kind === 'resume')?.profile ?? last.profile,
+    jobs: saved.flatMap((item) => item.jobs),
+    projects: saved.flatMap((item) => item.projects),
+    schools: saved.flatMap((item) => item.schools),
+    skipped: saved.flatMap((item) => item.skipped),
+    reviewLines: saved.flatMap((item) => item.reviewLines),
+  };
+}
+
+function tally(kinds: string[]): string {
+  const resumes = kinds.filter((kind) => kind === 'resume').length;
+  const notes = kinds.filter((kind) => kind === 'readme').length;
+  const letters = kinds.filter((kind) => kind === 'cover_letter').length;
+  const parts = [
+    resumes === 0 ? '' : `${resumes} ${resumes === 1 ? 'document' : 'documents'}`,
+    notes === 0 ? '' : `${notes} ${notes === 1 ? 'project write-up' : 'project write-ups'}`,
+    letters === 0 ? '' : `${letters} ${letters === 1 ? 'cover letter' : 'cover letters'}`,
+  ].filter((part) => part !== '');
+  return parts.length === 0 ? 'Stored.' : `Stored ${parts.join(', ')}.`;
 }

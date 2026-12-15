@@ -27,6 +27,7 @@ describe('LimmyPage', () => {
 
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('idle');
     expect(fixture.nativeElement.textContent).toContain('Limmy is here.');
+    expect(fixture.nativeElement.textContent).toContain('This is not your resume');
 
     fixture.componentInstance.draft.setValue('What is the score?');
     fixture.componentInstance.send();
