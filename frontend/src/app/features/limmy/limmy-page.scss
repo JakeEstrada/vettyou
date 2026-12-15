@@ -15,6 +15,30 @@ h1 {
   max-width: 40rem;
 }
 
+.room {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 40rem);
+  gap: 1.5rem 2rem;
+  align-items: end;
+}
+
+.presence {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+}
+
+.caption {
+  margin: 0;
+  color: var(--color-lime);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.form textarea {
+  min-height: 4.5rem;
+}
+
 .thread {
   display: grid;
   gap: 0.75rem;
@@ -71,4 +95,15 @@ h1 {
   align-items: center;
   gap: 0.4rem;
   color: var(--color-ink);
+}
+
+@media (max-width: 720px) {
+  .room {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .conversation {
+    width: 100%;
+  }
 }

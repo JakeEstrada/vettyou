@@ -1,58 +1,65 @@
 <section class="page" aria-labelledby="limmy-heading">
-  <p class="kicker">Tryout</p>
-  <h1 id="limmy-heading">Talk with Limmy</h1>
-  @if (session.account()) {
-    <p class="lede">
-      He answers in the chat and says it out loud. Hall puts a room around his voice. This tryout is not saved, and it
-      does not change your resume. The corner helper is still the short list of answers.
-      <a routerLink="/different">Meet Limmy</a>
-    </p>
-
-    <div class="thread" role="log" aria-live="polite" aria-relevant="additions">
-      @if (lines().length === 0) {
-        <p class="empty">Ask him about the score, a job, or how to get started.</p>
-      }
-      @for (line of lines(); track $index) {
-        <p [class]="line.from">
-          <span class="who">{{ line.from === 'limmy' ? 'Limmy' : 'You' }}</span>
-          {{ line.text }}
-        </p>
-      }
-      @if (busy()) {
-        <p class="status" role="status">Limmy is thinking…</p>
-      }
+  <div class="room">
+    <div class="presence">
+      <app-limmy-figure [mood]="mood()" />
+      <p class="caption" role="status">{{ caption() }}</p>
     </div>
 
-    <form class="form" (ngSubmit)="send()">
-      <label>
-        Message
-        <textarea
-          #box
-          [formControl]="draft"
-          rows="3"
-          maxlength="1000"
-          [attr.aria-invalid]="draft.invalid && draft.touched"
-        ></textarea>
-      </label>
-      <div class="row">
-        <button type="submit" [disabled]="busy()">Send</button>
-        @if (heard()) {
-          <button type="button" class="btn ghost" (click)="listen()" [disabled]="busy() || listening()">
-            {{ listening() ? 'Listening…' : 'Talk' }}
-          </button>
-        }
-        <label class="hall">
-          <input type="checkbox" [checked]="hall()" (change)="onHall($event)" />
-          Hall
-        </label>
-      </div>
-      @if (error()) {
-        <p class="form-error" role="alert">{{ error() }}</p>
+    <div class="conversation">
+      <p class="kicker">Tryout</p>
+      <h1 id="limmy-heading">Talk with Limmy</h1>
+      @if (session.account()) {
+        <p class="lede">
+          Type and press Enter, or press Talk and speak. He answers from this account's saved record and says it out loud.
+          Hall puts a room around his voice. This tryout is not saved, and it does not change your resume. The corner
+          helper is still the short list of answers.
+          <a routerLink="/different">Meet Limmy</a>
+        </p>
+
+        <div class="thread" role="log" aria-live="polite" aria-relevant="additions">
+          @if (lines().length === 0) {
+            <p class="empty">Ask him about the score, a job, or how to get started.</p>
+          }
+          @for (line of lines(); track $index) {
+            <p [class]="line.from">
+              <span class="who">{{ line.from === 'limmy' ? 'Limmy' : 'You' }}</span>
+              {{ line.text }}
+            </p>
+          }
+        </div>
+
+        <form class="form" (ngSubmit)="send()">
+          <label>
+            Message
+            <textarea
+              #box
+              [formControl]="draft"
+              rows="3"
+              maxlength="1000"
+              placeholder="Type, then press Enter"
+              [attr.aria-invalid]="draft.invalid && draft.touched"
+              (keydown.enter)="onEnter($event)"
+            ></textarea>
+          </label>
+          <div class="row">
+            <button type="button" (click)="listen()" [disabled]="busy() || speaking()">
+              {{ listening() ? 'Stop' : 'Talk' }}
+            </button>
+            <button type="submit" class="btn ghost" [disabled]="busy()">Send</button>
+            <label class="hall">
+              <input type="checkbox" [checked]="hall()" (change)="onHall($event)" />
+              Hall
+            </label>
+          </div>
+          @if (error()) {
+            <p class="form-error" role="alert">{{ error() }}</p>
+          }
+        </form>
+      } @else if (session.ready()) {
+        <p class="lede"><a routerLink="/login">Log in</a> to talk with Limmy. He listens, answers, and says it out loud.</p>
+      } @else {
+        <p class="lede" role="status">Checking your account…</p>
       }
-    </form>
-  } @else if (session.ready()) {
-    <p class="lede"><a routerLink="/login">Log in</a> to talk with Limmy.</p>
-  } @else {
-    <p class="lede" role="status">Checking your account…</p>
-  }
+    </div>
+  </div>
 </section>

@@ -1,5 +1,6 @@
 package com.vettyou.ai;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -48,10 +50,13 @@ class LimmyChatIntegrationTest {
 	void eachAccountHearsOnlyItsOwnTurnAndAVisitorCannotTalk() throws Exception {
 		when(speech.enabled()).thenReturn(true);
 		when(speech.mpeg(anyString())).thenReturn(new byte[] { 9, 8, 7 });
-		when(models.reply(anyString(), anyString(), eq("limmy_reply"), anyString()))
+		ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
+		when(models.reply(anyString(), prompt.capture(), eq("limmy_reply"), anyString()))
 			.thenAnswer(invocation -> "Heard. " + invocation.getArgument(1, String.class));
 		MockHttpSession nurse = register("limmy-nurse-" + UUID.randomUUID() + "@example.com");
 		MockHttpSession welder = register("limmy-welder-" + UUID.randomUUID() + "@example.com");
+		saveJob(nurse, "City Hospital", "Nurse", "Worked a med-surg floor.");
+		saveJob(welder, "Harbor Metal", "Welder", "Welded stainless pipe.");
 
 		mvc.perform(post("/api/v1/limmy/chat").with(csrf())
 			.contentType(MediaType.APPLICATION_JSON)
@@ -67,20 +72,33 @@ class LimmyChatIntegrationTest {
 		mvc.perform(post("/api/v1/limmy/chat").with(csrf())
 			.session(welder)
 			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"message\":\"I weld stainless pipe.\"}"))
+			.content("{\"message\":\"What have I done?\"}"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.reply").value(org.hamcrest.Matchers.containsString("stainless pipe")))
-			.andExpect(jsonPath("$.reply", org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("med-surg"))))
+			.andExpect(jsonPath("$.reply").value(org.hamcrest.Matchers.containsString("Harbor Metal")))
+			.andExpect(jsonPath("$.reply", org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("City Hospital"))))
 			.andExpect(jsonPath("$.voice").value("hall"))
 			.andExpect(jsonPath("$.audio").value("CQgH"));
 
 		mvc.perform(post("/api/v1/limmy/chat").with(csrf())
 			.session(nurse)
 			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"message\":\"I work nights on a med-surg floor.\"}"))
+			.content("{\"message\":\"What have I done?\"}"))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.reply").value(org.hamcrest.Matchers.containsString("med-surg")))
-			.andExpect(jsonPath("$.reply", org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("stainless"))));
+			.andExpect(jsonPath("$.reply").value(org.hamcrest.Matchers.containsString("City Hospital")))
+			.andExpect(jsonPath("$.reply", org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("Harbor Metal"))));
+
+		assertThat(prompt.getAllValues().get(0)).contains("Harbor Metal").doesNotContain("City Hospital");
+		assertThat(prompt.getAllValues().get(1)).contains("City Hospital").doesNotContain("Harbor Metal");
+	}
+
+	private void saveJob(MockHttpSession session, String employer, String title, String body) throws Exception {
+		String json = "{\"employer\":\"" + employer + "\",\"title\":\"" + title
+				+ "\",\"location\":\"\",\"current\":true,\"body\":\"" + body + "\"}";
+		mvc.perform(post("/api/v1/experiences").with(csrf())
+			.session(session)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json))
+			.andExpect(status().isCreated());
 	}
 
 	private MockHttpSession register(String email) throws Exception {

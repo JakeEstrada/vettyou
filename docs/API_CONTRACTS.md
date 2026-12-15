@@ -272,7 +272,7 @@ Signed-in only. Gaps are requirements on the caller's saved postings. A gap is a
 
 ### Limmy voice tryout
 
-Signed-in only. The chat is not stored. The reply is checked for a non-empty spoken line. Speech audio, when the voice is configured, is a dry recording; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
+Signed-in only. The chat is not stored. The reply is checked for a non-empty spoken line. Before the model call, Java loads that account's saved record into the prompt and leaves out rejected lines and mailbox text. Speech audio, when the voice is configured, is a dry recording from the flash voice model; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
 
 | Method | Path | Result |
 | --- | --- | --- |

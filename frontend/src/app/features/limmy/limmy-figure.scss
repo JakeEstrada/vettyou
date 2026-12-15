@@ -1,0 +1,190 @@
+$wave-pivot: 75.4% 62%;
+$head-pivot: 53.4% 57.5%;
+$float: 1.6s;
+
+:host {
+  display: block;
+  width: 11.5rem;
+  height: 19rem;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.figure {
+  position: absolute;
+  inset: 0 0 0.6rem;
+  pointer-events: none;
+  animation: float $float ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.3)) drop-shadow(0 10px 16px rgb(0 0 0 / 0.45));
+
+  * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.head,
+.head img {
+  transform-origin: $head-pivot;
+}
+
+.head {
+  transition: transform 0.45s;
+
+  img {
+    animation: sway 2.3s ease-in-out infinite alternate;
+  }
+}
+
+.side-rest {
+  transition: opacity 0.12s;
+}
+
+// Hidden layers stay out of the picture. Opacity alone still leaves a shadow under the figure's filter.
+.side-wave {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.arm-raise,
+.arm-wave {
+  transform-origin: $wave-pivot;
+}
+
+.arm-raise {
+  visibility: hidden;
+  opacity: 0;
+  transform: rotate(90deg);
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.12s;
+}
+
+.glow {
+  position: absolute;
+  left: 50%;
+  bottom: 0.15rem;
+  width: 7rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: rgb(214 242 92 / 0.22);
+  filter: blur(4px);
+  transform: translateX(-50%);
+  animation: glow $float ease-in-out infinite alternate;
+}
+
+.stage[data-mood='listen'] {
+  .head {
+    transform: rotate(-6deg);
+  }
+
+  .glow {
+    background: rgb(214 242 92 / 0.45);
+  }
+}
+
+.stage[data-mood='think'] .head img {
+  animation-duration: 1s;
+}
+
+.stage[data-mood='talk'] {
+  .figure {
+    animation-duration: 0.55s;
+  }
+
+  .head img {
+    animation: nod 0.28s ease-in-out infinite alternate;
+  }
+
+  .side-rest {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .side-wave {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .arm-raise {
+    visibility: visible;
+    opacity: 1;
+    transform: rotate(0);
+  }
+
+  .arm-wave {
+    animation: wave 0.7s ease-in-out infinite;
+  }
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-0.55rem);
+  }
+}
+
+@keyframes glow {
+  to {
+    transform: translateX(-50%) scale(0.8);
+    opacity: 0.6;
+  }
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  20% {
+    transform: rotate(-14deg);
+  }
+
+  45% {
+    transform: rotate(10deg);
+  }
+
+  70% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+
+  to {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes nod {
+  from {
+    transform: rotate(-2deg) translateY(0);
+  }
+
+  to {
+    transform: rotate(2deg) translateY(1.5%);
+  }
+}
+
+@media (max-width: 720px) {
+  :host {
+    width: 8rem;
+    height: 13.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

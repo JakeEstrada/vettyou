@@ -71,7 +71,7 @@ vettyou:
   speech:
     api-key: ${ELEVENLABS_API_KEY:}
     voice-id: ${ELEVENLABS_VOICE_ID:hShVQToVrilb4erEJjSI}
-    model: ${ELEVENLABS_MODEL:eleven_turbo_v2_5}
+    model: ${ELEVENLABS_MODEL:eleven_flash_v2_5}
   mail:
     encryption-key: ${MAIL_ENCRYPTION_KEY:}
   retrieval:

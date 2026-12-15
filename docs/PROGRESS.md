@@ -31,6 +31,24 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-14 (late): Limmy answers faster from this account
+
+Nothing here is committed or pushed.
+
+- **Speed:** Limmy's model call now sets reasoning effort to none, and the voice model is `eleven_flash_v2_5`. A reply stays under about 50 words. Other AI features still use `AI_MODEL`.
+- **Record:** Each turn loads that signed-in account only: profile, work, schools, projects, approved lines, lines waiting for approval, tracked applications, and saved posting titles. Rejected lines and the mailbox stay out. A posting is labeled as the job, not as a fact about the person. Nothing is saved and nothing trains a shared model.
+- **Checked:** `LimmyBriefTest`, `LimmyChatTest`, and `LimmyChatIntegrationTest` passed. The integration test saves a welder job and a nurse job, and each prompt contains only that account's employer.
+- **Next step:** Sign in on this local site with the account whose record is in the local database, then open Limmy. A production account's resume is not in this local database. Do not point the local API at Neon.
+
+### 2026-12-14 (late): Limmy listens, speaks, and moves
+
+Nothing here is committed or pushed.
+
+- **What was wrong:** The message box is a textarea, so pressing Enter added a blank line and never sent the chat. A try that never left the browser matches the API log: no request arrived after the first hello.
+- **Now:** Enter sends. Shift+Enter keeps a new line. Talk uses the microphone, puts the words in the box, and sends them when he finishes hearing. He speaks the reply. He bobs while he waits, leans in while listening, and waves while the voice plays. If the voice does not come back, the page says so.
+- **Checked:** Limmy page tests, 8 passed with the helper tests. A signed-in tryout on the local page sent one hello with Enter. The reply came back and played for about three seconds with the hall on. The speaking pose raises his arm. A phone-width layout stacks him above the chat.
+- **Next step:** Sign in with your own account and open Limmy. Allow the microphone when you press Talk. This is still only on the local site until it is shipped. Do not point the local API at Neon.
+
 ### 2026-12-14 (night): Limmy voice tryout
 
 Nothing here is committed or pushed.

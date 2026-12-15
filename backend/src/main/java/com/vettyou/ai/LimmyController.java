@@ -1,5 +1,7 @@
 package com.vettyou.ai;
 
+import com.vettyou.auth.CurrentUser;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,8 +19,11 @@ public class LimmyController {
 
 	private final LimmyChat limmy;
 
-	public LimmyController(LimmyChat limmy) {
+	private final CurrentUser currentUser;
+
+	public LimmyController(LimmyChat limmy, CurrentUser currentUser) {
 		this.limmy = limmy;
+		this.currentUser = currentUser;
 	}
 
 	@PostMapping("/chat")
@@ -26,7 +31,7 @@ public class LimmyController {
 		if (principal == null || principal.getUsername() == null || principal.getUsername().isBlank()) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
 		}
-		return limmy.chat(principal.getUsername(), request);
+		return limmy.chat(currentUser.id(principal), principal.getUsername(), request);
 	}
 
 }

@@ -147,7 +147,7 @@ public class OpenAiClient {
 	}
 
 	public JsonNode structured(String system, String user, String schemaName, JsonNode schema) {
-		return complete(system, user, schemaName, schema, model);
+		return complete(system, user, schemaName, schema, model, false);
 	}
 
 	public String reply(String system, String user, String schemaName, String calledModel) {
@@ -156,20 +156,25 @@ public class OpenAiClient {
 		schema.putObject("properties").putObject("reply").put("type", "string");
 		schema.putArray("required").add("reply");
 		schema.put("additionalProperties", false);
-		String reply = complete(system, user, schemaName, schema, calledModel).path("reply").asString("").strip();
+		String reply = complete(system, user, schemaName, schema, calledModel, true).path("reply").asString("").strip();
 		if (reply.isBlank()) {
 			throw new AiException("The AI service returned nothing.");
 		}
 		return reply;
 	}
 
-	private JsonNode complete(String system, String user, String schemaName, JsonNode schema, String calledModel) {
+	private JsonNode complete(String system, String user, String schemaName, JsonNode schema, String calledModel,
+			boolean quick) {
 		if (apiKey.isEmpty() || calledModel == null || calledModel.isBlank()) {
 			throw new AiException("No AI key or model is configured.");
 		}
 		ObjectNode body = json.createObjectNode();
 		String chosen = calledModel.strip();
 		body.put("model", chosen);
+		if (quick) {
+			body.put("reasoning_effort", "none");
+			body.put("max_completion_tokens", 300);
+		}
 		ArrayNode messages = body.putArray("messages");
 		messages.addObject().put("role", "system").put("content", system);
 		messages.addObject().put("role", "user").put("content", user);

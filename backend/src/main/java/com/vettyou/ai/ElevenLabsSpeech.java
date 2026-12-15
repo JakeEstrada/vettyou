@@ -36,11 +36,11 @@ public class ElevenLabsSpeech {
 	private final JsonMapper json;
 
 	public ElevenLabsSpeech(@Value("${vettyou.speech.api-key:}") String apiKey,
-			@Value("${vettyou.speech.voice-id:}") String voiceId, @Value("${vettyou.speech.model:eleven_turbo_v2_5}") String model,
+			@Value("${vettyou.speech.voice-id:}") String voiceId, @Value("${vettyou.speech.model:eleven_flash_v2_5}") String model,
 			JsonMapper json) {
 		this.apiKey = apiKey == null ? "" : apiKey.strip();
 		this.voiceId = voiceId == null ? "" : voiceId.strip();
-		this.model = model == null || model.isBlank() ? "eleven_turbo_v2_5" : model.strip();
+		this.model = model == null || model.isBlank() ? "eleven_flash_v2_5" : model.strip();
 		this.json = json;
 		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
 			.followRedirects(HttpClient.Redirect.NEVER)
