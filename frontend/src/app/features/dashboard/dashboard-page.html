@@ -18,11 +18,10 @@
     <p class="form-error" role="alert">{{ error() }}</p>
   } @else {
     <div class="parts">
-      <app-review-queue #queue (decided)="record.reload()" />
       <app-application-dashboard [items]="items()" />
       <app-application-tracker class="part" [(items)]="items" [openings]="openings()" />
       <app-mailbox-connect id="email" class="part" (recorded)="reload()" />
-      <app-evidence-record #record class="part" (changed)="queue.reload()" />
+      <app-evidence-record #record class="part" />
     </div>
   }
 </section>

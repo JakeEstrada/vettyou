@@ -117,8 +117,6 @@ describe('ResumePage', () => {
 
     const text = (fixture.nativeElement as HTMLElement).querySelector('.upload-master')?.textContent ?? '';
     expect(text).toContain('Stored 1 document, 1 project write-up, 1 cover letter.');
-    expect(text).toContain('Nurse at City Hospital');
-    expect(text).toContain('Ward Notes');
     http.verify();
   });
 
@@ -131,9 +129,12 @@ describe('ResumePage', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     const upload = el.querySelector('.upload-master') as HTMLElement;
-    expect(upload.querySelector('h2')?.textContent).toBe('Drop your files');
     expect(upload.querySelector('app-resume-drop')).not.toBeNull();
-    expect(el.textContent).toContain('It is not a resume');
+    expect(el.querySelector('#skills-heading')?.textContent).toContain('Skills');
+    expect(el.querySelector('#experience-heading')?.textContent).toContain('Experience');
+    expect(el.querySelector('#projects-heading')?.textContent).toContain('Projects');
+    expect(el.querySelector('#titles-heading')?.textContent).toContain('Titles');
+    expect(el.querySelector('#awards-heading')?.textContent).toContain('Awards');
     expect(el.querySelector('input[autocomplete="name"]')).toBeNull();
     expect(el.querySelector('.sheet')).toBeNull();
     expect(el.querySelector('app-resume-sheet')).toBeNull();
@@ -203,7 +204,7 @@ describe('ResumePage', () => {
 
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector('.sheet')).toBeNull();
-    expect(page.textContent).toContain('It is not a resume');
+    expect(page.querySelector('#experience-heading')?.textContent).toContain('Experience');
     expect(page.querySelector('input[autocomplete="name"]')).toBeNull();
     expect(fixture.componentInstance.bodyControl('j1').value).toContain('Shipped the billing screen');
     expect((page.querySelector('input[type="date"]') as HTMLInputElement).value).toBe('2020-01-01');

@@ -264,8 +264,116 @@ export class ResumePage {
     return this.jobForms.controls[id].controls.body;
   }
 
+  readonly skillDraft = new FormControl('', { nonNullable: true });
+
+  readonly lineDraft = new FormControl('', { nonNullable: true });
+
   keptSkills(): SkillItem[] {
     return this.skillItems().filter((skill) => skill.status !== 'rejected');
+  }
+
+  skillNames(): string[] {
+    const written = this.lines()
+      .filter((line) => line.sourceType === 'skill' && line.status !== 'rejected')
+      .map((line) => line.originalText.trim());
+    const seen = new Set<string>();
+    const names: string[] = [];
+    for (const name of [...this.keptSkills().map((skill) => skill.name), ...written]) {
+      const key = name.trim().toLowerCase();
+      if (key === '' || seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      names.push(name.trim());
+    }
+    return names;
+  }
+
+  entries(sourceType: string): KnowledgeEntry[] {
+    return this.lines().filter((line) => line.sourceType === sourceType && line.status !== 'rejected');
+  }
+
+  jobLines(id: string): string[] {
+    this.tick();
+    const body = this.jobForms.controls[id]?.controls.body.value ?? '';
+    return body === '' ? [''] : body.split('\n');
+  }
+
+  setJobLine(id: string, index: number, value: string): void {
+    const next = this.jobLines(id);
+    next[index] = value;
+    const control = this.bodyControl(id);
+    control.setValue(next.join('\n'));
+    control.markAsDirty();
+  }
+
+  addSkills(): void {
+    const words = this.skillDraft.value
+      .split(/[,;\n]+/)
+      .map((word) => word.trim())
+      .filter((word) => word !== '');
+    if (words.length === 0) {
+      return;
+    }
+    forkJoin(
+      words.map((word) =>
+        this.knowledge.create({
+          sourceType: 'skill',
+          employer: '',
+          title: word,
+          startDate: null,
+          endDate: null,
+          originalText: word,
+          technologies: '',
+          setting: 'professional',
+        }),
+      ),
+    ).subscribe({
+      next: () => {
+        this.skillDraft.setValue('');
+        this.load();
+      },
+      error: (error: unknown) => this.saveError.set(messageOf(error)),
+    });
+  }
+
+  addSentence(): void {
+    const text = this.lineDraft.value.trim();
+    if (text.split(/\s+/).length < 2) {
+      this.saveError.set('Write the line as a short sentence.');
+      return;
+    }
+    this.knowledge
+      .create({
+        sourceType: 'accomplishment',
+        employer: '',
+        title: '',
+        startDate: null,
+        endDate: null,
+        originalText: text,
+        technologies: '',
+        setting: 'professional',
+      })
+      .subscribe({
+        next: () => {
+          this.lineDraft.setValue('');
+          this.saveError.set('');
+          this.load();
+        },
+        error: (error: unknown) => this.saveError.set(messageOf(error)),
+      });
+  }
+
+  dropSkill(name: string): void {
+    const key = name.trim().toLowerCase();
+    if (this.keptSkills().some((skill) => skill.name.trim().toLowerCase() === key)) {
+      this.removeSkill(name);
+    }
+    for (const line of this.lines()) {
+      if (line.sourceType === 'skill' && line.originalText.trim().toLowerCase() === key) {
+        this.removeLine(line.id);
+      }
+    }
   }
 
   aboutFacts(): { label: string; value: string }[] {

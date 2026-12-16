@@ -73,7 +73,7 @@ public class EvidenceClaim {
 		claim.quote = detection.quote();
 		claim.lineNumber = detection.lineNumber();
 		claim.planned = detection.planned();
-		claim.status = CANDIDATE;
+		claim.status = APPROVED;
 		return claim;
 	}
 
@@ -88,7 +88,7 @@ public class EvidenceClaim {
 		claim.quote = feature.quote();
 		claim.lineNumber = feature.lineNumber();
 		claim.planned = feature.planned();
-		claim.status = CANDIDATE;
+		claim.status = APPROVED;
 		return claim;
 	}
 

@@ -38,7 +38,7 @@ function buttons(li: Element): string[] {
 }
 
 describe('EvidenceRecord', () => {
-  it('offers approval only on a line that is still a candidate', async () => {
+  it('lists a stored line without asking for approval', async () => {
     const { fixture, http, el } = await load();
     http.expectOne('/api/v1/knowledge').flush([
       entry('1', 'Unit routine', 'Taught the new nurse the unit routine before the shift.', 'candidate'),
@@ -48,10 +48,10 @@ describe('EvidenceRecord', () => {
     fixture.detectChanges();
 
     expect(el.querySelector('h2')?.textContent).toBe('Your record');
-    expect(el.textContent).toContain('until you approve it');
+    expect(el.textContent).not.toContain('until you approve it');
     const [nurse, welder] = Array.from(el.querySelectorAll('.entries li'));
-    expect(nurse.textContent).toContain('candidate');
-    expect(buttons(nurse)).toEqual(['Approve', 'Reject', 'Edit', 'Delete']);
+    expect(nurse.textContent).toContain('Taught the new nurse');
+    expect(buttons(nurse)).toEqual(['Reject', 'Edit', 'Delete']);
     expect(buttons(welder)).toEqual(['Edit', 'Delete']);
     http.verify();
   });

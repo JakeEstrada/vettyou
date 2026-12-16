@@ -14,12 +14,15 @@ const MAX_PDF_BYTES = 5_000_000;
   templateUrl: './resume-drop.html',
   styleUrl: './resume-drop.scss',
   host: {
+    '[class.compact]': 'compact()',
     '(document:dragover)': '$event.preventDefault()',
     '(document:drop)': '$event.preventDefault()',
   },
 })
 export class ResumeDrop {
   readonly label = input('Drop a resume here');
+
+  readonly compact = input(false);
 
   readonly busy = input(false);
 

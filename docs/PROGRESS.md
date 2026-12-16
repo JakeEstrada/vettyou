@@ -31,6 +31,13 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-15: The record is panels, and a stored file does not wait for approval
+
+Nothing here is committed or pushed.
+
+- **Page:** The dashboard no longer opens with a list of lines to approve. A skill or a write-up taken from a file is stored. The record page is a board: skills across the top, then experience, projects, titles, lines, and awards. A job opens to its own lines. The upload control sits in the header.
+- **Checked:** Record, dashboard, home, and evidence tests passed (20). Project import tests passed (2). The local API restarted and applied the migration that stores existing uploaded lines. That signs the browser out.
+
 ### 2026-12-15: The record does not ask the person to approve every leftover line
 
 Nothing here is committed or pushed.

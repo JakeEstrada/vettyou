@@ -1,8 +1,8 @@
 <section class="record" aria-labelledby="record-heading">
   <h2 id="record-heading">Your record</h2>
   <p class="hint">
-    Add a certification, an accomplishment, or other proof in your own words. It stays a candidate until you approve
-    it. Jobs, projects, and schools live on your <a routerLink="/resume">Resume</a>.
+    Add a certification, an accomplishment, or another line in your own words. Jobs, projects, and schools live on
+    your <a routerLink="/resume">record</a>.
   </p>
 
   @if (missing()) {
@@ -84,9 +84,6 @@
                 <p>{{ entry.technologies }}</p>
               }
               <p class="actions">
-                @if (entry.status === 'candidate') {
-                  <button type="button" class="btn small" (click)="decide(entry, 'approved')">Approve</button>
-                }
                 @if (entry.status !== 'rejected') {
                   <button type="button" class="btn ghost small" (click)="decide(entry, 'rejected')">Reject</button>
                 }

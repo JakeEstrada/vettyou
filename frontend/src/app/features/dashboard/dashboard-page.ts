@@ -11,13 +11,12 @@ import { messageOf } from '../../core/auth/session';
 import { ApplicationTracker, TrackableJob } from '../applications/application-tracker';
 import { EvidenceRecord } from '../knowledge/evidence-record';
 import { MailboxConnect } from '../mail/mailbox-connect';
-import { ReviewQueue } from '../review/review-queue';
 import { ApplicationDashboard } from './application-dashboard';
 
-/** The signed-in home: what waits on you, how your applications stand, the board, email, and your record. */
+/** The signed-in home: how applications stand, the board, email, and the record. */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, ApplicationDashboard, ApplicationTracker, MailboxConnect, ReviewQueue, EvidenceRecord],
+  imports: [RouterLink, ApplicationDashboard, ApplicationTracker, MailboxConnect, EvidenceRecord],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })

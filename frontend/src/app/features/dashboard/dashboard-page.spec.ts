@@ -4,7 +4,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { MailMessage } from '../../core/api/mail-api';
-import { ReviewItem } from '../../core/api/review-api';
 import { MIXED, application, words } from './dashboard-fixtures';
 import { DashboardPage } from './dashboard-page';
 
@@ -18,14 +17,6 @@ const CONNECTED = {
   host: 'mail.privateemail.com',
   port: 993,
   verifiedAt: '2026-11-08T00:00:00Z',
-};
-
-const NURSE_CLAIM: ReviewItem = {
-  source: 'knowledge',
-  id: 'k1',
-  label: 'Charge Nurse',
-  text: 'Led the night shift for a 30-bed medical unit.',
-  detail: 'accomplishment',
 };
 
 const WELDER_REPLY: MailMessage = {
@@ -46,7 +37,6 @@ const WELDER_REPLY: MailMessage = {
 };
 
 interface Sections {
-  review?: ReviewItem[];
   mail?: typeof CONNECTED | typeof NOT_CONNECTED;
   messages?: MailMessage[];
 }
@@ -62,7 +52,6 @@ async function signedIn(items = MIXED, sections: Sections = {}) {
   http.expectOne('/api/v1/jobs').flush([]);
   await fixture.whenStable();
   fixture.detectChanges();
-  http.expectOne('/api/v1/review').flush(sections.review ?? []);
   const mail = sections.mail ?? NOT_CONNECTED;
   http.expectOne('/api/v1/mail/connection').flush(mail);
   if (mail.connected) {
@@ -91,22 +80,11 @@ describe('DashboardPage', () => {
     http.verify();
   });
 
-  it('puts lines waiting for approval first and keeps the record in step when one is approved', async () => {
-    const { fixture, http, el } = await signedIn(MIXED, { review: [NURSE_CLAIM] });
-    const queue = el.querySelector('app-review-queue');
-    expect(el.querySelector('.parts')?.firstElementChild).toBe(queue);
-    expect(words(queue)).toContain('Waiting on you 1');
-    expect(queue?.textContent).toContain('Led the night shift for a 30-bed medical unit.');
-
-    Array.from(queue!.querySelectorAll('button'))
-      .find((button) => button.textContent?.trim() === 'Approve')!
-      .click();
-    http.expectOne('/api/v1/knowledge/k1/decision').flush({ id: 'k1', status: 'approved' });
-    http.expectOne('/api/v1/knowledge').flush([]);
-    await fixture.whenStable();
-    fixture.detectChanges();
-
+  it('does not ask the person to approve every stored line', async () => {
+    const { http, el } = await signedIn();
+    expect(el.querySelector('app-review-queue')).toBeNull();
     expect(el.textContent).not.toContain('Waiting on you');
+    expect(el.textContent).not.toContain('until you approve it');
     http.verify();
   });
 

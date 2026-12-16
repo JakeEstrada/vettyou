@@ -106,7 +106,7 @@ public class KnowledgeService {
 			throw new InvalidFieldsException("setting", "Choose professional, academic, personal, or theoretical.");
 		}
 		String normalized = LineText.normalize(request.originalText());
-		if (normalized.split(" ").length < 2) {
+		if (!"skill".equals(request.sourceType()) && normalized.split(" ").length < 2) {
 			throw new InvalidFieldsException("originalText", "Write at least a short sentence, not a single word.");
 		}
 		String technologies = TechnologyNames.join(TechnologyNames.from(request.originalText(), request.technologies()));

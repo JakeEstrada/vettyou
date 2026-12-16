@@ -76,8 +76,8 @@ class ProjectIntegrationTest {
 		String angular = claimId(claims, "Angular");
 		String postgresClaim = claimId(claims, "PostgreSQL");
 		for (JsonNode claim : claims) {
-			if (!"candidate".equals(claim.get("status").asString())) {
-				throw new AssertionError("New claims must start as candidates");
+			if (!"approved".equals(claim.get("status").asString())) {
+				throw new AssertionError("A line from the file is stored when it is read");
 			}
 			if (claim.get("name").asString().equals("Redis") && !claim.get("planned").asBoolean()) {
 				throw new AssertionError("Roadmap items must be flagged as planned");
@@ -106,7 +106,7 @@ class ProjectIntegrationTest {
 		JsonNode after = json.readTree(second.getResponse().getContentAsString()).get("claims");
 		assertStatus(after, "Angular", "approved");
 		assertStatus(after, "PostgreSQL", "rejected");
-		assertStatus(after, "Docker", "candidate");
+		assertStatus(after, "Docker", "approved");
 
 		mvc.perform(put("/api/v1/projects/" + id).with(csrf())
 			.session(other)
@@ -141,8 +141,8 @@ class ProjectIntegrationTest {
 		long skills = 0;
 		long features = 0;
 		for (JsonNode claim : claims) {
-			if (!"candidate".equals(claim.get("status").asString())) {
-				throw new AssertionError("Imported claims must start as candidates");
+			if (!"approved".equals(claim.get("status").asString())) {
+				throw new AssertionError("A line from the file is stored when it is read");
 			}
 			if ("skill".equals(claim.get("kind").asString())) {
 				skills++;
@@ -154,7 +154,7 @@ class ProjectIntegrationTest {
 		if (skills != 2 || features != 2) {
 			throw new AssertionError("Expected 2 skills and 2 features but got " + skills + " and " + features);
 		}
-		assertStatus(claims, "Barcode scanning", "candidate");
+		assertStatus(claims, "Barcode scanning", "approved");
 
 		mvc.perform(get("/api/v1/projects/" + idOf(imported)).session(other)).andExpect(status().isNotFound());
 		mvc.perform(post("/api/v1/projects/" + idOf(imported) + "/reread").with(csrf()).session(other))

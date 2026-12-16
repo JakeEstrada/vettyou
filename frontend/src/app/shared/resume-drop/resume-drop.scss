@@ -4,6 +4,28 @@
   margin: 0 auto;
 }
 
+:host.compact {
+  max-width: 16rem;
+  margin: 0;
+}
+
+:host.compact .zone {
+  grid-auto-flow: column;
+  justify-content: start;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+}
+
+:host.compact .or,
+:host.compact .title {
+  font-size: 0.85rem;
+}
+
+:host.compact .or {
+  display: none;
+}
+
 .zone {
   display: grid;
   justify-items: center;

@@ -30,7 +30,6 @@ async function emptyDashboard(fixture: ComponentFixture<HomePage>, http: HttpTes
   http.expectOne('/api/v1/jobs').flush([]);
   await fixture.whenStable();
   fixture.detectChanges();
-  http.expectOne('/api/v1/review').flush([]);
   http
     .expectOne('/api/v1/mail/connection')
     .flush({ connected: false, email: '', host: 'mail.privateemail.com', port: 993, verifiedAt: null });

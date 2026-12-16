@@ -28,8 +28,8 @@ public class EvidenceService {
 	}
 
 	/**
-	 * Adds a candidate for each technology and each built feature the README lists that this project has not seen
-	 * before. Items the user already approved or rejected keep that decision.
+	 * Stores each technology and each built feature the file lists that this project has not seen before. A line from
+	 * the person's own file is kept. Items they already rejected stay rejected.
 	 */
 	@Transactional
 	public void extractFromReadme(UUID userId, UUID projectId, UUID sourceVersionId, String body) {
