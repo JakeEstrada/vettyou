@@ -4,8 +4,10 @@ Usage: python3 frontend/scripts/mascot_layers.py <source.png> <out-dir> [preview
 
 Writes body.webp (no head, no right side), head.webp, arm-wave.webp (the raised
 arm), side-wave.webp (the right side as drawn, raised sleeve included) and
-side-rest.webp (the left side mirrored: a hanging sleeve and arm). All five share
-one canvas so they stack exactly. Coordinates below are for the 1080x1456 source.
+side-rest.webp (the left side mirrored: a hanging sleeve and arm). Also writes
+the both-arms pose: body-open.webp (neither hanging arm), side-left.webp and
+arm-left.webp (the raised right side mirrored). All of them share one canvas
+so they stack exactly. Coordinates below are for the 1080x1456 source.
 """
 
 import sys
@@ -102,6 +104,19 @@ def split_side(body, rest_pixels, px):
     return rest, wave
 
 
+def mirror(layer):
+    """Reflects a layer across the torso so the raised right arm can be the left arm too."""
+    reflected = Image.new("RGBA", layer.size)
+    source, dest = layer.load(), reflected.load()
+    width, height = layer.size
+    for y in range(height):
+        for x in range(width):
+            opposite = 2 * MIRROR_X - x
+            if 0 <= opposite < width:
+                dest[x, y] = source[opposite, y]
+    return reflected
+
+
 def finish(layer):
     cropped = layer.crop(CANVAS)
     height = round(cropped.height * OUT_WIDTH / cropped.width)
@@ -141,9 +156,23 @@ def main():
         head_px[x, y] = (r, g, b, a)
 
     side_rest, side_wave = split_side(body, rest_pixels, px)
+    arm_left, side_left = mirror(wave), mirror(side_wave)
+    opened = body.copy()
+    opened_px = opened.load()
+    resting = side_rest.load()
+    width, height = body.size
+    for y in range(height):
+        for x in range(width):
+            if resting[x, y][3] > 8:
+                left = 2 * MIRROR_X - x
+                if 0 <= left < width:
+                    opened_px[left, y] = (0, 0, 0, 0)
+    for x, y in rest_pixels:
+        opened_px[x, y] = (0, 0, 0, 0)
 
     layers = {"body": finish(body), "head": finish(head), "arm-wave": finish(wave),
-              "side-wave": finish(side_wave), "side-rest": finish(side_rest)}
+              "side-wave": finish(side_wave), "side-rest": finish(side_rest),
+              "body-open": finish(opened), "side-left": finish(side_left), "arm-left": finish(arm_left)}
     for name, image in layers.items():
         image.save(f"{out_dir}/{name}.webp", "WEBP", quality=88, method=6)
 

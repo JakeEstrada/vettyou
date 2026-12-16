@@ -31,6 +31,14 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-15: Limmy moves more than his head and one arm while he talks
+
+Nothing here is committed or pushed.
+
+- **Talk pose:** Limmy stays in the idle pose until he is speaking. Then his head tilts and nods, and both arms lift into a slow gesture. When the reply ends, his arms go back down.
+- **Checked:** On the local page, idle keeps both arms down. Setting the speaking pose lifts both arms, and a moment later the head and both hands had moved. Reduced motion still turns the animations off.
+- **Next step:** Sign in on the local site and send Limmy a message to see the pose for a whole reply.
+
 ### 2026-12-15: The record reads like a list and a page, and the dashboard matches the sample
 
 Nothing here is committed or pushed.
