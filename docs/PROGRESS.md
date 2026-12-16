@@ -37,7 +37,8 @@ Nothing here is committed or pushed.
 
 - **Lounge:** `/limmy` uses `frontend/public/limmy/limmy-observation-lounge.mp4` (webp poster) as the live page background. Chat panels are glass-style over the video.
 - **Saved chats:** Flyway `V31` adds `limmy_projects`, `limmy_threads`, and `limmy_messages`. Sidebar lists projects and conversations like a ChatGPT rail. Chats with a `threadId` persist for that account only and never write the Career Library. ADR 0014 amended.
-- **Checked:** Backend `LimmyChatTest`, `LimmyChatIntegrationTest`, `LimmyConversationsIntegrationTest` passed (5). Frontend limmy-page + mascot-chat passed (9).
+- **Fix:** Corner helper hides on `/limmy` (one Limmy). Lounge video is scoped to the page so the shell Home rail stays visible; lounge rail also has ← Home.
+- **Checked:** Backend `LimmyChatTest`, `LimmyChatIntegrationTest`, `LimmyConversationsIntegrationTest` passed (5). Frontend limmy-page + mascot-chat + shell passed (13).
 
 ### 2026-12-16: Career Library, Help, Connect email, and an empty dashboard that still looks like the sample
 

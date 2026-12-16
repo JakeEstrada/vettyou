@@ -2,21 +2,21 @@ import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 
 import { Session } from '../../../core/auth/session';
 import { HallPlayer } from '../../../features/limmy/hall-player';
 import { MascotChat } from './mascot-chat';
 
 describe('MascotChat', () => {
-  function render(account: { id: string; email: string } | null = null) {
+  function render(account: { id: string; email: string } | null = null, path = '/') {
     const played: boolean[] = [];
     TestBed.configureTestingModule({
       imports: [MascotChat],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([]),
+        provideRouter([{ path: '**', children: [] }]),
         { provide: Session, useValue: { account: signal(account), ready: signal(true), clear: () => undefined } },
         {
           provide: HallPlayer,
@@ -31,9 +31,11 @@ describe('MascotChat', () => {
         },
       ],
     });
+    const router = TestBed.inject(Router);
+    void router.navigateByUrl(path);
     const fixture = TestBed.createComponent(MascotChat);
     fixture.detectChanges();
-    return { fixture, el: fixture.nativeElement as HTMLElement, played, http: TestBed.inject(HttpTestingController) };
+    return { fixture, el: fixture.nativeElement as HTMLElement, played, http: TestBed.inject(HttpTestingController), router };
   }
 
   it('shows the greeting bubble and a labeled button while closed', () => {
@@ -106,6 +108,16 @@ describe('MascotChat', () => {
     expect(el.querySelector('[role="dialog"]')).toBeNull();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(toggle);
+  });
+
+  it('hides the corner helper on the full Limmy page', async () => {
+    const { fixture, el, router } = render();
+    expect(el.querySelector('button.mascot')).toBeTruthy();
+
+    await router.navigateByUrl('/limmy');
+    fixture.detectChanges();
+    expect(el.querySelector('button.mascot')).toBeNull();
+    expect(el.querySelector('.bubble')).toBeNull();
   });
 
   it('asks the signed-in Limmy and plays his voice', async () => {

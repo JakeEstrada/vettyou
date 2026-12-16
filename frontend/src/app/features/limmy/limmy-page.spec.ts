@@ -33,6 +33,7 @@ describe('LimmyPage', () => {
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('idle');
     expect(fixture.nativeElement.textContent).toContain('Limmy is here.');
     expect(fixture.nativeElement.textContent).toContain('This is not your resume');
+    expect(fixture.nativeElement.querySelector('a.home-link')?.getAttribute('href')).toBe('/');
     expect(fixture.nativeElement.querySelector('video.lounge-video')).toBeTruthy();
 
     fixture.componentInstance.draft.setValue('What is the score?');

@@ -9,16 +9,24 @@
   grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr);
   gap: 1.25rem;
   min-height: calc(100vh - 5.5rem);
-  padding: 0.75rem 0 1.5rem;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+  padding: 0.75rem var(--space-3) 1.5rem;
   isolation: isolate;
+  overflow: hidden;
 }
 
 .backdrop {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+.rail,
+.stage {
+  position: relative;
+  z-index: 1;
 }
 
 .lounge-video {
@@ -84,6 +92,18 @@ h1 {
 .rail-head {
   display: grid;
   gap: 0.65rem;
+}
+
+.home-link {
+  justify-self: start;
+  color: rgb(214 222 214 / 0.88);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.home-link:hover,
+.home-link:focus-visible {
+  color: var(--color-lime);
 }
 
 .rail-block {

@@ -16,6 +16,7 @@
   @if (session.account()) {
     <aside class="rail" aria-label="Saved chats and projects">
       <div class="rail-head">
+        <a class="home-link" routerLink="/">← Home</a>
         <p class="kicker">Observation lounge</p>
         <button type="button" class="ghost-btn" (click)="newChat()" [disabled]="busy() || loading()">New chat</button>
       </div>

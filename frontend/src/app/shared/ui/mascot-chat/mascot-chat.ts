@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 
 import { LimmyApi, LimmyTurn } from '../../../core/api/limmy-api';
 import { messageOf, Session } from '../../../core/auth/session';
@@ -33,13 +35,25 @@ export class MascotChat {
 
   private readonly player = inject(HallPlayer);
 
+  private readonly router = inject(Router);
+
   private playToken = 0;
 
-  private readonly mascotButton = viewChild.required<ElementRef<HTMLButtonElement>>('mascotButton');
+  private readonly mascotButton = viewChild<ElementRef<HTMLButtonElement>>('mascotButton');
 
   private readonly input = viewChild<ElementRef<HTMLInputElement>>('question');
 
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
+
+  /** The full Limmy page already has him; keep the corner helper off that route. */
+  readonly hidden = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.onLimmyPage()),
+      startWith(this.onLimmyPage()),
+    ),
+    { initialValue: this.onLimmyPage() },
+  );
 
   readonly open = signal(false);
 
@@ -61,7 +75,23 @@ export class MascotChat {
     question: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(MAX_QUESTION)] }),
   });
 
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        if (this.onLimmyPage()) {
+          this.open.set(false);
+        }
+      });
+  }
+
   toggle(): void {
+    if (this.hidden()) {
+      return;
+    }
     if (this.open()) {
       this.close();
     } else {
@@ -75,7 +105,12 @@ export class MascotChat {
       return;
     }
     this.open.set(false);
-    this.mascotButton().nativeElement.focus();
+    this.mascotButton()?.nativeElement.focus();
+  }
+
+  private onLimmyPage(): boolean {
+    const path = this.router.url.split(/[?#]/)[0] ?? '';
+    return path === '/limmy';
   }
 
   ask(text?: string): void {
