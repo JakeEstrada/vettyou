@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -13,6 +13,13 @@ import {
 import { Session, messageOf } from '../../core/auth/session';
 import { HallPlayer } from './hall-player';
 import { LimmyFigure, LimmyMood } from './limmy-figure';
+
+interface FloatLine {
+  id: number;
+  from: 'you' | 'limmy';
+  text: string;
+  fading: boolean;
+}
 
 interface SpeechAlternative {
   transcript: string;
@@ -49,7 +56,7 @@ interface SpeechRecognizer {
   templateUrl: './limmy-page.html',
   styleUrl: './limmy-page.scss',
 })
-export class LimmyPage {
+export class LimmyPage implements OnDestroy {
   protected readonly session = inject(Session);
 
   private readonly api = inject(LimmyApi);
@@ -66,6 +73,12 @@ export class LimmyPage {
 
   private playToken = 0;
 
+  private floatId = 0;
+
+  private fadeTimer: ReturnType<typeof setTimeout> | null = null;
+
+  private clearTimer: ReturnType<typeof setTimeout> | null = null;
+
   private bootstrapped = false;
 
   readonly draft = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] });
@@ -76,6 +89,10 @@ export class LimmyPage {
   });
 
   readonly lines = signal<LimmyTurn[]>([]);
+
+  readonly floats = signal<FloatLine[]>([]);
+
+  readonly historyOpen = signal(false);
 
   readonly projects = signal<LimmyProject[]>([]);
 
@@ -145,6 +162,9 @@ export class LimmyPage {
         this.threads.set([]);
         this.activeThreadId.set(null);
         this.lines.set([]);
+        this.floats.set([]);
+        this.historyOpen.set(false);
+        this.clearFloatTimers();
         return;
       }
       if (!this.bootstrapped) {
@@ -152,6 +172,22 @@ export class LimmyPage {
         this.refreshShelf();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.clearFloatTimers();
+  }
+
+  toggleHistory(): void {
+    this.historyOpen.update((open) => !open);
+    if (this.historyOpen()) {
+      this.floats.set([]);
+      this.clearFloatTimers();
+    }
+  }
+
+  closeHistory(): void {
+    this.historyOpen.set(false);
   }
 
   onEnter(event: Event): void {
@@ -283,6 +319,9 @@ export class LimmyPage {
         this.threads.update((list) => [thread, ...list]);
         this.activeThreadId.set(thread.id);
         this.lines.set([]);
+        this.floats.set([]);
+        this.historyOpen.set(false);
+        this.clearFloatTimers();
         this.busy.set(false);
         this.box()?.nativeElement.focus();
       },
@@ -291,7 +330,13 @@ export class LimmyPage {
   }
 
   openThread(threadId: string): void {
-    if (this.busy() || this.activeThreadId() === threadId) {
+    if (this.busy()) {
+      return;
+    }
+    if (this.activeThreadId() === threadId) {
+      this.historyOpen.set(true);
+      this.floats.set([]);
+      this.clearFloatTimers();
       return;
     }
     this.loading.set(true);
@@ -300,6 +345,9 @@ export class LimmyPage {
       next: (thread) => {
         this.activeThreadId.set(thread.id);
         this.lines.set(thread.messages.map((message) => ({ from: message.from, text: message.text })));
+        this.floats.set([]);
+        this.clearFloatTimers();
+        this.historyOpen.set(thread.messages.length > 0);
         this.loading.set(false);
       },
       error: (error: unknown) => {
@@ -322,6 +370,9 @@ export class LimmyPage {
         if (this.activeThreadId() === threadId) {
           this.activeThreadId.set(null);
           this.lines.set([]);
+          this.floats.set([]);
+          this.historyOpen.set(false);
+          this.clearFloatTimers();
         }
         this.busy.set(false);
       },
@@ -341,7 +392,13 @@ export class LimmyPage {
         this.threads.set(threads);
         this.loading.set(false);
         if (threads.length > 0) {
-          this.openThread(threads[0].id);
+          this.activeThreadId.set(threads[0].id);
+          this.api.getThread(threads[0].id).subscribe({
+            next: (thread) => {
+              this.lines.set(thread.messages.map((message) => ({ from: message.from, text: message.text })));
+            },
+            error: (error: unknown) => this.fail(error),
+          });
         }
       },
       error: (error: unknown) => {
@@ -356,6 +413,8 @@ export class LimmyPage {
     this.error.set('');
     this.busy.set(true);
     this.speaking.set(false);
+    this.historyOpen.set(false);
+    this.showFloat('you', message);
     this.player.arm();
     this.player.stop();
     const activeId = this.activeThreadId();
@@ -383,6 +442,7 @@ export class LimmyPage {
             item.id === threadId && item.title === 'New chat' ? { ...item, title: titleFrom(message) } : item,
           ),
         );
+        this.showFloat('limmy', reply.reply);
         this.draft.setValue('');
         this.busy.set(false);
         this.box()?.nativeElement.focus();
@@ -390,6 +450,7 @@ export class LimmyPage {
           void this.play(reply.audio, this.hall());
         } else {
           this.error.set('Limmy answered in the chat, but his voice did not come back.');
+          this.scheduleFloatFade(4500);
         }
       },
       error: (error: unknown) => this.fail(error),
@@ -409,7 +470,35 @@ export class LimmyPage {
     } finally {
       if (token === this.playToken) {
         this.speaking.set(false);
+        this.scheduleFloatFade(2200);
       }
+    }
+  }
+
+  private showFloat(from: 'you' | 'limmy', text: string): void {
+    this.clearFloatTimers();
+    this.floats.update((list) => {
+      const next = [...list.filter((line) => !line.fading), { id: ++this.floatId, from, text, fading: false }];
+      return next.slice(-4);
+    });
+  }
+
+  private scheduleFloatFade(holdMs: number): void {
+    this.clearFloatTimers();
+    this.fadeTimer = setTimeout(() => {
+      this.floats.update((list) => list.map((line) => ({ ...line, fading: true })));
+      this.clearTimer = setTimeout(() => this.floats.set([]), 1200);
+    }, holdMs);
+  }
+
+  private clearFloatTimers(): void {
+    if (this.fadeTimer) {
+      clearTimeout(this.fadeTimer);
+      this.fadeTimer = null;
+    }
+    if (this.clearTimer) {
+      clearTimeout(this.clearTimer);
+      this.clearTimer = null;
     }
   }
 

@@ -9,7 +9,7 @@ import { HallPlayer } from './hall-player';
 import { LimmyPage } from './limmy-page';
 
 describe('LimmyPage', () => {
-  it('loads the shelf, sends a saved turn, and does not print the audio', async () => {
+  it('keeps the cockpit open, floats a reply, and can open previous messages', async () => {
     const played: boolean[] = [];
     await TestBed.configureTestingModule({
       imports: [LimmyPage],
@@ -32,14 +32,17 @@ describe('LimmyPage', () => {
 
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('idle');
     expect(fixture.nativeElement.textContent).toContain('Limmy is here.');
-    expect(fixture.nativeElement.textContent).toContain('This is not your resume');
+    expect(fixture.nativeElement.textContent).not.toContain('Talk with Limmy');
+    expect(fixture.nativeElement.textContent).not.toContain('This is not your resume');
     expect(fixture.nativeElement.querySelector('a.home-link')?.getAttribute('href')).toBe('/');
     expect(fixture.nativeElement.querySelector('video.lounge-video')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('#limmy-message')).toBeTruthy();
 
     fixture.componentInstance.draft.setValue('What is the score?');
     fixture.componentInstance.send();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('think');
+    expect(fixture.nativeElement.textContent).toContain('What is the score?');
     const create = http.expectOne('/api/v1/limmy/threads');
     expect(create.request.body).toEqual({ projectId: null, title: 'New chat' });
     create.flush({
@@ -61,6 +64,15 @@ describe('LimmyPage', () => {
     expect(text).not.toContain('AQID');
     expect(played).toEqual([true]);
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('idle');
+
+    const history = [...fixture.nativeElement.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Previous messages'),
+    );
+    history?.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Previous messages');
+    expect(fixture.nativeElement.querySelector('.history')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('It is a Vettyou estimate.');
     http.verify();
   });
 

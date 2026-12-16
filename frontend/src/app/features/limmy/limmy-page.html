@@ -1,4 +1,4 @@
-<section class="lounge" aria-labelledby="limmy-heading">
+<section class="lounge" aria-label="Talk with Limmy">
   <div class="backdrop" aria-hidden="true">
     <video
       class="lounge-video"
@@ -103,69 +103,76 @@
   }
 
   <div class="stage">
-    <header class="intro glass">
-      <p class="kicker">Limmy</p>
-      <h1 id="limmy-heading">Talk with Limmy</h1>
+    <div class="cockpit">
       @if (session.account()) {
-        <p class="lede">
-          He answers from this account's Career Library and says it out loud. Chats and projects stay on this account.
-          They do not change your Career Library. Hall puts a room around his voice.
-          <a routerLink="/different">Meet Limmy</a>
-        </p>
-      } @else if (session.ready()) {
-        <p class="lede"><a routerLink="/login">Log in</a> to talk with Limmy in the observation lounge.</p>
-      } @else {
-        <p class="lede" role="status">Checking your account…</p>
-      }
-    </header>
-
-    @if (session.account()) {
-      <div class="conversation glass">
-        <div class="thread" role="log" aria-live="polite" aria-relevant="additions">
-          @if (lines().length === 0) {
-            <p class="bubble limmy">
-              <span class="who">Limmy</span>
-              This is not your resume. These are the skills, projects, awards, and certifications you have before we
-              tailor a resume to a job. Tell me your skills and accomplishments.
-            </p>
-          }
-          @for (line of lines(); track $index) {
-            <p class="bubble" [class]="line.from">
-              <span class="who">{{ line.from === 'limmy' ? 'Limmy' : 'You' }}</span>
-              {{ line.text }}
-            </p>
-          }
-        </div>
-
-        <form class="composer" (ngSubmit)="send()">
-          <label class="message-label" for="limmy-message">Message</label>
-          <textarea
-            id="limmy-message"
-            #box
-            class="glass-field"
-            [formControl]="draft"
-            rows="3"
-            maxlength="1000"
-            placeholder="Type, then press Enter"
-            [attr.aria-invalid]="draft.invalid && draft.touched"
-            (keydown.enter)="onEnter($event)"
-          ></textarea>
-          <div class="row">
-            <button type="button" class="talk" (click)="listen()" [disabled]="busy() || speaking()">
-              {{ listening() ? 'Stop' : 'Talk' }}
-            </button>
-            <button type="submit" class="send" [disabled]="busy()">Send</button>
-            <label class="hall">
-              <input type="checkbox" [checked]="hall()" (change)="onHall($event)" />
-              Hall
-            </label>
+        @if (historyOpen()) {
+          <div class="history glass" role="log" aria-label="Conversation history">
+            <div class="history-bar">
+              <span class="rail-label">Previous messages</span>
+              <button type="button" class="text-btn" (click)="closeHistory()">Hide</button>
+            </div>
+            @if (lines().length === 0) {
+              <p class="history-empty">Nothing in this chat yet.</p>
+            } @else {
+              @for (line of lines(); track $index) {
+                <p class="bubble" [class]="line.from">
+                  <span class="who">{{ line.from === 'limmy' ? 'Limmy' : 'You' }}</span>
+                  {{ line.text }}
+                </p>
+              }
+            }
           </div>
-          @if (error()) {
-            <p class="form-error" role="alert">{{ error() }}</p>
+        } @else {
+          <div class="floats" aria-live="polite" aria-relevant="additions">
+            @for (line of floats(); track line.id) {
+              <p class="speech" [class]="line.from" [class.fading]="line.fading">
+                <span class="who">{{ line.from === 'limmy' ? 'Limmy' : 'You' }}</span>
+                {{ line.text }}
+              </p>
+            }
+          </div>
+        }
+
+        <div class="dock">
+          @if (lines().length > 0) {
+            <button type="button" class="history-toggle" (click)="toggleHistory()">
+              {{ historyOpen() ? 'Back to cockpit' : 'Previous messages' }}
+            </button>
           }
-        </form>
-      </div>
-    }
+          <form class="composer glass" (ngSubmit)="send()">
+            <label class="sr-only" for="limmy-message">Message</label>
+            <textarea
+              id="limmy-message"
+              #box
+              class="glass-field"
+              [formControl]="draft"
+              rows="2"
+              maxlength="1000"
+              placeholder="Type, then press Enter"
+              [attr.aria-invalid]="draft.invalid && draft.touched"
+              (keydown.enter)="onEnter($event)"
+            ></textarea>
+            <div class="row">
+              <button type="button" class="talk" (click)="listen()" [disabled]="busy() || speaking()">
+                {{ listening() ? 'Stop' : 'Talk' }}
+              </button>
+              <button type="submit" class="send" [disabled]="busy()">Send</button>
+              <label class="hall">
+                <input type="checkbox" [checked]="hall()" (change)="onHall($event)" />
+                Hall
+              </label>
+            </div>
+            @if (error()) {
+              <p class="form-error" role="alert">{{ error() }}</p>
+            }
+          </form>
+        </div>
+      } @else if (session.ready()) {
+        <p class="gate glass"><a routerLink="/login">Log in</a> to talk with Limmy in the observation lounge.</p>
+      } @else {
+        <p class="gate glass" role="status">Checking your account…</p>
+      }
+    </div>
 
     <div class="presence">
       <app-limmy-figure [mood]="mood()" />
