@@ -1,21 +1,26 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, OnDestroy, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MAIL_CATEGORY_LABEL, MAIL_LABELS, MailApi, MailCategory, MailConnection, MailMessage } from '../../core/api/mail-api';
 import { fieldErrorsOf, messageOf } from '../../core/auth/session';
 import { day } from '../../shared/format/dates';
+import { LimmyFigure, LimmyMood } from '../limmy/limmy-figure';
 
 @Component({
   selector: 'app-mailbox-connect',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LimmyFigure],
   templateUrl: './mailbox-connect.html',
   styleUrl: './mailbox-connect.scss',
 })
-export class MailboxConnect {
+export class MailboxConnect implements OnDestroy {
   private readonly api = inject(MailApi);
 
+  private talkTimer: ReturnType<typeof setTimeout> | null = null;
+
   readonly recorded = output<void>();
+
+  readonly coachMood = signal<LimmyMood>('talk');
 
   readonly loading = signal(true);
 
@@ -49,6 +54,14 @@ export class MailboxConnect {
 
   constructor() {
     this.refresh();
+    this.talkTimer = setTimeout(() => this.coachMood.set('idle'), 4200);
+  }
+
+  ngOnDestroy(): void {
+    if (this.talkTimer) {
+      clearTimeout(this.talkTimer);
+      this.talkTimer = null;
+    }
   }
 
   label(category: MailMessage['category']): string {

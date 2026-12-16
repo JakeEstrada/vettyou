@@ -4,30 +4,19 @@
 
 .page {
   display: grid;
-  gap: 1.25rem;
+  gap: 1rem;
   justify-items: center;
   margin: 0 auto;
-  padding: 2rem 1.5rem 2.5rem;
+  padding: 1.5rem 1.5rem 2.5rem;
   width: min(56rem, 100%);
   text-align: center;
 }
 
-header {
-  width: 100%;
-  max-width: 36rem;
-}
-
-header h1 {
-  margin: 0 0 0.45rem;
+h1 {
+  margin: 0;
   font-size: 1.6rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-}
-
-header p {
-  margin: 0;
-  color: var(--color-muted);
-  line-height: 1.45;
 }
 
 app-mailbox-connect {

@@ -24,8 +24,9 @@ describe('MailboxConnect', () => {
 
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Connect email');
-    expect(text).toContain('dedicated to job searches');
-    expect(text).toContain('mail.privateemail.com');
+    expect(text).toContain('Connect the mailbox you apply from');
+    expect(text).not.toContain('dedicated to job searches');
+    expect(fixture.nativeElement.querySelector('app-limmy-figure')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#mailbox-password')).not.toBeNull();
 
     fixture.componentInstance.form.setValue({

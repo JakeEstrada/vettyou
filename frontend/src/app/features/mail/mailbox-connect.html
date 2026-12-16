@@ -72,12 +72,14 @@
     </div>
   } @else {
     <h2 id="mail-inbox-heading" class="sr-only">Connect a mailbox</h2>
-    <p class="hint">
-      Use a mailbox dedicated to job searches when you can. Namecheap Private Email uses
-      <code>mail.privateemail.com</code> on port 993. After you connect, this page reads like an inbox: each line is a
-      message, and you confirm which ones belong to an application. The password is stored encrypted on the server and
-      never shown again.
-    </p>
+    <div class="coach" aria-live="polite">
+      <app-limmy-figure [mood]="coachMood()" />
+      <p class="speech">
+        <span class="who">Limmy</span>
+        Connect the mailbox you apply from so I can spot employer replies. Prefer a job-search address. We only read —
+        nothing changes until you confirm.
+      </p>
+    </div>
     <form class="form" [formGroup]="form" (ngSubmit)="connect()" novalidate>
       <label>
         Email

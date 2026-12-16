@@ -31,6 +31,13 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-16: Connect email — Limmy explains, long copy gone
+
+Nothing here is committed or pushed.
+
+- **Connect email:** Dropped the long why/IMAP paragraphs. Limmy rises with a short speech bubble on the connect form. Form fields stay.
+- **Checked:** mail-page + mailbox-connect tests passed (3).
+
 ### 2026-12-16: Limmy observation lounge with saved chats and projects
 
 Nothing here is committed or pushed.
