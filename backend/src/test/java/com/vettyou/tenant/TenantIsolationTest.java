@@ -136,7 +136,7 @@ class TenantIsolationTest {
 			.content(knowledge("accomplishment", "Medication record", NURSE_LINE)))
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.technologies").value(""))
-			.andExpect(jsonPath("$.status").value("candidate"));
+			.andExpect(jsonPath("$.status").value("approved"));
 		mvc.perform(post("/api/v1/knowledge").with(csrf())
 			.session(welder)
 			.contentType(MediaType.APPLICATION_JSON)

@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record KnowledgeRequest(
-		@NotBlank @Pattern(regexp = "certification|skill|resume|cover_letter|documentation|github_readme|accomplishment|interview|award", message = "Choose a source type") String sourceType,
+		@NotBlank @Pattern(regexp = "certification|skill|resume|cover_letter|documentation|github_readme|accomplishment|interview|award|summary", message = "Choose a source type") String sourceType,
 		@Size(max = 160) String employer,
 		@Size(max = 160) String title,
 		LocalDate startDate,

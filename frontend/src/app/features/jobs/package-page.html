@@ -327,15 +327,11 @@
         </p>
       }
       <p>
-        Interview: {{ p.interview.open }} open, {{ p.interview.waiting }} answer{{ p.interview.waiting === 1 ? '' : 's' }}
-        waiting for your review, {{ p.interview.approved }} approved.
+        Interview: {{ p.interview.open }} open, {{ p.interview.answered }} answered.
         <a [routerLink]="['/jobs', p.postingId, 'interview']">Answer questions about the gaps</a>
       </p>
-      @if (p.interview.waiting > 0) {
-        <p class="hint">
-          Answers count only after you approve them on your <a routerLink="/">dashboard</a>. Then rematch to
-          build a new version.
-        </p>
+      @if (p.interview.answered > 0) {
+        <p class="hint">Answers are on your <a routerLink="/resume">record</a>. Rematch to build a new version with them.</p>
       }
     </div>
 

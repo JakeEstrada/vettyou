@@ -1,9 +1,8 @@
 <section class="tracker" aria-labelledby="apps-heading">
-  <h2 id="apps-heading">Applications</h2>
-  <p class="hint">
-    Each tracked job sits in the column its confirmed email put it in. Open one to inspect the card. The board never
-    changes a status. The number is a Vettyou estimate, not an employer ATS score.
-  </p>
+  <div class="heading">
+    <h2 id="apps-heading">Applications</h2>
+    <p class="aside">Numbers are Vettyou estimates, not an employer ATS score.</p>
+  </div>
   @if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   }
@@ -15,11 +14,8 @@
         @for (column of columns(); track column.id) {
           <section class="column" [attr.data-column]="column.id" [attr.aria-labelledby]="'col-' + column.id">
             <h3 [id]="'col-' + column.id">{{ column.label }} <span class="count">{{ column.items.length }}</span></h3>
-            @if (column.items.length === 0) {
-              <p class="empty">None yet.</p>
-            } @else {
-              <ul>
-                @for (row of column.items; track row.key) {
+            <ul [id]="'list-' + column.id">
+                @for (row of column.shown; track row.key) {
                   @if (row.application; as item) {
                     <li>
                       <button type="button" class="ticket" aria-haspopup="dialog" (click)="openCard(item)">
@@ -32,24 +28,43 @@
                           <span class="num">{{ scoreOf(row) === null ? '—' : scoreOf(row) + '/100' }}</span>
                         </span>
                       </button>
-                      <p class="actions">
+                      <p class="actions" [class.shown]="confirming() === item.id">
                         @if (confirming() === item.id) {
                           <button type="button" class="btn danger small" (click)="remove(item.id)">Delete</button>
                           <button type="button" class="btn ghost small" (click)="confirming.set('')">Cancel</button>
                         } @else {
-                          <button type="button" class="btn ghost small" (click)="confirming.set(item.id)">Delete</button>
+                          <button
+                            type="button"
+                            class="btn ghost small"
+                            [attr.aria-label]="'Delete ' + row.title"
+                            (click)="confirming.set(item.id)"
+                          >
+                            Delete
+                          </button>
                         }
                       </p>
                     </li>
                   }
                 }
-              </ul>
+            </ul>
+            @if (column.more > 0) {
+              <button
+                type="button"
+                class="more"
+                [attr.aria-expanded]="column.open"
+                [attr.aria-controls]="'list-' + column.id"
+                (click)="toggleColumn(column.id)"
+              >
+                {{ column.open ? 'Show fewer' : 'and ' + column.more + ' more' }}
+              </button>
             }
           </section>
         }
       </div>
     }
     @if (loose().length) {
+    <details class="saved" [open]="tracked().length === 0">
+      <summary>Saved postings you have not tracked <span class="count">{{ loose().length }}</span></summary>
     <div class="ledger-wrap">
       <table class="ledger">
         <caption class="sr-only">Jobs not tracked yet</caption>
@@ -163,21 +178,21 @@
         </tbody>
       </table>
     </div>
+    </details>
     }
   }
-  <label class="import">
-    <span>Import job history</span>
-    <input
-      type="file"
-      accept="application/json,.json"
-      [disabled]="importing()"
-      (change)="importFile($event)"
-    />
-  </label>
-  <p class="hint">
-    Copies the title, company, salary range, and saved posting text. Email can then match by company when you confirm a
-    message. Unknown employers and unknown salaries stay blank. Importing does not change your profile.
-  </p>
+  <div class="import-row">
+    <label class="import">
+      <span>Import job history</span>
+      <input
+        type="file"
+        accept="application/json,.json"
+        [disabled]="importing()"
+        (change)="importFile($event)"
+      />
+    </label>
+    <p class="hint">Copies the title, company, salary, and posting text. Importing does not change your profile.</p>
+  </div>
   @if (importing()) {
     <p class="hint" role="status">Importing…</p>
   }

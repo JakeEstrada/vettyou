@@ -155,6 +155,7 @@ class ResumeParserTest {
 		assertEquals("Portland, OR", parsed.contact().location());
 		assertEquals("adalovelace.dev", parsed.contact().website());
 		assertEquals("linkedin.com/in/ada-dev", parsed.contact().linkedin());
+		assertEquals("Builds things.", parsed.summary());
 
 		assertEquals(2, parsed.jobs().size());
 		ResumeParser.Job developer = parsed.jobs().get(0);
@@ -241,6 +242,28 @@ class ResumeParserTest {
 		assertEquals("Pantry list", parsed.projects().get(1).name());
 		assertEquals(1, parsed.schools().size());
 		assertEquals("State University", parsed.schools().get(0).institution());
+	}
+
+	@Test
+	void proseUnderTheContactLinesIsTheSummaryAndATitleLineIsNot() {
+		ResumeParser.Parsed parsed = parser.parse("""
+				BLAKE ORTIZ
+				Structural Welder
+				Tacoma, WA · blake@example.com · (253) 555-0199
+				Certified welder with eight years of structural and pipe work on commercial
+				sites. Reads blueprints and checks each weld before it is signed off.
+				EXPERIENCE
+				Welder · Harbor Metal Jan 2020 - Present
+				- Fabricated structural steel for commercial buildings
+				""");
+
+		assertEquals("Blake Ortiz", parsed.contact().name());
+		assertEquals("Certified welder with eight years of structural and pipe work on commercial sites. "
+				+ "Reads blueprints and checks each weld before it is signed off.", parsed.summary());
+		assertEquals("Harbor Metal", parsed.jobs().get(0).employer());
+
+		ResumeParser.Parsed tagline = parser.parse("Avery Chen\nRegistered Nurse\nSeattle, WA\nEXPERIENCE\nNurse · City Hospital 2020 - 2024");
+		assertEquals("", tagline.summary());
 	}
 
 	@Test

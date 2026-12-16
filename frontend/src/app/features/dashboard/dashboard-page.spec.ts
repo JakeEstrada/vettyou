@@ -57,22 +57,23 @@ async function signedIn(items = MIXED, sections: Sections = {}) {
   if (mail.connected) {
     http.expectOne('/api/v1/mail/messages').flush(sections.messages ?? []);
   }
-  http.expectOne('/api/v1/knowledge').flush([]);
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, http, el: fixture.nativeElement as HTMLElement };
 }
 
 describe('DashboardPage', () => {
-  it('holds the charts, the board, email, and the record on one page', async () => {
+  it('holds the charts, the board, and email on one page like the landing sample', async () => {
     const { http, el } = await signedIn();
     expect(el.querySelector('h1')?.textContent).toBe('Dashboard');
+    expect(el.querySelector('.intro')).toBeNull();
     expect(el.querySelector('.tiles li strong')?.textContent).toBe('4');
     expect(words(el.querySelector('.board [data-column="forward"]'))).toContain('Charge Nurse');
     expect(el.querySelector('a[href="/learning"]')?.textContent).toBe('Skills to learn');
 
     const headings = Array.from(el.querySelectorAll('h2')).map((heading) => heading.textContent?.trim());
-    expect(headings).toEqual(['Applications', 'Email', 'Your record']);
+    expect(headings).toEqual(['Applications', 'Email']);
+    expect(el.querySelector('app-evidence-record')).toBeNull();
     const rejected = el.querySelector('.board [data-column="rejected"]');
     expect(words(rejected)).toContain('Pipe Welder');
     expect(el.querySelector('#email')?.textContent).toContain('Connect email');

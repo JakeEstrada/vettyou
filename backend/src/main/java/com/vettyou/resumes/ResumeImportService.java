@@ -1,9 +1,11 @@
 package com.vettyou.resumes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,6 +22,7 @@ import com.vettyou.profile.EducationRequest;
 import com.vettyou.profile.EducationResponse;
 import com.vettyou.profile.EducationService;
 import com.vettyou.profile.ExperienceRequest;
+import com.vettyou.profile.ExperienceResponse;
 import com.vettyou.profile.ExperienceService;
 import com.vettyou.profile.ExperienceSummary;
 import com.vettyou.profile.ProfileRequest;
@@ -85,9 +88,27 @@ public class ResumeImportService {
 			return letter(userId, email, request.fileName(), text, skipped);
 		}
 		Parsed parsed = parser.parse(text);
-		return new ResumeImportResponse(mergeProfile(email, parsed.contact(), skipped), jobs(email, parsed.jobs(), skipped),
+		ProfileResponse profile = mergeProfile(email, parsed.contact(), skipped);
+		storeSummary(userId, parsed.summary(), skipped);
+		return new ResumeImportResponse(profile, jobs(email, parsed.jobs(), skipped),
 				projects(userId, parsed.projects(), skipped), schools(userId, parsed.schools(), skipped), skipped,
 				List.of(), DocumentKind.RESUME);
+	}
+
+	private void storeSummary(UUID userId, String summary, List<String> skipped) {
+		if (summary == null || summary.isBlank()) {
+			return;
+		}
+		if (knowledge.existsHash(userId, LineText.sha256(LineText.normalize(summary)))) {
+			skipped.add("The summary was already saved.");
+			return;
+		}
+		try {
+			knowledge.create(userId, new KnowledgeRequest("summary", "", "", null, null, summary, "", "professional"));
+		}
+		catch (InvalidFieldsException ex) {
+			skipped.add("The summary could not be saved.");
+		}
 	}
 
 	private ResumeImportResponse readme(UUID userId, String email, String fileName, String text, List<String> skipped) {
@@ -124,8 +145,12 @@ public class ResumeImportService {
 
 	private List<Added> jobs(String email, List<Job> found, List<String> skipped) {
 		Set<String> seen = new HashSet<>();
+		Map<String, ExperienceSummary> noEmployer = new HashMap<>();
 		for (ExperienceSummary existing : experiences.list(email)) {
 			seen.add(key(existing.employer(), existing.title()));
+			if (existing.employer().equalsIgnoreCase(existing.title())) {
+				noEmployer.put(key(existing.title()), existing);
+			}
 		}
 		List<Added> added = new ArrayList<>();
 		for (int index = found.size() - 1; index >= 0; index--) {
@@ -135,11 +160,28 @@ public class ResumeImportService {
 				skipped.add(label + " was already saved.");
 				continue;
 			}
+			ExperienceSummary earlier = noEmployer.remove(key(job.title()));
+			if (earlier != null) {
+				fillEmployer(email, earlier.id(), job);
+				skipped.add(label + " was already saved. The employer was filled in from this file.");
+				continue;
+			}
 			var saved = experiences.create(email, new ExperienceRequest(job.employer(), job.title(), job.location(),
 					job.start(), job.end(), job.current(), job.body()));
 			added.add(new Added(saved.id(), label));
 		}
 		return added.reversed();
+	}
+
+	/**
+	 * An earlier read saved the title as the employer. The saved dates and lines stay as they are, since the person
+	 * may have edited them.
+	 */
+	private void fillEmployer(String email, UUID id, Job job) {
+		ExperienceResponse saved = experiences.get(email, id);
+		String location = saved.location() == null || saved.location().isBlank() ? job.location() : saved.location();
+		experiences.update(email, id, new ExperienceRequest(job.employer(), saved.title(), location, saved.startDate(),
+				saved.endDate(), saved.current(), saved.body()));
 	}
 
 	private List<Added> projects(UUID userId, List<ProjectBlock> found, List<String> skipped) {

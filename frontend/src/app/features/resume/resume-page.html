@@ -1,11 +1,39 @@
-<section class="page studio" aria-labelledby="resume-heading">
+<section class="page record" aria-labelledby="resume-heading">
   <header class="top">
-    <div>
-      <h1 id="resume-heading">Your record</h1>
-      <p class="lede">Skills, work, and the lines you can word for a job.</p>
+    <div class="who">
+      <h1 id="resume-heading">{{ profile()?.displayName || 'Your record' }}</h1>
+      @if (facts().length > 0) {
+        <p class="facts">
+          @for (fact of facts(); track fact) {
+            <span>{{ fact }}</span>
+          }
+        </p>
+      } @else {
+        <p class="facts">Your skills, jobs, and the lines you word for each posting.</p>
+      }
     </div>
     <div class="upload-master">
-      <ng-container [ngTemplateOutlet]="upload" />
+      <app-resume-drop label="Add files" [compact]="true" [busy]="importing()" (picked)="importFiles($event)" />
+      @if (!pasting()) {
+        <button type="button" class="link" (click)="pasting.set(true)">Paste text</button>
+      } @else {
+        <form class="paste" (ngSubmit)="pasteResume()">
+          <label>
+            <span class="sr-only">Text to store</span>
+            <textarea [formControl]="paste" rows="4"></textarea>
+          </label>
+          <button type="submit" class="solid" [disabled]="importing()">
+            {{ importing() ? 'Reading…' : 'Store this text' }}
+          </button>
+          <button type="button" class="link" (click)="pasting.set(false)">Cancel</button>
+        </form>
+      }
+      @if (importError()) {
+        <p class="form-error" role="alert">{{ importError() }}</p>
+      }
+      @if (result(); as imported) {
+        <p class="stored" role="status">{{ imported.summary }}</p>
+      }
     </div>
   </header>
 
@@ -16,227 +44,408 @@
   } @else if (!libraryReady()) {
     <p class="form-error" role="alert">{{ loadError() }}</p>
   } @else {
-    @if (loadError()) {
-      <p class="form-error" role="alert">{{ loadError() }}</p>
-    }
-
-    <form class="board" (ngSubmit)="save()">
+    <div class="board">
       <section class="panel skills" aria-labelledby="skills-heading">
-        <h2 id="skills-heading">Skills</h2>
-        @if (skillNames().length === 0) {
-          <p class="empty">Add the words you use. Sales, estimates, management.</p>
-        } @else {
-          <ul class="chips">
-            @for (name of skillNames(); track name) {
-              <li>
-                {{ name }}
-                <button type="button" class="link" (click)="dropSkill(name)">Remove</button>
-              </li>
-            }
-          </ul>
-        }
-        <label class="add">
-          <span class="sr-only">Skills</span>
-          <input
-            [formControl]="skillDraft"
-            placeholder="sales, estimates, api development"
-            (keydown.enter)="$event.preventDefault(); addSkills()"
-          />
-        </label>
-      </section>
-
-      <section class="panel" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Experience <span>{{ jobs().length }}</span></h2>
-        @if (jobs().length === 0) {
-          <p class="empty">Jobs show here after a file is stored.</p>
-        }
-        @for (job of jobs(); track job.id) {
-          <details [formGroup]="jobForms.controls[job.id]">
-            <summary>
-              <span>{{ job.title || 'Untitled' }}</span>
-              <span class="muted">{{ job.employer }}</span>
-            </summary>
-            @if (repeatsJob(job.id)) {
-              <p class="hint">This repeats another job.</p>
-            }
-            <label>
-              Title
-              <input formControlName="title" />
-            </label>
-            <label>
-              Employer
-              <input formControlName="employer" />
-            </label>
-            <div class="dates">
-              <label>
-                Started
-                <input type="date" formControlName="startDate" />
-              </label>
-              <label>
-                Ended
-                <input type="date" formControlName="endDate" />
-              </label>
-            </div>
-            <ul class="lines">
-              @for (line of jobLines(job.id); track $index) {
+        <h2 id="skills-heading">Skills <span>{{ skillNames().length }}</span></h2>
+        <div class="skill-row">
+          @if (skillNames().length === 0) {
+            <p class="empty">Add the words you use, like sales, estimates, or scheduling.</p>
+          } @else {
+            <ul class="chips">
+              @for (name of skillNames(); track name) {
                 <li>
-                  <label>
-                    <span class="sr-only">Line {{ $index + 1 }}</span>
-                    <input
-                      [value]="line"
-                      (change)="setJobLine(job.id, $index, $any($event.target).value)"
-                    />
-                  </label>
+                  {{ name }}
+                  <button type="button" class="x" [attr.aria-label]="'Remove ' + name" (click)="dropSkill(name)">
+                    ×
+                  </button>
                 </li>
               }
             </ul>
-            <button type="button" class="link" (click)="removeJob(job.id)">Remove</button>
-          </details>
-        }
+          }
+          <label class="skill-add">
+            <span class="sr-only">Add skills, separated by commas</span>
+            <input
+              [formControl]="skillDraft"
+              placeholder="Add skills, separated by commas"
+              (keydown.enter)="$event.preventDefault(); addSkills()"
+            />
+          </label>
+        </div>
       </section>
 
-      <section class="panel" aria-labelledby="projects-heading">
-        <h2 id="projects-heading">Projects <span>{{ projectBlocks().length }}</span></h2>
-        @if (projectBlocks().length === 0) {
-          <p class="empty">Project write-ups show here.</p>
-        }
-        @for (project of projectBlocks(); track project.id) {
-          <details>
-            <summary>
-              <span>{{ project.name }}</span>
-              @if (project.details.summary) {
-                <span class="muted">{{ project.details.summary }}</span>
+      <nav class="panel list" aria-label="Your record">
+        <section aria-labelledby="titles-heading">
+          <h2 id="titles-heading">Titles <span>{{ titles().length }}</span></h2>
+          @if (titles().length === 0) {
+            <p class="empty">Job titles show here.</p>
+          } @else {
+            <p class="titles">
+              @for (item of titles(); track item.id) {
+                <button type="button" class="tag" (click)="select('job', item.id)">{{ item.title }}</button>
               }
-            </summary>
-            @if (project.bullets.length === 0) {
-              <p class="empty">No write-up was found in the file.</p>
+            </p>
+          }
+        </section>
+
+        <section aria-labelledby="experience-heading">
+          <h2 id="experience-heading">Experience <span>{{ jobs().length }}</span></h2>
+          @if (jobs().length === 0) {
+            <p class="empty">Jobs show here after you add a file.</p>
+          }
+          <ul>
+            @for (item of jobs(); track item.id) {
+              <li>
+                <button
+                  type="button"
+                  class="row"
+                  [class.on]="isSelected('job', item.id)"
+                  [attr.aria-current]="isSelected('job', item.id) ? 'true' : null"
+                  (click)="select('job', item.id)"
+                >
+                  <span class="name">{{ item.title || 'Untitled job' }}</span>
+                  <span class="sub">{{ item.employer }}</span>
+                  <span class="sub">{{ when(item) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="projects-heading">
+          <h2 id="projects-heading">Projects <span>{{ projects().length }}</span></h2>
+          @if (projects().length === 0) {
+            <p class="empty">Project write-ups show here.</p>
+          }
+          <ul>
+            @for (item of projects(); track item.id) {
+              <li>
+                <button
+                  type="button"
+                  class="row"
+                  [class.on]="isSelected('project', item.id)"
+                  [attr.aria-current]="isSelected('project', item.id) ? 'true' : null"
+                  (click)="select('project', item.id)"
+                >
+                  <span class="name">{{ item.name }}</span>
+                  @if (item.summary) {
+                    <span class="sub">{{ item.summary }}</span>
+                  }
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+
+        <section aria-labelledby="education-heading">
+          <h2 id="education-heading">Education <span>{{ schools().length }}</span></h2>
+          @if (schools().length === 0) {
+            <p class="empty">Schools show here.</p>
+          }
+          <ul>
+            @for (item of schools(); track item.id) {
+              <li>
+                <button
+                  type="button"
+                  class="row"
+                  [class.on]="isSelected('school', item.id)"
+                  [attr.aria-current]="isSelected('school', item.id) ? 'true' : null"
+                  (click)="select('school', item.id)"
+                >
+                  <span class="name">{{ item.institution }}</span>
+                  <span class="sub">{{ item.credential }} {{ item.fieldOfStudy }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+
+        @if (letters().length > 0) {
+          <section aria-labelledby="letters-heading">
+            <h2 id="letters-heading">Cover letters <span>{{ letters().length }}</span></h2>
+            <ul>
+              @for (item of letters(); track item.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="row"
+                    [class.on]="isSelected('letter', item.id)"
+                    [attr.aria-current]="isSelected('letter', item.id) ? 'true' : null"
+                    (click)="select('letter', item.id)"
+                  >
+                    <span class="name">{{ item.title || 'Cover letter' }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </nav>
+
+      <section class="panel detail" aria-live="polite" aria-label="Selected item">
+        @if (job(); as item) {
+          @if (!editing()) {
+            <header class="head">
+              <div>
+                <h2>{{ item.title }}</h2>
+                <p class="org">
+                  {{ item.employer }}
+                  @if (item.location) {
+                    · {{ item.location }}
+                  }
+                </p>
+                @if (when(item)) {
+                  <p class="when">{{ when(item) }}</p>
+                }
+                @for (note of notes(item); track note) {
+                  <p class="note">{{ note }}</p>
+                }
+              </div>
+              <div class="actions">
+                <button type="button" class="solid" (click)="edit()">Edit</button>
+                <button type="button" class="link" (click)="removeSelected()">Remove</button>
+              </div>
+            </header>
+            @if (bullets(item).length === 0) {
+              <p class="empty">Nothing written for this job yet. Choose Edit to add what you did.</p>
             } @else {
-              <ul class="lines">
-                @for (bullet of project.bullets; track bullet) {
-                  <li>{{ bullet }}</li>
+              <ul class="bullets">
+                @for (line of bullets(item); track $index) {
+                  <li>{{ line }}</li>
                 }
               </ul>
             }
-            <button type="button" class="link" (click)="removeProject(project.id)">Remove</button>
-          </details>
+          } @else {
+            <form class="edit" [formGroup]="jobForm" (ngSubmit)="saveJob()">
+              <h2>Edit job</h2>
+              <div class="pair">
+                <label>
+                  Title
+                  <input formControlName="title" />
+                  @if (jobForm.controls.title.touched && jobForm.controls.title.invalid) {
+                    <span class="field-error">Write the title.</span>
+                  }
+                </label>
+                <label>
+                  Employer
+                  <input formControlName="employer" />
+                  @if (jobForm.controls.employer.touched && jobForm.controls.employer.invalid) {
+                    <span class="field-error">Write the employer.</span>
+                  }
+                </label>
+              </div>
+              <div class="pair">
+                <label>
+                  Location
+                  <input formControlName="location" placeholder="City, State or Remote" />
+                </label>
+                <label>
+                  Dates
+                  <input formControlName="dates" placeholder="May 2025 – Present" aria-describedby="dates-help" />
+                  @if (jobForm.controls.dates.hasError('dates')) {
+                    <span class="field-error" role="alert">{{ datesHelp }}</span>
+                  } @else {
+                    <span id="dates-help" class="help">{{ datesHelp }}</span>
+                  }
+                </label>
+              </div>
+              <label>
+                What you did, one line each
+                <textarea formControlName="body" rows="12"></textarea>
+              </label>
+              @if (saveError()) {
+                <p class="form-error" role="alert">{{ saveError() }}</p>
+              }
+              <div class="actions">
+                <button type="submit" class="solid" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+                <button type="button" class="ghost" (click)="cancelEdit()">Cancel</button>
+              </div>
+            </form>
+          }
+        } @else if (project(); as item) {
+          <header class="head">
+            <div>
+              <h2>{{ item.name }}</h2>
+              @if (item.summary) {
+                <p class="org">{{ item.summary }}</p>
+              }
+            </div>
+            <div class="actions">
+              <a class="ghost" [routerLink]="['/projects', item.id]">Open project</a>
+              <button type="button" class="link" (click)="removeSelected()">Remove</button>
+            </div>
+          </header>
+          @if (item.bullets.length === 0) {
+            <p class="empty">No write-up was found in the file.</p>
+          } @else {
+            <ul class="bullets">
+              @for (line of item.bullets; track $index) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          }
+        } @else if (school(); as item) {
+          @if (!editing()) {
+            <header class="head">
+              <div>
+                <h2>{{ item.credential }} {{ item.fieldOfStudy }}</h2>
+                <p class="org">{{ item.institution }}</p>
+                @if (schoolWhen(item)) {
+                  <p class="when">{{ schoolWhen(item) }}</p>
+                }
+              </div>
+              <div class="actions">
+                <button type="button" class="solid" (click)="edit()">Edit</button>
+                <button type="button" class="link" (click)="removeSelected()">Remove</button>
+              </div>
+            </header>
+          } @else {
+            <form class="edit" [formGroup]="schoolForm" (ngSubmit)="saveSchool()">
+              <h2>Edit school</h2>
+              <label>
+                School
+                <input formControlName="institution" />
+                @if (schoolForm.controls.institution.touched && schoolForm.controls.institution.invalid) {
+                  <span class="field-error">Write the school.</span>
+                }
+              </label>
+              <div class="pair">
+                <label>
+                  Degree or certificate
+                  <input formControlName="credential" />
+                </label>
+                <label>
+                  Field of study
+                  <input formControlName="fieldOfStudy" />
+                </label>
+              </div>
+              <label>
+                Dates
+                <input formControlName="dates" placeholder="Sep 2016 – Jun 2020" />
+                @if (schoolForm.controls.dates.hasError('dates')) {
+                  <span class="field-error" role="alert">Write school dates with months, like Sep 2016 – Jun 2020.</span>
+                }
+              </label>
+              @if (saveError()) {
+                <p class="form-error" role="alert">{{ saveError() }}</p>
+              }
+              <div class="actions">
+                <button type="submit" class="solid" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+                <button type="button" class="ghost" (click)="cancelEdit()">Cancel</button>
+              </div>
+            </form>
+          }
+        } @else if (letter(); as item) {
+          <header class="head">
+            <div>
+              <h2>{{ item.title || 'Cover letter' }}</h2>
+              <p class="org">Cover letter</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="link" (click)="removeSelected()">Remove</button>
+            </div>
+          </header>
+          <p class="letter">{{ item.originalText }}</p>
+        } @else {
+          <p class="empty">Add a file above, then choose a job or project on the left to read it here.</p>
+        }
+        @if (saveError() && !editing()) {
+          <p class="form-error" role="alert">{{ saveError() }}</p>
         }
       </section>
 
       <div class="side">
-        <section class="panel" aria-labelledby="titles-heading">
-          <h2 id="titles-heading">Titles</h2>
-          @if (jobs().length === 0) {
-            <p class="empty">None yet.</p>
-          } @else {
-            <ul class="names">
-              @for (job of jobs(); track job.id) {
-                <li>{{ job.title }}</li>
-              }
-            </ul>
-          }
-        </section>
+        @if (sideError()) {
+          <p class="form-error" role="alert">{{ sideError() }}</p>
+        }
 
-        <section class="panel" aria-labelledby="lines-heading">
-          <h2 id="lines-heading">Lines</h2>
-          @if (entries('accomplishment').length === 0 && projectBlocks().length === 0) {
-            <p class="empty">A sentence you can word again for one job.</p>
+        <section class="panel summaries" aria-labelledby="summaries-heading">
+          <h2 id="summaries-heading">Summaries <span>{{ summaries().length }}</span></h2>
+          @if (summaries().length === 0) {
+            <p class="empty">A short paragraph about you. Keep one per kind of job.</p>
           }
-          <ul class="lines">
-            @for (project of projectBlocks(); track project.id) {
-              @if (project.details.summary) {
-                <li class="quiet">{{ project.name }} · {{ project.details.summary }}</li>
-              }
-            }
-            @for (line of entries('accomplishment'); track line.id) {
-              <li [formGroup]="lineForms.controls[line.id]">
-                <label>
-                  <span class="sr-only">Line</span>
-                  <input formControlName="originalText" />
-                </label>
-                <button type="button" class="link" (click)="removeLine(line.id)">Remove</button>
-              </li>
+          <ul class="entries">
+            @for (line of summaries(); track line.id) {
+              <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: line }" />
             }
           </ul>
-          <label class="add">
-            <span class="sr-only">New line</span>
-            <input
-              [formControl]="lineDraft"
-              placeholder="Worked 3 years of project management and used Jira at…"
-              (keydown.enter)="$event.preventDefault(); addSentence()"
-            />
-          </label>
+          <form class="add" (ngSubmit)="addSummary()">
+            <label>
+              <span class="sr-only">New summary</span>
+              <textarea [formControl]="summaryDraft" rows="2" placeholder="Add a summary"></textarea>
+            </label>
+            <button type="submit" class="ghost">Add</button>
+          </form>
         </section>
 
-        <section class="panel" aria-labelledby="awards-heading">
-          <h2 id="awards-heading">Awards</h2>
-          @if (entries('award').length === 0 && entries('certification').length === 0) {
-            <p class="empty">None yet.</p>
+        <section class="panel lines" aria-labelledby="lines-heading">
+          <h2 id="lines-heading">Lines <span>{{ writtenLines().length }}</span></h2>
+          @if (writtenLines().length === 0) {
+            <p class="empty">One sentence each, worded for a kind of posting.</p>
           }
-          <ul class="names">
-            @for (line of entries('award'); track line.id) {
-              <li>
-                {{ line.originalText }}
-                <button type="button" class="link" (click)="removeLine(line.id)">Remove</button>
-              </li>
-            }
-            @for (line of entries('certification'); track line.id) {
-              <li>
-                {{ line.originalText }}
-                <button type="button" class="link" (click)="removeLine(line.id)">Remove</button>
-              </li>
+          <ul class="entries">
+            @for (line of writtenLines(); track line.id) {
+              <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: line }" />
             }
           </ul>
-          @if (schools().length > 0) {
-            <h2 id="education-heading">Education</h2>
-            <ul class="names">
-              @for (school of schools(); track school.id) {
-                <li [formGroup]="schoolForms.controls[school.id]">
-                  <label>
-                    <span class="sr-only">School</span>
-                    <input formControlName="institution" />
-                  </label>
-                  <label>
-                    <span class="sr-only">Credential</span>
-                    <input formControlName="credential" />
-                  </label>
-                  <button type="button" class="link" (click)="removeSchool(school.id)">Remove</button>
-                </li>
-              }
-            </ul>
+          <form class="add" (ngSubmit)="addSentence()">
+            <label>
+              <span class="sr-only">New line</span>
+              <input [formControl]="lineDraft" placeholder="Ran project schedules in Jira for 3 years at…" />
+            </label>
+            <button type="submit" class="ghost">Add</button>
+          </form>
+        </section>
+
+        <section class="panel awards" aria-labelledby="awards-heading">
+          <h2 id="awards-heading">Awards and certifications <span>{{ awards().length }}</span></h2>
+          @if (awards().length === 0) {
+            <p class="empty">None yet.</p>
           }
+          <ul class="entries">
+            @for (line of awards(); track line.id) {
+              <ng-container [ngTemplateOutlet]="entry" [ngTemplateOutletContext]="{ $implicit: line }" />
+            }
+          </ul>
+          <form class="add" (ngSubmit)="addAward()">
+            <label>
+              <span class="sr-only">Kind</span>
+              <select [formControl]="awardKind">
+                <option value="award">Award</option>
+                <option value="certification">Certification</option>
+              </select>
+            </label>
+            <label class="grow">
+              <span class="sr-only">Name</span>
+              <input [formControl]="awardDraft" placeholder="Name and year" />
+            </label>
+            <button type="submit" class="ghost">Add</button>
+          </form>
         </section>
       </div>
-
-      @if (saveError()) {
-        <p class="form-error span" role="alert">{{ saveError() }}</p>
-      }
-      @if (dirty()) {
-        <p class="span" role="status">
-          Unsaved changes.
-          <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-        </p>
-      }
-    </form>
+    </div>
   }
 </section>
 
-<ng-template #upload>
-  <app-resume-drop label="Add files" [compact]="true" [busy]="importing()" (picked)="importFiles($event)" />
-  @if (!pasting()) {
-    <button type="button" class="link" (click)="pasting.set(true)">Paste text</button>
-  } @else {
-    <form (ngSubmit)="pasteResume()">
+<ng-template #entry let-line>
+  <li class="entry">
+    @if (editingLine() === line.id) {
       <label>
-        <span class="sr-only">Text</span>
-        <textarea [formControl]="paste" rows="4"></textarea>
+        <span class="sr-only">Edit this line</span>
+        <textarea [formControl]="lineEdit" rows="3"></textarea>
       </label>
-      <button type="submit" [disabled]="importing()">{{ importing() ? 'Reading…' : 'Store this text' }}</button>
-    </form>
-  }
-  @if (importError()) {
-    <p class="form-error" role="alert">{{ importError() }}</p>
-  }
-  @if (result(); as imported) {
-    <p class="stored">{{ imported.summary }}</p>
-  }
+      <div class="actions">
+        <button type="button" class="solid" (click)="saveLine(line)">Save</button>
+        <button type="button" class="ghost" (click)="cancelLine()">Cancel</button>
+      </div>
+    } @else {
+      @if (labelOf(line)) {
+        <span class="kind">{{ labelOf(line) }}</span>
+      }
+      <p>{{ line.originalText }}</p>
+      <div class="entry-actions">
+        <button type="button" class="link" (click)="editLine(line)">Edit</button>
+        <button type="button" class="link" (click)="removeLine(line.id)">Remove</button>
+      </div>
+    }
+  </li>
 </ng-template>

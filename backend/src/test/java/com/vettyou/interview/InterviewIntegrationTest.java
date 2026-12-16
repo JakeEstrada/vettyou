@@ -3,6 +3,7 @@ package com.vettyou.interview;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -82,12 +83,12 @@ class InterviewIntegrationTest {
 						"""))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("answered"))
-			.andExpect(jsonPath("$.knowledgeStatus").value("candidate"))
+			.andExpect(jsonPath("$.knowledgeStatus").value("approved"))
 			.andExpect(jsonPath("$.setting").value("professional"))
 			.andReturn();
 		String entryId = json.readTree(answered.getResponse().getContentAsString()).get("knowledgeEntryId").asString();
 
-		assertThat(score(nurse, nursePosting)).isEqualTo(nurseBefore);
+		assertThat(score(nurse, nursePosting)).isGreaterThan(nurseBefore);
 		String storedAnswer = jdbc.queryForObject("select answer from job_requirements where posting_id = ?", String.class,
 				nursePosting);
 		assertThat(storedAnswer).isNull();
@@ -113,13 +114,8 @@ class InterviewIntegrationTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[?(@.originalText == 'I provided wound care on a medical unit.')]").doesNotExist());
 
-		mvc.perform(post("/api/v1/knowledge/" + entryId + "/decision").with(csrf())
-			.session(nurse)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"decision\":\"approved\"}"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.status").value("approved"));
-		assertThat(score(nurse, nursePosting)).isGreaterThan(nurseBefore);
+		mvc.perform(get("/api/v1/knowledge").session(nurse))
+			.andExpect(jsonPath("$[?(@.id == '" + entryId + "')].status").value("approved"));
 
 		MvcResult welderOpened = mvc
 			.perform(post("/api/v1/jobs/" + welderPosting + "/interview").with(csrf()).session(welder))
@@ -135,16 +131,12 @@ class InterviewIntegrationTest {
 						{"setting":"theoretical","originalText":"I read about weld inspection in a manual."}
 						"""))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.knowledgeStatus").value("candidate"))
+			.andExpect(jsonPath("$.knowledgeStatus").value("approved"))
 			.andReturn();
 		String weldEntry = json.readTree(weldAnswer.getResponse().getContentAsString()).get("knowledgeEntryId").asString();
 		assertThat(score(welder, welderPosting)).isEqualTo(welderBefore);
-		mvc.perform(post("/api/v1/knowledge/" + weldEntry + "/decision").with(csrf())
-			.session(welder)
-			.contentType(MediaType.APPLICATION_JSON)
-			.content("{\"decision\":\"approved\"}"))
-			.andExpect(status().isOk());
-		assertThat(score(welder, welderPosting)).isEqualTo(welderBefore);
+		mvc.perform(delete("/api/v1/knowledge/" + weldEntry).with(csrf()).session(nurse))
+			.andExpect(status().isNotFound());
 		mvc.perform(get("/api/v1/knowledge").session(nurse))
 			.andExpect(jsonPath("$[?(@.originalText == 'I read about weld inspection in a manual.')]").doesNotExist());
 	}

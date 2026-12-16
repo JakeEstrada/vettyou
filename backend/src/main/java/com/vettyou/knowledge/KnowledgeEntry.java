@@ -74,8 +74,8 @@ public class KnowledgeEntry {
 		KnowledgeEntry entry = new KnowledgeEntry();
 		entry.id = UUID.randomUUID();
 		entry.userId = userId;
-		entry.status = CANDIDATE;
-		entry.apply(request, normalized, technologies, contentHash, CANDIDATE);
+		entry.status = APPROVED;
+		entry.apply(request, normalized, technologies, contentHash, APPROVED);
 		return entry;
 	}
 

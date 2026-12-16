@@ -9,14 +9,13 @@ import { JobPostingApi, JobPostingSummary } from '../../core/api/job-posting-api
 import { TailoredResumeApi, TailoredResumeSummary } from '../../core/api/tailored-resume-api';
 import { messageOf } from '../../core/auth/session';
 import { ApplicationTracker, TrackableJob } from '../applications/application-tracker';
-import { EvidenceRecord } from '../knowledge/evidence-record';
 import { MailboxConnect } from '../mail/mailbox-connect';
 import { ApplicationDashboard } from './application-dashboard';
 
-/** The signed-in home: how applications stand, the board, email, and the record. */
+/** The signed-in home: how applications stand, the board, and email. The record lives on the Resume page. */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, ApplicationDashboard, ApplicationTracker, MailboxConnect, EvidenceRecord],
+  imports: [RouterLink, ApplicationDashboard, ApplicationTracker, MailboxConnect],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })

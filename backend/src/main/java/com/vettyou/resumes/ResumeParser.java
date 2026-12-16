@@ -2,6 +2,7 @@ package com.vettyou.resumes;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
- * Splits a resume into contact details, jobs, projects, and schools by copying lines under headings. The file is
+ * Splits a resume into contact details, a summary, jobs, projects, and schools by copying lines under headings. The file is
  * untrusted. Nothing in it is obeyed, and a missing month is left blank rather than filled in.
  */
 @Component
@@ -101,8 +102,10 @@ public class ResumeParser {
 		for (String heading : List.of("education", "education and training", "academic background")) {
 			HEADINGS.put(heading, "education");
 		}
-		for (String heading : List.of("summary", "professional summary", "objective", "profile", "about", "skills",
-				"technical skills", "core competencies", "tools", "certifications", "certificates", "awards", "honors",
+		for (String heading : List.of("summary", "professional summary", "objective", "profile", "about")) {
+			HEADINGS.put(heading, "summary");
+		}
+		for (String heading : List.of("skills", "technical skills", "core competencies", "tools", "certifications", "certificates", "awards", "honors",
 				"publications", "references", "interests", "activities", "volunteer", "volunteer experience",
 				"volunteering", "leadership", "additional", "contact")) {
 			HEADINGS.put(heading, "skip");
@@ -142,9 +145,57 @@ public class ResumeParser {
 				sections.computeIfAbsent(section, key -> new ArrayList<>()).add(line);
 			}
 		}
-		return new Parsed(contact(header), jobs(entries(sections.getOrDefault("experience", List.of()))),
+		Contact contact = contact(header);
+		return new Parsed(contact, summary(header, contact, sections.getOrDefault("summary", List.of())),
+				jobs(entries(sections.getOrDefault("experience", List.of()))),
 				projects(entries(sections.getOrDefault("projects", List.of()))),
 				schools(entries(sections.getOrDefault("education", List.of()))));
+	}
+
+	/**
+	 * The person's own summary paragraph. A summary heading wins. Without one, it is the prose under the name and
+	 * contact lines, which is where many resumes put it.
+	 */
+	private static String summary(List<String> header, Contact contact, List<String> section) {
+		List<String> lines = new ArrayList<>();
+		if (!section.isEmpty()) {
+			for (String line : section) {
+				Matcher bullet = BULLET.matcher(line);
+				lines.add(bullet.matches() ? bullet.group(1).strip() : line);
+			}
+		} else {
+			for (String line : header) {
+				if (line.equals(contact.name()) || line.equalsIgnoreCase(contact.name()) || contactLine(line)) {
+					continue;
+				}
+				if (!lines.isEmpty() || prose(line)) {
+					lines.add(line);
+				}
+			}
+		}
+		String text = String.join(" ", lines).replaceAll("\\s+", " ").strip();
+		if (section.isEmpty() && text.split(" ").length < 12) {
+			return "";
+		}
+		return truncate(text, 4000);
+	}
+
+	private static boolean contactLine(String line) {
+		return line.indexOf('@') >= 0 || PHONE.matcher(line).find() || URL.matcher(line).find()
+				|| LINKEDIN.matcher(line).find() || DOMAIN.matcher(line.toLowerCase(Locale.ROOT)).find()
+				|| LOCATION.matcher(line).matches();
+	}
+
+	/** Most words lowercase, like a sentence, not a name or a title line. */
+	private static boolean prose(String line) {
+		String[] words = line.split("\\s+");
+		if (words.length < 6) {
+			return false;
+		}
+		long lower = Arrays.stream(words)
+			.filter(word -> !word.isEmpty() && Character.isLowerCase(word.charAt(0)))
+			.count();
+		return lower * 2 > words.length;
 	}
 
 	private static Contact contact(List<String> header) {
@@ -750,7 +801,8 @@ public class ResumeParser {
 	private record When(LocalDate start, LocalDate end, boolean current) {
 	}
 
-	public record Parsed(Contact contact, List<Job> jobs, List<ProjectBlock> projects, List<School> schools) {
+	public record Parsed(Contact contact, String summary, List<Job> jobs, List<ProjectBlock> projects,
+			List<School> schools) {
 	}
 
 	public record Contact(String name, String email, String phone, String location, String website, String linkedin) {

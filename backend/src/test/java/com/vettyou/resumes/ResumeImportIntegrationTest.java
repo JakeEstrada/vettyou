@@ -234,6 +234,51 @@ class ResumeImportIntegrationTest {
 			.andExpect(jsonPath("$[?(@.sourceType == 'cover_letter')]", hasSize(0)));
 	}
 
+	@Test
+	void aSecondReadStoresTheSummaryAndFillsAnEmployerAnEarlierReadMissed() throws Exception {
+		MockHttpSession welder = register("welder-fill-" + UUID.randomUUID() + "@example.com");
+		MockHttpSession nurse = register("nurse-fill-" + UUID.randomUUID() + "@example.com");
+		String missed = """
+				{"employer":"Welder","title":"Welder","location":"","startDate":null,"endDate":null,"current":true,
+				 "body":"2020 - Present\\nFabricated structural steel for commercial buildings"}
+				""";
+		mvc.perform(post("/api/v1/experiences").with(csrf()).session(welder).contentType(MediaType.APPLICATION_JSON).content(missed))
+			.andExpect(status().isCreated());
+		mvc.perform(post("/api/v1/experiences").with(csrf())
+			.session(nurse)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(missed.replace("Welder", "Charge Nurse")))
+			.andExpect(status().isCreated());
+
+		mvc.perform(post("/api/v1/resumes/import").with(csrf())
+			.session(welder)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(body("welder-resume.txt", """
+					Blake Ortiz
+					Tacoma, WA · blake@example.com
+					Certified welder with eight years of structural and pipe work on commercial sites and shop floors.
+					EXPERIENCE
+					Welder · Harbor Metal 2020 - Present
+					- Fabricated structural steel for commercial buildings
+					""", "text")))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.jobs", hasSize(0)))
+			.andExpect(jsonPath("$.skipped[?(@ =~ /.*employer was filled in.*/)]", hasSize(1)));
+
+		mvc.perform(get("/api/v1/experiences").session(welder))
+			.andExpect(jsonPath("$", hasSize(1)))
+			.andExpect(jsonPath("$[0].employer").value("Harbor Metal"))
+			.andExpect(jsonPath("$[0].title").value("Welder"));
+		mvc.perform(get("/api/v1/knowledge").session(welder))
+			.andExpect(jsonPath("$[?(@.sourceType == 'summary')].status").value("approved"))
+			.andExpect(jsonPath("$[?(@.sourceType == 'summary')].originalText", hasSize(1)));
+
+		mvc.perform(get("/api/v1/experiences").session(nurse))
+			.andExpect(jsonPath("$", hasSize(1)))
+			.andExpect(jsonPath("$[0].employer").value("Charge Nurse"));
+		mvc.perform(get("/api/v1/knowledge").session(nurse)).andExpect(jsonPath("$", hasSize(0)));
+	}
+
 	private String body(String fileName, String text, String encoding) throws Exception {
 		ObjectMapper mapper = json;
 		ObjectNode node = mapper.createObjectNode();

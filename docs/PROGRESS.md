@@ -31,6 +31,19 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-15: The record reads like a list and a page, and the dashboard matches the sample
+
+Nothing here is committed or pushed.
+
+- **Record page:** Skills run across the top. Titles, experience, projects, and schools are listed on the left. The selected job opens in the middle in larger type with its dates once, and Edit changes it in place. Dates are one box ("May 2025 – Present" or "2024 – 2026"); the empty month boxes are gone. A year with no month stays as written in the job text and is not turned into a month (`record-dates.ts`). Summaries, written lines, and awards are on the right, each editable in place.
+- **Stored right away:** A written line, a summary, an award, or an interview answer is stored as approved. Editing a line's text keeps it. A rejected line stays rejected until its text changes. `V29` adds the `summary` source; `V30` marks earlier written lines approved and leaves lines copied out of a resume as they were.
+- **Resume import:** A Summary, Objective, Profile, or About section, or a prose paragraph under the contact lines, is stored as a summary. A job saved earlier with its title as the employer gets the employer from a new upload of the same title. No second job is added.
+- **Dashboard:** The heading is just Dashboard. The tiles and charts are first, then Applications with columns of three cards and "and N more", then Email. Saved postings that are not tracked fold under the board. The record list is no longer on the dashboard.
+- **Copy:** Interview, application package, How it works, Projects, and the corner helper no longer say a line waits for approval.
+- **Checked:** Backend: resume parser, resume import, knowledge, interview, review isolation, and tenant isolation tests passed, including nurse and welder cross-account checks. Frontend: all 138 tests passed, and the production build succeeded with style budget warnings on the record page, the applications board, and the scores page. The local API restarted and applied `V29` and `V30` to the local database. That signed the browser out.
+- **Not checked:** The new record and dashboard layouts were not viewed in a browser.
+- **Next step:** Sign in on the local site, open Resume and Home, and drop the resume again so the two jobs get their employer and the summary is stored.
+
 ### 2026-12-15: The record is panels, and a stored file does not wait for approval
 
 Nothing here is committed or pushed.

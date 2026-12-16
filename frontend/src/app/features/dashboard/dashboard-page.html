@@ -1,9 +1,6 @@
 <section class="dashboard" aria-labelledby="dashboard-heading">
   <header>
-    <div>
-      <h1 id="dashboard-heading">Dashboard</h1>
-      <p class="intro">Every application you sent, where it stands, and the Vettyou estimate of the resume behind it.</p>
-    </div>
+    <h1 id="dashboard-heading">Dashboard</h1>
     <nav aria-label="Dashboard shortcuts">
       <a class="btn ghost" routerLink="/learning">Skills to learn</a>
       <a class="btn" routerLink="/jobs">Match a posting</a>
@@ -19,9 +16,8 @@
   } @else {
     <div class="parts">
       <app-application-dashboard [items]="items()" />
-      <app-application-tracker class="part" [(items)]="items" [openings]="openings()" />
+      <app-application-tracker [(items)]="items" [openings]="openings()" />
       <app-mailbox-connect id="email" class="part" (recorded)="reload()" />
-      <app-evidence-record #record class="part" />
     </div>
   }
 </section>

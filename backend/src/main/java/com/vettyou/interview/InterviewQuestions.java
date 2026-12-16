@@ -77,7 +77,7 @@ public final class InterviewQuestions {
 				: "That work is not in your saved record.";
 		return "The posting says \"" + shown + "\". " + cover
 				+ " If you have done related work, describe it in your own words. "
-				+ "Saving an answer keeps it as a candidate. It does not approve the line or change your Vettyou estimate.";
+				+ "Saving an answer adds it to your record. An answer marked theoretical does not raise your Vettyou estimate.";
 	}
 
 	private static String text(String quote, String fallback) {

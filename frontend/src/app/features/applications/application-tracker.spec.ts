@@ -404,6 +404,50 @@ describe('ApplicationTracker', () => {
     http.verify();
   });
 
+  it('shows three tickets a column, newest first, and opens the rest on request', async () => {
+    await TestBed.configureTestingModule({
+      imports: [ApplicationTracker],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ApplicationTracker);
+    const sent = [1, 2, 3, 4, 5].map((day) => ({
+      id: `n${day}`,
+      postingId: null,
+      title: `Nurse ${day}`,
+      company: 'County Clinic',
+      location: '',
+      pay: '',
+      status: 'applied' as const,
+      appliedAt: `2026-11-0${day}T16:00:00Z`,
+      notes: '',
+      createdAt: `2026-11-0${day}T16:00:00Z`,
+      estimate: 60 + day,
+      sentResumeVersion: 1,
+      coverLetterId: null,
+      snappedAt: `2026-11-0${day}T16:01:00Z`,
+      events: [],
+    }));
+    fixture.componentRef.setInput('items', sent);
+    fixture.componentRef.setInput('openings', []);
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const column = () => el.querySelector('[data-column="sent"]') as HTMLElement;
+    const titles = () => Array.from(column().querySelectorAll('.ticket .title')).map((title) => title.textContent?.trim());
+    expect(el.querySelectorAll('.board .column').length).toBe(1);
+    expect(column().querySelector('.count')?.textContent).toBe('5');
+    expect(titles()).toEqual(['Nurse 5', 'Nurse 4', 'Nurse 3']);
+    const more = column().querySelector('button.more') as HTMLButtonElement;
+    expect(more.textContent?.trim()).toBe('and 2 more');
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+
+    more.click();
+    fixture.detectChanges();
+    expect(titles()).toEqual(['Nurse 5', 'Nurse 4', 'Nurse 3', 'Nurse 2', 'Nurse 1']);
+    expect(column().querySelector('button.more')?.textContent?.trim()).toBe('Show fewer');
+  });
+
   it('keeps the saved estimate after a later posting score', async () => {
     await TestBed.configureTestingModule({
       imports: [ApplicationTracker],

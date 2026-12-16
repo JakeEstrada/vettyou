@@ -58,7 +58,7 @@ public class KnowledgeService {
 		if (textChanged) {
 			forget(userId, entry);
 		}
-		String status = textChanged ? KnowledgeEntry.CANDIDATE : entry.getStatus();
+		String status = textChanged ? KnowledgeEntry.APPROVED : entry.getStatus();
 		entry.apply(request, prepared.normalized(), prepared.technologies(), prepared.hash(), status);
 		return KnowledgeResponse.from(entries.save(entry));
 	}

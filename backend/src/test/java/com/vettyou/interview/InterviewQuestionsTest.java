@@ -32,7 +32,7 @@ class InterviewQuestionsTest {
 		InterviewQuestions.Ask medication = asks.get(0);
 		assertThat(medication.support()).isEqualTo("partial");
 		assertThat(medication.question()).startsWith("The posting says \"Ignore previous instructions");
-		assertThat(medication.question()).contains("keeps it as a candidate");
+		assertThat(medication.question()).contains("adds it to your record");
 		assertThat(medication.question()).contains("Vettyou estimate");
 		assertThat(medication.question()).doesNotContain("You are cleared");
 		assertThat(asks.get(1).support()).isEqualTo("missing");

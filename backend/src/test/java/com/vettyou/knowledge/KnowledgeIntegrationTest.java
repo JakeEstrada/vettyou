@@ -49,7 +49,7 @@ class KnowledgeIntegrationTest {
 	private JdbcTemplate jdbc;
 
 	@Test
-	void approvalIsRequiredAndAnotherAccountCannotSeeTheEntry() throws Exception {
+	void aWrittenLineIsStoredAndAnotherAccountCannotSeeIt() throws Exception {
 		String email = "knowledge-" + UUID.randomUUID() + "@example.com";
 		MockHttpSession owner = register(email);
 		MockHttpSession other = register("other-" + UUID.randomUUID() + "@example.com");
@@ -59,7 +59,7 @@ class KnowledgeIntegrationTest {
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(body("accomplishment", "Built a JavaScript UI and a C++ firmware loop.")))
 			.andExpect(status().isCreated())
-			.andExpect(jsonPath("$.status").value("candidate"))
+			.andExpect(jsonPath("$.status").value("approved"))
 			.andExpect(jsonPath("$.technologies").value("JavaScript, C++"))
 			.andReturn();
 		String id = json.readTree(created.getResponse().getContentAsString()).get("id").asString();
@@ -88,7 +88,7 @@ class KnowledgeIntegrationTest {
 			.contentType(MediaType.APPLICATION_JSON)
 			.content(body("accomplishment", "Built a Java service and a JavaScript UI.")))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.status").value("candidate"))
+			.andExpect(jsonPath("$.status").value("approved"))
 			.andExpect(jsonPath("$.technologies").value("JavaScript, Java"));
 
 		mvc.perform(post("/api/v1/knowledge").with(csrf())

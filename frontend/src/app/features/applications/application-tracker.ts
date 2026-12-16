@@ -11,6 +11,8 @@ import { postingBlocks } from '../../shared/format/posting';
 import { BOARD, labelOf } from './application-status';
 import { JobCardDialog } from './job-card/job-card-dialog';
 
+const SHOWN = 3;
+
 export interface TrackableJob {
   postingId: string;
   title: string;
@@ -76,14 +78,27 @@ export class ApplicationTracker {
 
   readonly loose = computed(() => this.rows().filter((row) => !row.application));
 
+  /** Columns that are opened past the first few tickets. */
+  readonly expanded = signal<string[]>([]);
+
+  /** Sent work first, like the landing sample. Empty columns are left off. Newest tickets on top. */
   readonly columns = computed(() => {
     const tracked = this.tracked();
-    return BOARD.filter((column) => column.id !== 'withdrawn' || tracked.some((row) => row.status === 'withdrawn')).map(
-      (column) => ({
-        ...column,
-        items: tracked.filter((row) => row.status !== null && column.statuses.includes(row.status)),
-      }),
-    );
+    const open = this.expanded();
+    return [...BOARD]
+      .sort((a, b) => Number(a.id === 'draft') - Number(b.id === 'draft'))
+      .map((column) => {
+        const items = tracked.filter((row) => row.status !== null && column.statuses.includes(row.status));
+        const isOpen = open.includes(column.id);
+        return {
+          ...column,
+          items,
+          open: isOpen,
+          shown: isOpen ? items : items.slice(0, SHOWN),
+          more: Math.max(0, items.length - SHOWN),
+        };
+      })
+      .filter((column) => column.items.length > 0);
   });
 
   /** The application whose card is open; kept in the `card` query parameter. */
@@ -112,6 +127,10 @@ export class ApplicationTracker {
 
   statusOf(item: JobApplication): string {
     return labelOf(item.status);
+  }
+
+  toggleColumn(id: string): void {
+    this.expanded.update((open) => (open.includes(id) ? open.filter((item) => item !== id) : [...open, id]));
   }
 
   openCard(item: JobApplication): void {

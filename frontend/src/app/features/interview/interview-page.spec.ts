@@ -21,7 +21,7 @@ describe('InterviewPage', () => {
     return { fixture, http };
   }
 
-  it('saves an answer as a candidate and does not describe a score change', async () => {
+  it('saves an answer to the record and points to it there', async () => {
     const { fixture, http } = await setup();
     http.expectOne({ method: 'GET', url: '/api/v1/jobs/jp1/interview' }).flush([
       {
@@ -74,11 +74,13 @@ describe('InterviewPage', () => {
       status: 'answered',
       setting: 'professional',
       knowledgeEntryId: 'k1',
-      knowledgeStatus: 'candidate',
+      knowledgeStatus: 'approved',
     });
     fixture.detectChanges();
-    expect(element.textContent).toContain('professional candidate');
-    expect(element.textContent).toContain('does not change your Vettyou estimate');
+    expect(element.textContent).toContain('Saved to your record as professional work.');
+    expect(element.querySelector('a[href="/resume"]')).not.toBeNull();
+    expect(element.textContent).toContain('theoretical does not raise your Vettyou estimate');
+    expect(element.textContent).not.toContain('candidate');
     http.verify();
   });
 

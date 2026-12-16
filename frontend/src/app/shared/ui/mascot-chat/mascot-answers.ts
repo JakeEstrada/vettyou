@@ -72,12 +72,12 @@ const TOPICS: readonly Topic[] = [
   {
     id: 'upload',
     keywords: ['upload*', 'existing resume', 'my resume', 'old resume', 'cv', 'pdf', 'word', 'docx'],
-    text: "You can upload the resume you already have as a PDF, text, or Markdown file. For Word, export a PDF first. Vettyou pulls out sentences as candidates, and nothing counts until you approve it. Expect to clean some up. Old resumes are usually vaguer than you remember.",
+    text: "You can upload the resume you already have as a PDF, text, or Markdown file. For Word, export a PDF first. Vettyou sorts it into jobs, projects, and schools on your Resume page, where you can edit any line. Expect to clean some up. Old resumes are usually vaguer than you remember.",
   },
   {
     id: 'missing',
     keywords: ['missing', 'gap*', 'dont have', 'lack*', 'qualif*', 'requirement*', 'learn*', 'skill*'],
-    text: "If you're missing something, the package says so in plain words. Vettyou won't paper over it. If you do have the experience and never wrote it down, answer the interview questions or add it to your record, approve it, then rematch.",
+    text: "If you're missing something, the package says so in plain words. Vettyou won't paper over it. If you do have the experience and never wrote it down, answer the interview questions or add it to your record, then rematch.",
   },
   {
     id: 'cover-letter',

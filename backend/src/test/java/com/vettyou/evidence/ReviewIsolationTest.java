@@ -45,7 +45,7 @@ class ReviewIsolationTest {
 	private JsonMapper json;
 
 	@Test
-	void aNurseAndAWelderDoNotShareReviewLinesOrProjectSettings() throws Exception {
+	void aNurseAndAWelderDoNotShareStoredLinesOrProjectSettings() throws Exception {
 		MockHttpSession nurse = register("nurse-" + UUID.randomUUID() + "@example.com");
 		MockHttpSession welder = register("welder-" + UUID.randomUUID() + "@example.com");
 
@@ -97,19 +97,24 @@ class ReviewIsolationTest {
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.reviewLines.length()").value(0));
 
-		mvc.perform(get("/api/v1/review").session(nurse))
+		mvc.perform(get("/api/v1/review").session(nurse)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(get("/api/v1/review").session(welder)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+		mvc.perform(get("/api/v1/projects/" + projectId).session(nurse))
 			.andExpect(status().isOk())
-			.andExpect(content().string(containsString("Taught a new nurse the medication routine before the shift")))
-			.andExpect(content().string(not(containsString("assigned patients"))))
-			.andExpect(content().string(not(containsString("structural steel"))));
-		mvc.perform(get("/api/v1/review").session(welder))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.length()").value(1))
-			.andExpect(jsonPath("$[0].text").value(
-					"Fabricated structural steel for commercial buildings and checked each weld."));
+			.andExpect(jsonPath("$.claims[?(@.kind == 'feature')].status").value("approved"))
+			.andExpect(content().string(containsString("Taught a new nurse the medication routine before the shift")));
+		mvc.perform(get("/api/v1/projects/" + projectId).session(welder)).andExpect(status().isNotFound());
+
 		mvc.perform(get("/api/v1/knowledge").session(nurse))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$[?(@.originalText == 'Fabricated structural steel for commercial buildings and checked each weld.')]").doesNotExist());
+			.andExpect(jsonPath("$[?(@.sourceType == 'summary')].originalText")
+				.value("Cared for assigned patients on a medical unit and recorded each medication given."))
+			.andExpect(content().string(not(containsString("structural steel"))));
+		mvc.perform(get("/api/v1/knowledge").session(welder))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].status").value("approved"))
+			.andExpect(content().string(not(containsString("assigned patients"))));
 	}
 
 	private MockHttpSession register(String email) throws Exception {

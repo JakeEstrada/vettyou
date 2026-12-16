@@ -10,18 +10,18 @@
 header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.4rem;
+  margin-bottom: 1rem;
 }
 
 h1 {
-  margin: 0 0 0.4rem;
-  font-size: clamp(2.2rem, 4vw, 3rem);
-  font-weight: 520;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .intro {
@@ -41,7 +41,7 @@ nav {
 
 .parts {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.4rem;
 }
 
 .part {

@@ -33,7 +33,6 @@ async function emptyDashboard(fixture: ComponentFixture<HomePage>, http: HttpTes
   http
     .expectOne('/api/v1/mail/connection')
     .flush({ connected: false, email: '', host: 'mail.privateemail.com', port: 993, verifiedAt: null });
-  http.expectOne('/api/v1/knowledge').flush([]);
   await fixture.whenStable();
   fixture.detectChanges();
 }
@@ -221,7 +220,7 @@ describe('HomePage', () => {
     http.verify();
   });
 
-  it('opens on the dashboard when signed in, with email and the record on the same page', async () => {
+  it('opens on the dashboard when signed in, with the board and email on the same page', async () => {
     await TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -248,7 +247,6 @@ describe('HomePage', () => {
     expect(Array.from(el.querySelectorAll('h2')).map((heading) => heading.textContent?.trim())).toEqual([
       'Applications',
       'Email',
-      'Your record',
     ]);
     expect(el.querySelector('app-dashboard-preview')).toBeNull();
     expect(el.textContent).not.toContain('ATS score:');

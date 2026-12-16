@@ -25,8 +25,8 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Asks about partial and missing requirements and stores the reply as candidate knowledge. An answer does not approve
- * the line and does not rescore the posting. The same API image serves this. No extra process role.
+ * Asks about partial and missing requirements and stores the reply in the person's record, in their own words. A
+ * theoretical answer is kept but does not count as experience. The same API image serves this. No extra process role.
  */
 @Service
 public class InterviewService {
@@ -111,7 +111,7 @@ public class InterviewService {
 		jobs.requireOwned(userId, postingId);
 		InterviewQuestion row = owned(userId, postingId, questionId);
 		if (InterviewQuestion.ANSWERED.equals(row.getStatus())) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "An answered question stays with its candidate.");
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "An answered question keeps its answer.");
 		}
 		row.dismiss();
 		return InterviewQuestionResponse.from(row, null);
