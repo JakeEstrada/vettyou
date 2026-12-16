@@ -22,12 +22,21 @@ describe('MailPage', () => {
     fixture.detectChanges();
     const text = fixture.nativeElement.textContent as string;
     expect(fixture.nativeElement.querySelector('h1')?.textContent).toBe('Connect email');
-    expect(text).toContain('Connect the mailbox you apply from');
-    expect(text).toContain('job-search address');
+    expect(text).toContain("I'll fly you through connecting");
+    expect(text).toContain('What is IMAP?');
     expect(text).not.toContain('Vettyou reads applications and employer replies over IMAP');
     expect(text).not.toContain('Namecheap Private Email');
-    expect(fixture.nativeElement.querySelector('app-limmy-figure')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('img.saucer')?.getAttribute('src')).toBe('mascot/saucer.webp');
+    expect(fixture.nativeElement.querySelector('#mailbox-ask')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('app-mailbox-connect')).not.toBeNull();
+
+    const imap = [...fixture.nativeElement.querySelectorAll('button.chip')].find((button) =>
+      button.textContent?.includes('What is IMAP?'),
+    );
+    imap?.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('email apps read your inbox');
     http.verify();
   });
 });
+

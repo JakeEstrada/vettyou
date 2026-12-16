@@ -24,10 +24,14 @@ describe('MailboxConnect', () => {
 
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Connect email');
-    expect(text).toContain('Connect the mailbox you apply from');
+    expect(text).toContain("I'll fly you through connecting");
+    expect(text).toContain('What is IMAP?');
     expect(text).not.toContain('dedicated to job searches');
-    expect(fixture.nativeElement.querySelector('app-limmy-figure')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('img.saucer')?.getAttribute('src')).toBe('mascot/saucer.webp');
+    expect(fixture.nativeElement.querySelector('#mailbox-ask')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('#mailbox-password')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Mail server');
+    expect(fixture.nativeElement.textContent).not.toContain('IMAP host');
 
     fixture.componentInstance.form.setValue({
       email: 'name@example.com',

@@ -35,8 +35,8 @@ Older notes below name a real resume used while the product was being built. Tho
 
 Nothing here is committed or pushed.
 
-- **Connect email:** Dropped the long why/IMAP paragraphs. Limmy rises with a short speech bubble on the connect form. Form fields stay.
-- **Checked:** mail-page + mailbox-connect tests passed (3).
+- **Connect email:** Limmy pilots the blue saucer (`mascot/saucer.webp`), hovers over each connect field with a speech bubble, auto-tours, and answers IMAP/password/server questions. Form uses “Mail server.”
+- **Checked:** mail-page + mailbox-connect + coach-answers tests passed (5).
 
 ### 2026-12-16: Limmy observation lounge with saved chats and projects
 

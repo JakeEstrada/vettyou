@@ -5,22 +5,43 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MAIL_CATEGORY_LABEL, MAIL_LABELS, MailApi, MailCategory, MailConnection, MailMessage } from '../../core/api/mail-api';
 import { fieldErrorsOf, messageOf } from '../../core/auth/session';
 import { day } from '../../shared/format/dates';
-import { LimmyFigure, LimmyMood } from '../limmy/limmy-figure';
+import {
+  COACH_GREETING,
+  COACH_SUGGESTIONS,
+  CoachSpot,
+  coachAnswer,
+} from './mailbox-coach-answers';
+
+const FIELD_LINES: Record<Exclude<CoachSpot, 'intro'>, string> = {
+  email:
+    'Put the address you apply from here. A job-search-only mailbox keeps employer replies out of your personal inbox.',
+  password:
+    'Mailbox password, or an app password if you use two-factor login. We encrypt it and never show it again.',
+  host: 'This is the mail server — also called IMAP host. Namecheap Private Email is usually mail.privateemail.com.',
+  port: 'Port is almost always 993 for secure IMAP. Leave it unless your provider says otherwise.',
+  connect: 'When this looks right, hit Connect. After that I help you confirm which messages belong to applications.',
+};
 
 @Component({
   selector: 'app-mailbox-connect',
-  imports: [ReactiveFormsModule, LimmyFigure],
+  imports: [ReactiveFormsModule],
   templateUrl: './mailbox-connect.html',
   styleUrl: './mailbox-connect.scss',
 })
 export class MailboxConnect implements OnDestroy {
   private readonly api = inject(MailApi);
 
-  private talkTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly tourTimers: ReturnType<typeof setTimeout>[] = [];
 
   readonly recorded = output<void>();
 
-  readonly coachMood = signal<LimmyMood>('talk');
+  readonly coachLine = signal(COACH_GREETING);
+
+  readonly spot = signal<CoachSpot>('intro');
+
+  readonly suggestions = COACH_SUGGESTIONS;
+
+  readonly ask = new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] });
 
   readonly loading = signal(true);
 
@@ -54,14 +75,40 @@ export class MailboxConnect implements OnDestroy {
 
   constructor() {
     this.refresh();
-    this.talkTimer = setTimeout(() => this.coachMood.set('idle'), 4200);
   }
 
   ngOnDestroy(): void {
-    if (this.talkTimer) {
-      clearTimeout(this.talkTimer);
-      this.talkTimer = null;
+    this.stopTour();
+  }
+
+  private stopTour(): void {
+    for (const timer of this.tourTimers) {
+      clearTimeout(timer);
     }
+    this.tourTimers.length = 0;
+  }
+
+  pointAt(spot: CoachSpot): void {
+    this.stopTour();
+    this.spot.set(spot);
+  }
+
+  explainField(spot: Exclude<CoachSpot, 'intro'>): void {
+    this.stopTour();
+    this.spot.set(spot);
+    this.coachLine.set(FIELD_LINES[spot]);
+  }
+
+  askCoach(prompt?: string, spot?: CoachSpot): void {
+    const question = (prompt ?? this.ask.value).trim();
+    if (!question) {
+      return;
+    }
+    this.stopTour();
+    const reply = coachAnswer(question);
+    this.coachLine.set(reply.text);
+    this.spot.set(spot ?? reply.spot);
+    this.ask.setValue('');
   }
 
   label(category: MailMessage['category']): string {
@@ -200,6 +247,7 @@ export class MailboxConnect implements OnDestroy {
           this.loadMessages();
         } else {
           this.loading.set(false);
+          this.startTour();
         }
       },
       error: (error: unknown) => {
@@ -209,6 +257,27 @@ export class MailboxConnect implements OnDestroy {
         }
       },
     });
+  }
+
+  private startTour(): void {
+    const stops: { spot: CoachSpot; line: string; wait: number }[] = [
+      { spot: 'intro', line: COACH_GREETING, wait: 0 },
+      { spot: 'email', line: FIELD_LINES.email, wait: 3200 },
+      { spot: 'password', line: FIELD_LINES.password, wait: 6400 },
+      { spot: 'host', line: FIELD_LINES.host, wait: 9600 },
+      { spot: 'connect', line: FIELD_LINES.connect, wait: 12800 },
+    ];
+    for (const stop of stops) {
+      this.tourTimers.push(
+        setTimeout(() => {
+          if (this.connection()?.connected) {
+            return;
+          }
+          this.spot.set(stop.spot);
+          this.coachLine.set(stop.line);
+        }, stop.wait),
+      );
+    }
   }
 
   private loadMessages(): void {
