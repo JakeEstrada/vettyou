@@ -1,14 +1,22 @@
 :host {
   display: block;
+  width: 100%;
+}
+
+.mailbox {
+  display: grid;
+  justify-items: center;
 }
 
 .client {
   display: grid;
   gap: 0.85rem;
+  width: 100%;
   padding: 1rem 1.1rem 1.2rem;
   border: 1px solid var(--color-line);
   border-radius: 1rem;
   background: #121418;
+  text-align: left;
 }
 
 .client-head h2 {
@@ -26,15 +34,22 @@
 
 .hint,
 .mailbox p {
-  margin: 0 0 0.8rem;
+  margin: 0 auto 0.8rem;
   color: var(--color-muted);
   font-size: 0.9rem;
-  max-width: 40rem;
+  max-width: 36rem;
 }
 
 .mailbox .form {
-  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 auto;
   max-width: 22rem;
+  text-align: left;
+}
+
+.mailbox .form .btn {
+  justify-self: center;
 }
 
 .mailbox code {

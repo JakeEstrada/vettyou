@@ -5,8 +5,16 @@
 .page {
   display: grid;
   gap: 1.25rem;
-  padding: 1.25rem 1.5rem 2rem;
-  max-width: 64rem;
+  justify-items: center;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 2.5rem;
+  width: min(56rem, 100%);
+  text-align: center;
+}
+
+header {
+  width: 100%;
+  max-width: 36rem;
 }
 
 header h1 {
@@ -18,7 +26,10 @@ header h1 {
 
 header p {
   margin: 0;
-  max-width: 42rem;
   color: var(--color-muted);
   line-height: 1.45;
+}
+
+app-mailbox-connect {
+  width: 100%;
 }
