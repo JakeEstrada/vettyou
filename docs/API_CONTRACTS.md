@@ -270,13 +270,19 @@ Signed-in only. Gaps are requirements on the caller's saved postings. A gap is a
 | GET | `/api/v1/learning` | `200` `{gaps, note}`. Each gap is `{skill, importance, postings, mark}`. `mark` is null until saved. `note` says a mark is not experience and does not change a score. |
 | PUT | `/api/v1/learning` | Body `{skill, importance, status}`. `status` is `interested`, `learning`, `practicing`, or `completed`. `200` the gap with `mark` set. `422` on `skill` when that skill and importance are not an open gap for this account. `422` when `status` or `importance` is not one of the values above. Saving a mark does not create a knowledge entry. |
 
-### Limmy voice tryout
+### Limmy voice and saved chats
 
-Signed-in only. The chat is not stored. The reply is checked for a non-empty spoken line. Before the model call, Java loads that account's saved record into the prompt and leaves out rejected lines and mailbox text. Speech audio, when the voice is configured, is a dry recording from the flash voice model; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
+Signed-in only. Projects and threads are scoped by `user_id` and never write the Career Library. The reply is checked for a non-empty spoken line. Before the model call, Java loads that account's saved record into the prompt and leaves out rejected lines and mailbox text. When `threadId` is set, saved turns for that thread are used as context and the new you/Limmy pair is appended. Without `threadId`, the turn is not stored (corner helper). Speech audio, when the voice is configured, is a dry recording from the flash voice model; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
 
 | Method | Path | Result |
 | --- | --- | --- |
-| POST | `/api/v1/limmy/chat` | Body `{message, earlier}`. `earlier` is up to 8 turns of `{from, text}` where `from` is `you` or `limmy`. `200` `{reply, audio, voice}`. `audio` is base64 mp3, or null when speech is unavailable. `voice` is `hall` or `text`. `401` signed out. `422` when the message is blank, too long, or a turn is not from you or Limmy. |
+| GET | `/api/v1/limmy/projects` | `200` list of `{id, name, createdAt, updatedAt}` for this account. |
+| POST | `/api/v1/limmy/projects` | Body `{name}`. `201` the project. `422` when the name is blank or too long. |
+| GET | `/api/v1/limmy/threads` | Optional `projectId`. `200` list of `{id, projectId, title, createdAt, updatedAt}`. Another account's threads are not returned. |
+| POST | `/api/v1/limmy/threads` | Body `{projectId?, title?}`. `201` the thread. `404` when `projectId` is not this account's. |
+| GET | `/api/v1/limmy/threads/{id}` | `200` thread with `messages` as `{id, from, text, createdAt}`. `404` for another account. |
+| DELETE | `/api/v1/limmy/threads/{id}` | `204`. `404` for another account. |
+| POST | `/api/v1/limmy/chat` | Body `{message, earlier?, threadId?}`. `earlier` is up to 8 turns of `{from, text}` where `from` is `you` or `limmy` (used only when `threadId` is omitted). `200` `{reply, audio, voice, threadId}`. `audio` is base64 mp3, or null when speech is unavailable. `voice` is `hall` or `text`. `401` signed out. `404` when `threadId` is not this account's. `422` when the message is blank, too long, or a turn is not from you or Limmy. |
 
 ### Operator capacity
 

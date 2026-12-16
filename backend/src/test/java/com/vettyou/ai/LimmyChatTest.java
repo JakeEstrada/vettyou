@@ -29,6 +29,9 @@ class LimmyChatTest {
 	@Mock
 	private LimmyBrief brief;
 
+	@Mock
+	private LimmyConversations conversations;
+
 	@Test
 	void aReplyIsSpokenAndDoesNotCarryAnotherPersonsWords() {
 		when(speech.enabled()).thenReturn(true);
@@ -41,18 +44,18 @@ class LimmyChatTest {
 		ArgumentCaptor<String> transcript = ArgumentCaptor.forClass(String.class);
 		when(models.reply(system.capture(), transcript.capture(), eq("limmy_reply"), anyString()))
 			.thenAnswer(invocation -> "Heard. " + invocation.getArgument(1, String.class));
-		LimmyChat limmy = new LimmyChat(models, speech, brief, "gpt-6.1-terra");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, "gpt-6.1-terra");
 
 		LimmyChat.LimmyReply welder = limmy.chat(welderId, "welder@example.com",
-				new LimmyChatRequest("Hello.", List.of()));
+				new LimmyChatRequest("Hello.", List.of(), null));
 		LimmyChat.LimmyReply nurse = limmy.chat(nurseId, "nurse@example.com",
-				new LimmyChatRequest("Hello.", List.of(new LimmyChatRequest.Turn("you", "I am a nurse."))));
+				new LimmyChatRequest("Hello.", List.of(new LimmyChatRequest.Turn("you", "I am a nurse.")), null));
 
 		assertThat(welder.reply()).contains("stainless pipe").doesNotContain("med-surg");
 		assertThat(nurse.reply()).contains("med-surg").doesNotContain("stainless");
 		assertThat(welder.audio()).isEqualTo("AQIDBA==");
 		assertThat(welder.voice()).isEqualTo("hall");
-		assertThat(system.getValue()).contains("does not save").contains("Vettyou estimate").contains("saved record");
+		assertThat(system.getValue()).contains("Career Library").contains("Vettyou estimate").contains("saved record");
 		assertThat(transcript.getAllValues().get(0)).doesNotContain("med-surg").doesNotContain("nurse@example.com");
 	}
 
@@ -62,9 +65,10 @@ class LimmyChatTest {
 		when(speech.mpeg(anyString())).thenThrow(new ElevenLabsSpeech.SpeechException("down"));
 		when(brief.forUser(any())).thenReturn("Record: none.");
 		when(models.reply(anyString(), anyString(), eq("limmy_reply"), anyString())).thenReturn("Hello from the hall.");
-		LimmyChat limmy = new LimmyChat(models, speech, brief, "gpt-6.1-terra");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, "gpt-6.1-terra");
 
-		LimmyChat.LimmyReply reply = limmy.chat(UUID.randomUUID(), "painter@example.com", new LimmyChatRequest("Hello", List.of()));
+		LimmyChat.LimmyReply reply = limmy.chat(UUID.randomUUID(), "painter@example.com",
+				new LimmyChatRequest("Hello", List.of(), null));
 
 		assertThat(reply.reply()).isEqualTo("Hello from the hall.");
 		assertThat(reply.audio()).isNull();
@@ -79,12 +83,12 @@ class LimmyChatTest {
 		when(brief.forUser(any())).thenReturn("Record: none.");
 		when(models.reply(anyString(), anyString(), eq("limmy_reply"), anyString())).thenReturn("Ok.");
 		when(speech.enabled()).thenReturn(false);
-		LimmyChat limmy = new LimmyChat(models, speech, brief, "gpt-6.1-terra");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, "gpt-6.1-terra");
 		UUID cook = UUID.randomUUID();
 		for (int i = 0; i < 20; i++) {
-			limmy.chat(cook, "cook@example.com", new LimmyChatRequest("Hi", List.of()));
+			limmy.chat(cook, "cook@example.com", new LimmyChatRequest("Hi", List.of(), null));
 		}
-		assertThatThrownBy(() -> limmy.chat(cook, "cook@example.com", new LimmyChatRequest("Hi", List.of())))
+		assertThatThrownBy(() -> limmy.chat(cook, "cook@example.com", new LimmyChatRequest("Hi", List.of(), null)))
 			.isInstanceOf(ResponseStatusException.class)
 			.hasMessageContaining("short break");
 	}

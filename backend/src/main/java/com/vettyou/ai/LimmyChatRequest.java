@@ -1,6 +1,7 @@
 package com.vettyou.ai;
 
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -9,7 +10,7 @@ import jakarta.validation.constraints.Size;
 
 public record LimmyChatRequest(
 		@NotBlank(message = "Say something") @Size(max = 1000, message = "Keep it under 1000 characters") String message,
-		@Size(max = 8, message = "Send only the latest turns") List<@Valid Turn> earlier) {
+		@Size(max = 8, message = "Send only the latest turns") List<@Valid Turn> earlier, UUID threadId) {
 
 	public LimmyChatRequest {
 		if (earlier == null) {

@@ -31,6 +31,14 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-16: Limmy observation lounge with saved chats and projects
+
+Nothing here is committed or pushed.
+
+- **Lounge:** `/limmy` uses `frontend/public/limmy/limmy-observation-lounge.mp4` (webp poster) as the live page background. Chat panels are glass-style over the video.
+- **Saved chats:** Flyway `V31` adds `limmy_projects`, `limmy_threads`, and `limmy_messages`. Sidebar lists projects and conversations like a ChatGPT rail. Chats with a `threadId` persist for that account only and never write the Career Library. ADR 0014 amended.
+- **Checked:** Backend `LimmyChatTest`, `LimmyChatIntegrationTest`, `LimmyConversationsIntegrationTest` passed (5). Frontend limmy-page + mascot-chat passed (9).
+
 ### 2026-12-16: Career Library, Help, Connect email, and an empty dashboard that still looks like the sample
 
 Nothing here is committed or pushed.

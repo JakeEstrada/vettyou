@@ -1,9 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 
-import { LimmyApi, LimmyTurn } from '../../core/api/limmy-api';
+import {
+  LimmyApi,
+  LimmyProject,
+  LimmyThreadSummary,
+  LimmyTurn,
+} from '../../core/api/limmy-api';
 import { Session, messageOf } from '../../core/auth/session';
 import { HallPlayer } from './hall-player';
 import { LimmyFigure, LimmyMood } from './limmy-figure';
@@ -60,9 +66,28 @@ export class LimmyPage {
 
   private playToken = 0;
 
+  private bootstrapped = false;
+
   readonly draft = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] });
 
+  readonly projectName = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(80)],
+  });
+
   readonly lines = signal<LimmyTurn[]>([]);
+
+  readonly projects = signal<LimmyProject[]>([]);
+
+  readonly threads = signal<LimmyThreadSummary[]>([]);
+
+  readonly selectedProjectId = signal<string | null>(null);
+
+  readonly activeThreadId = signal<string | null>(null);
+
+  readonly makingProject = signal(false);
+
+  readonly loading = signal(false);
 
   readonly hall = signal(true);
 
@@ -75,6 +100,15 @@ export class LimmyPage {
   readonly error = signal('');
 
   readonly heard = signal(this.canHear());
+
+  readonly visibleThreads = computed(() => {
+    const projectId = this.selectedProjectId();
+    const threads = this.threads();
+    if (projectId === null) {
+      return threads;
+    }
+    return threads.filter((thread) => thread.projectId === projectId);
+  });
 
   readonly mood = computed<LimmyMood>(() => {
     if (this.listening()) {
@@ -101,6 +135,24 @@ export class LimmyPage {
         return 'Limmy is here.';
     }
   });
+
+  constructor() {
+    effect(() => {
+      const account = this.session.account();
+      if (!account) {
+        this.bootstrapped = false;
+        this.projects.set([]);
+        this.threads.set([]);
+        this.activeThreadId.set(null);
+        this.lines.set([]);
+        return;
+      }
+      if (!this.bootstrapped) {
+        this.bootstrapped = true;
+        this.refreshShelf();
+      }
+    });
+  }
 
   onEnter(event: Event): void {
     if (!(event instanceof KeyboardEvent) || event.shiftKey || event.isComposing) {
@@ -185,6 +237,120 @@ export class LimmyPage {
     this.hall.set((event.target as HTMLInputElement).checked);
   }
 
+  selectProject(projectId: string | null): void {
+    this.selectedProjectId.set(projectId);
+  }
+
+  startProject(): void {
+    this.makingProject.set(true);
+    this.projectName.setValue('');
+  }
+
+  cancelProject(): void {
+    this.makingProject.set(false);
+    this.projectName.reset('');
+  }
+
+  createProject(): void {
+    this.projectName.markAsTouched();
+    const name = this.projectName.value.trim();
+    if (!name || this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set('');
+    this.api.createProject(name).subscribe({
+      next: (project) => {
+        this.projects.update((list) => [project, ...list]);
+        this.selectedProjectId.set(project.id);
+        this.makingProject.set(false);
+        this.projectName.reset('');
+        this.busy.set(false);
+        this.newChat();
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  newChat(): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set('');
+    this.api.createThread(this.selectedProjectId(), 'New chat').subscribe({
+      next: (thread) => {
+        this.threads.update((list) => [thread, ...list]);
+        this.activeThreadId.set(thread.id);
+        this.lines.set([]);
+        this.busy.set(false);
+        this.box()?.nativeElement.focus();
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  openThread(threadId: string): void {
+    if (this.busy() || this.activeThreadId() === threadId) {
+      return;
+    }
+    this.loading.set(true);
+    this.error.set('');
+    this.api.getThread(threadId).subscribe({
+      next: (thread) => {
+        this.activeThreadId.set(thread.id);
+        this.lines.set(thread.messages.map((message) => ({ from: message.from, text: message.text })));
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.fail(error);
+      },
+    });
+  }
+
+  removeThread(threadId: string, event: Event): void {
+    event.stopPropagation();
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set('');
+    this.api.deleteThread(threadId).subscribe({
+      next: () => {
+        this.threads.update((list) => list.filter((thread) => thread.id !== threadId));
+        if (this.activeThreadId() === threadId) {
+          this.activeThreadId.set(null);
+          this.lines.set([]);
+        }
+        this.busy.set(false);
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  private refreshShelf(): void {
+    this.loading.set(true);
+    this.error.set('');
+    forkJoin({
+      projects: this.api.listProjects(),
+      threads: this.api.listThreads(),
+    }).subscribe({
+      next: ({ projects, threads }) => {
+        this.projects.set(projects);
+        this.threads.set(threads);
+        this.loading.set(false);
+        if (threads.length > 0) {
+          this.openThread(threads[0].id);
+        }
+      },
+      error: (error: unknown) => {
+        this.loading.set(false);
+        this.fail(error);
+      },
+    });
+  }
+
   private ask(message: string): void {
     this.deliver = false;
     this.error.set('');
@@ -192,10 +358,31 @@ export class LimmyPage {
     this.speaking.set(false);
     this.player.arm();
     this.player.stop();
+    const activeId = this.activeThreadId();
+    if (activeId) {
+      this.postTurn(message, activeId);
+      return;
+    }
+    this.api.createThread(this.selectedProjectId(), 'New chat').subscribe({
+      next: (thread) => {
+        this.threads.update((list) => [thread, ...list]);
+        this.activeThreadId.set(thread.id);
+        this.postTurn(message, thread.id);
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  private postTurn(message: string, threadId: string): void {
     const earlier = this.lines().slice(-8);
-    this.api.chat(message, earlier).subscribe({
+    this.api.chat(message, earlier, threadId).subscribe({
       next: (reply) => {
         this.lines.update((lines) => [...lines, { from: 'you', text: message }, { from: 'limmy', text: reply.reply }]);
+        this.threads.update((list) =>
+          list.map((item) =>
+            item.id === threadId && item.title === 'New chat' ? { ...item, title: titleFrom(message) } : item,
+          ),
+        );
         this.draft.setValue('');
         this.busy.set(false);
         this.box()?.nativeElement.focus();
@@ -205,13 +392,7 @@ export class LimmyPage {
           this.error.set('Limmy answered in the chat, but his voice did not come back.');
         }
       },
-      error: (error: unknown) => {
-        this.busy.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          this.session.clear();
-        }
-        this.error.set(messageOf(error));
-      },
+      error: (error: unknown) => this.fail(error),
     });
   }
 
@@ -245,9 +426,25 @@ export class LimmyPage {
     }
   }
 
+  private fail(error: unknown): void {
+    this.busy.set(false);
+    if (error instanceof HttpErrorResponse && error.status === 401) {
+      this.session.clear();
+    }
+    this.error.set(messageOf(error));
+  }
+
   private canHear(): boolean {
     return speechRecognizer() !== null;
   }
+}
+
+function titleFrom(message: string): string {
+  const text = message.trim();
+  if (text.length <= 60) {
+    return text;
+  }
+  return `${text.slice(0, 57).trim()}…`;
 }
 
 function speechRecognizer(): (new () => SpeechRecognizer) | null {

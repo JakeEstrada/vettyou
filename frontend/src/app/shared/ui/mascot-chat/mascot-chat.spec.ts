@@ -123,8 +123,8 @@ describe('MascotChat', () => {
     fixture.detectChanges();
 
     const request = http.expectOne('/api/v1/limmy/chat');
-    expect(request.request.body).toEqual({ message: 'What should I say about the ward?', earlier: [] });
-    request.flush({ reply: 'Say what you already saved about the ward.', audio: 'AQID', voice: 'hall' });
+    expect(request.request.body).toEqual({ message: 'What should I say about the ward?', earlier: [], threadId: null });
+    request.flush({ reply: 'Say what you already saved about the ward.', audio: 'AQID', voice: 'hall', threadId: null });
     await fixture.whenStable();
     fixture.detectChanges();
 

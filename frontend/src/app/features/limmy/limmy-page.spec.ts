@@ -9,7 +9,7 @@ import { HallPlayer } from './hall-player';
 import { LimmyPage } from './limmy-page';
 
 describe('LimmyPage', () => {
-  it('sends the message, shows the reply, and does not print the audio', async () => {
+  it('loads the shelf, sends a saved turn, and does not print the audio', async () => {
     const played: boolean[] = [];
     await TestBed.configureTestingModule({
       imports: [LimmyPage],
@@ -25,17 +25,32 @@ describe('LimmyPage', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
 
+    http.expectOne('/api/v1/limmy/projects').flush([]);
+    http.expectOne('/api/v1/limmy/threads').flush([]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('idle');
     expect(fixture.nativeElement.textContent).toContain('Limmy is here.');
     expect(fixture.nativeElement.textContent).toContain('This is not your resume');
+    expect(fixture.nativeElement.querySelector('video.lounge-video')).toBeTruthy();
 
     fixture.componentInstance.draft.setValue('What is the score?');
     fixture.componentInstance.send();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-mood]')?.getAttribute('data-mood')).toBe('think');
+    const create = http.expectOne('/api/v1/limmy/threads');
+    expect(create.request.body).toEqual({ projectId: null, title: 'New chat' });
+    create.flush({
+      id: 't1',
+      projectId: null,
+      title: 'New chat',
+      createdAt: '2026-03-16T00:00:00Z',
+      updatedAt: '2026-03-16T00:00:00Z',
+    });
     const request = http.expectOne('/api/v1/limmy/chat');
-    expect(request.request.body).toEqual({ message: 'What is the score?', earlier: [] });
-    request.flush({ reply: 'It is a Vettyou estimate.', audio: 'AQID', voice: 'hall' });
+    expect(request.request.body).toEqual({ message: 'What is the score?', earlier: [], threadId: 't1' });
+    request.flush({ reply: 'It is a Vettyou estimate.', audio: 'AQID', voice: 'hall', threadId: 't1' });
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -62,6 +77,9 @@ describe('LimmyPage', () => {
     const fixture = TestBed.createComponent(LimmyPage);
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
+    http.expectOne('/api/v1/limmy/projects').flush([]);
+    http.expectOne('/api/v1/limmy/threads').flush([]);
+    await fixture.whenStable();
     const page = fixture.componentInstance;
 
     page.draft.setValue('Hello there');
@@ -72,9 +90,17 @@ describe('LimmyPage', () => {
     const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
     page.onEnter(enter);
     expect(enter.defaultPrevented).toBe(true);
+    const create = http.expectOne('/api/v1/limmy/threads');
+    create.flush({
+      id: 't2',
+      projectId: null,
+      title: 'New chat',
+      createdAt: '2026-03-16T00:00:00Z',
+      updatedAt: '2026-03-16T00:00:00Z',
+    });
     const request = http.expectOne('/api/v1/limmy/chat');
-    expect(request.request.body).toEqual({ message: 'Hello there', earlier: [] });
-    request.flush({ reply: 'Hello.', audio: null, voice: 'text' });
+    expect(request.request.body).toEqual({ message: 'Hello there', earlier: [], threadId: 't2' });
+    request.flush({ reply: 'Hello.', audio: null, voice: 'text', threadId: 't2' });
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('his voice did not come back');
@@ -93,6 +119,11 @@ describe('LimmyPage', () => {
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(LimmyPage);
+    const http = TestBed.inject(HttpTestingController);
+    fixture.detectChanges();
+    http.expectOne('/api/v1/limmy/projects').flush([]);
+    http.expectOne('/api/v1/limmy/threads').flush([]);
+    await fixture.whenStable();
     fixture.detectChanges();
     const browser = window as Window & { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
     const saved = [browser.SpeechRecognition, browser.webkitSpeechRecognition];
@@ -104,6 +135,7 @@ describe('LimmyPage', () => {
     browser.SpeechRecognition = saved[0];
     browser.webkitSpeechRecognition = saved[1];
     expect(fixture.nativeElement.textContent).toContain('cannot hear you');
+    http.verify();
   });
 
   it('asks a signed-out visitor to log in', async () => {
@@ -117,7 +149,9 @@ describe('LimmyPage', () => {
       ],
     }).compileComponents();
     const fixture = TestBed.createComponent(LimmyPage);
+    const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Log in');
+    http.verify();
   });
 });

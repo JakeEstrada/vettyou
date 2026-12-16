@@ -1,55 +1,159 @@
-<section class="page" aria-labelledby="limmy-heading">
-  <div class="room">
-    <div class="presence">
-      <app-limmy-figure [mood]="mood()" />
-      <p class="caption" role="status">{{ caption() }}</p>
-    </div>
+<section class="lounge" aria-labelledby="limmy-heading">
+  <div class="backdrop" aria-hidden="true">
+    <video
+      class="lounge-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      poster="/limmy/limmy-observation-lounge.webp"
+    >
+      <source src="/limmy/limmy-observation-lounge.mp4" type="video/mp4" />
+    </video>
+    <div class="veil"></div>
+  </div>
 
-    <div class="conversation">
-      <p class="kicker">Tryout</p>
+  @if (session.account()) {
+    <aside class="rail" aria-label="Saved chats and projects">
+      <div class="rail-head">
+        <p class="kicker">Observation lounge</p>
+        <button type="button" class="ghost-btn" (click)="newChat()" [disabled]="busy() || loading()">New chat</button>
+      </div>
+
+      <div class="rail-block">
+        <div class="rail-label-row">
+          <span class="rail-label">Projects</span>
+          <button type="button" class="text-btn" (click)="startProject()" [disabled]="busy()">New</button>
+        </div>
+        @if (makingProject()) {
+          <form class="inline-form" (ngSubmit)="createProject()">
+            <label class="sr-only" for="project-name">Project name</label>
+            <input
+              id="project-name"
+              [formControl]="projectName"
+              maxlength="80"
+              placeholder="Project name"
+              autocomplete="off"
+            />
+            <div class="inline-actions">
+              <button type="submit" class="ghost-btn" [disabled]="busy()">Save</button>
+              <button type="button" class="text-btn" (click)="cancelProject()">Cancel</button>
+            </div>
+          </form>
+        }
+        <ul class="project-list">
+          <li>
+            <button
+              type="button"
+              class="project-btn"
+              [class.active]="selectedProjectId() === null"
+              (click)="selectProject(null)"
+            >
+              All chats
+            </button>
+          </li>
+          @for (project of projects(); track project.id) {
+            <li>
+              <button
+                type="button"
+                class="project-btn"
+                [class.active]="selectedProjectId() === project.id"
+                (click)="selectProject(project.id)"
+              >
+                {{ project.name }}
+              </button>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="rail-block grow">
+        <span class="rail-label">Conversations</span>
+        @if (loading()) {
+          <p class="rail-empty" role="status">Loading…</p>
+        } @else if (visibleThreads().length === 0) {
+          <p class="rail-empty">No chats yet. Start one and Limmy keeps it here.</p>
+        } @else {
+          <ul class="thread-list">
+            @for (thread of visibleThreads(); track thread.id) {
+              <li>
+                <button
+                  type="button"
+                  class="thread-btn"
+                  [class.active]="activeThreadId() === thread.id"
+                  (click)="openThread(thread.id)"
+                >
+                  <span class="thread-title">{{ thread.title }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="thread-delete"
+                  (click)="removeThread(thread.id, $event)"
+                  [attr.aria-label]="'Delete ' + thread.title"
+                >
+                  ×
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </aside>
+  }
+
+  <div class="stage">
+    <header class="intro glass">
+      <p class="kicker">Limmy</p>
       <h1 id="limmy-heading">Talk with Limmy</h1>
       @if (session.account()) {
         <p class="lede">
-          Type and press Enter, or press Talk and speak. He answers from this account's record and says it out loud.
-          Hall puts a room around his voice. This tryout is not saved. He can suggest a shorter wording, and you save
-          it on your record. The corner Limmy answers too, and says it out loud.
+          He answers from this account's Career Library and says it out loud. Chats and projects stay on this account.
+          They do not change your Career Library. Hall puts a room around his voice.
           <a routerLink="/different">Meet Limmy</a>
         </p>
+      } @else if (session.ready()) {
+        <p class="lede"><a routerLink="/login">Log in</a> to talk with Limmy in the observation lounge.</p>
+      } @else {
+        <p class="lede" role="status">Checking your account…</p>
+      }
+    </header>
 
+    @if (session.account()) {
+      <div class="conversation glass">
         <div class="thread" role="log" aria-live="polite" aria-relevant="additions">
           @if (lines().length === 0) {
-            <p class="limmy">
+            <p class="bubble limmy">
               <span class="who">Limmy</span>
               This is not your resume. These are the skills, projects, awards, and certifications you have before we
               tailor a resume to a job. Tell me your skills and accomplishments.
             </p>
           }
           @for (line of lines(); track $index) {
-            <p [class]="line.from">
+            <p class="bubble" [class]="line.from">
               <span class="who">{{ line.from === 'limmy' ? 'Limmy' : 'You' }}</span>
               {{ line.text }}
             </p>
           }
         </div>
 
-        <form class="form" (ngSubmit)="send()">
-          <label>
-            Message
-            <textarea
-              #box
-              [formControl]="draft"
-              rows="3"
-              maxlength="1000"
-              placeholder="Type, then press Enter"
-              [attr.aria-invalid]="draft.invalid && draft.touched"
-              (keydown.enter)="onEnter($event)"
-            ></textarea>
-          </label>
+        <form class="composer" (ngSubmit)="send()">
+          <label class="message-label" for="limmy-message">Message</label>
+          <textarea
+            id="limmy-message"
+            #box
+            class="glass-field"
+            [formControl]="draft"
+            rows="3"
+            maxlength="1000"
+            placeholder="Type, then press Enter"
+            [attr.aria-invalid]="draft.invalid && draft.touched"
+            (keydown.enter)="onEnter($event)"
+          ></textarea>
           <div class="row">
-            <button type="button" (click)="listen()" [disabled]="busy() || speaking()">
+            <button type="button" class="talk" (click)="listen()" [disabled]="busy() || speaking()">
               {{ listening() ? 'Stop' : 'Talk' }}
             </button>
-            <button type="submit" class="btn ghost" [disabled]="busy()">Send</button>
+            <button type="submit" class="send" [disabled]="busy()">Send</button>
             <label class="hall">
               <input type="checkbox" [checked]="hall()" (change)="onHall($event)" />
               Hall
@@ -59,11 +163,12 @@
             <p class="form-error" role="alert">{{ error() }}</p>
           }
         </form>
-      } @else if (session.ready()) {
-        <p class="lede"><a routerLink="/login">Log in</a> to talk with Limmy. He listens, answers, and says it out loud.</p>
-      } @else {
-        <p class="lede" role="status">Checking your account…</p>
-      }
+      </div>
+    }
+
+    <div class="presence">
+      <app-limmy-figure [mood]="mood()" />
+      <p class="caption" role="status">{{ caption() }}</p>
     </div>
   </div>
 </section>
