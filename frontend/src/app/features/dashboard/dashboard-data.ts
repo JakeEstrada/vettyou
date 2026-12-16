@@ -70,10 +70,21 @@ export function weekOf(time: number): number {
   return midnight - ((date.getUTCDay() + 6) % 7) * DAY;
 }
 
-/** One entry per week from the first send to the last, empty weeks included. */
+/** One entry per week from the first send to the last, empty weeks included. With no sends, the last eight weeks stay so the chart keeps its shape. */
 export function weeksOf(sent: SentApplication[]): Week[] {
   if (sent.length === 0) {
-    return [];
+    const end = weekOf(Date.now());
+    const weeks: Week[] = [];
+    for (let i = 7; i >= 0; i--) {
+      const start = end - i * WEEK;
+      weeks.push({
+        start,
+        label: monthDay(start),
+        counts: { forward: 0, rejected: 0, waiting: 0, withdrawn: 0 },
+        total: 0,
+      });
+    }
+    return weeks;
   }
   const first = weekOf(sent[0].time);
   const weeks: Week[] = [];

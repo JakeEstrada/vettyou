@@ -1,12 +1,15 @@
-<section class="mailbox" aria-labelledby="mail-connect-heading">
-  <h2 id="mail-connect-heading">Email</h2>
+<section class="mailbox" aria-labelledby="mail-inbox-heading">
   @if (loading()) {
     <p class="hint" role="status">Checking mailbox…</p>
   } @else if (connection()?.connected) {
-    <p class="hint">
-      Connected as <strong>{{ connection()?.email }}</strong>. Each line is classified from the message. Click a line to
-      open it. Status does not change until you confirm.
-    </p>
+    <div class="client">
+      <header class="client-head">
+        <h2 id="mail-inbox-heading">Inbox</h2>
+        <p class="hint">
+          Connected as <strong>{{ connection()?.email }}</strong>. Each line is classified from the message. Click a line
+          to open it. Status does not change until you confirm.
+        </p>
+      </header>
     @if (error()) {
       <p class="form-error" role="alert">{{ error() }}</p>
     }
@@ -19,9 +22,9 @@
       </button>
     </div>
     @if (messages().length === 0) {
-      <p class="hint">No messages yet. Read mail to pull applications and replies.</p>
+      <p class="hint empty">No messages yet. Read mail to pull applications and replies.</p>
     } @else {
-      <ul class="inbox">
+      <ul class="inbox" aria-label="Job mailbox">
         @for (item of messages(); track item.id) {
           <li [class.open]="opened() === item.id">
             <button
@@ -66,10 +69,13 @@
         }
       </ul>
     }
+    </div>
   } @else {
+    <h2 id="mail-inbox-heading" class="sr-only">Connect a mailbox</h2>
     <p class="hint">
-      Connect the mailbox you apply from. Namecheap Private Email uses <code>mail.privateemail.com</code> on port 993.
-      After that, Read mail classifies applications and replies. The password is stored encrypted on the server and
+      Use a mailbox dedicated to job searches when you can. Namecheap Private Email uses
+      <code>mail.privateemail.com</code> on port 993. After you connect, this page reads like an inbox: each line is a
+      message, and you confirm which ones belong to an application. The password is stored encrypted on the server and
       never shown again.
     </p>
     <form class="form" [formGroup]="form" (ngSubmit)="connect()" novalidate>

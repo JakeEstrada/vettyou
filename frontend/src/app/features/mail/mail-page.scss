@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+.page {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem 2rem;
+  max-width: 64rem;
+}
+
+header h1 {
+  margin: 0 0 0.45rem;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+header p {
+  margin: 0;
+  max-width: 42rem;
+  color: var(--color-muted);
+  line-height: 1.45;
+}

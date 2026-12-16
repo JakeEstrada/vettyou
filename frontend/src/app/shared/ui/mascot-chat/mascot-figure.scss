@@ -69,7 +69,7 @@ $float: 1.6s;
     opacity 0.12s;
 }
 
-.mascot:is(:hover, :focus-visible) {
+.mascot:is(:hover, :focus-visible, .speaking) {
   .head {
     transform: rotate(-3deg);
   }

@@ -1,56 +1,58 @@
-@if (sent().length === 0) {
-  <p class="empty">No sent applications yet. An application shows here once a confirmed email moves it past draft.</p>
-} @else {
-  <div class="dash">
-    <ul class="tiles" aria-label="Totals">
-      <li>
-        <span class="name">Applications sent</span>
-        <strong>{{ sent().length }}</strong>
-        <span class="sub">{{ window() }}</span>
-      </li>
-      <li>
-        <span class="name">Heard back</span>
-        <strong>{{ heard() }}</strong>
-        <span class="sub">of {{ sent().length }} sent · {{ waiting() }} still waiting</span>
-      </li>
-      <li>
-        <span class="name">Moving forward</span>
-        <strong class="forward">{{ forward().length }}</strong>
-        <span class="sub">{{ stages() }}</span>
-      </li>
-      <li>
-        <span class="name">Median Vettyou estimate</span>
-        <strong>{{ medianEstimate() ?? '—' }}</strong>
-        <span class="sub">of the resumes you sent</span>
-      </li>
-    </ul>
-
-    <p class="legend">
-      @for (key of tones(); track key.tone) {
-        <span><i [attr.data-tone]="key.tone"></i>{{ key.label }}</span>
-      }
-    </p>
-
-    <div class="charts">
-      <section class="panel" aria-labelledby="dash-sent-heading">
-        <h3 id="dash-sent-heading">Applications sent</h3>
-        <p class="sub">Per week, colored by where each one stands now</p>
-        <app-sent-chart [weeks]="weeks()" />
-      </section>
-      <section class="panel" aria-labelledby="dash-estimate-heading">
-        <h3 id="dash-estimate-heading">Vettyou estimate when sent</h3>
-        <p class="sub">One point per application, out of 100</p>
-        @if (scored().length) {
-          <app-estimate-chart [points]="scored()" />
+<div class="dash">
+  <ul class="tiles" aria-label="Totals">
+    <li>
+      <span class="name">Applications sent</span>
+      <strong>{{ sent().length }}</strong>
+      <span class="sub">{{ window() || 'Nothing sent yet' }}</span>
+    </li>
+    <li>
+      <span class="name">Heard back</span>
+      <strong>{{ heard() }}</strong>
+      <span class="sub">
+        @if (sent().length === 0) {
+          Replies show here after you confirm them
         } @else {
-          <p class="empty">No estimates yet.</p>
+          of {{ sent().length }} sent · {{ waiting() }} still waiting
         }
-      </section>
-    </div>
+      </span>
+    </li>
+    <li>
+      <span class="name">Moving forward</span>
+      <strong class="forward">{{ forward().length }}</strong>
+      <span class="sub">{{ stages() }}</span>
+    </li>
+    <li>
+      <span class="name">Median Vettyou estimate</span>
+      <strong>{{ medianEstimate() ?? '—' }}</strong>
+      <span class="sub">of the resumes you sent</span>
+    </li>
+  </ul>
 
-    <p class="note">
-      {{ summary() }} Each estimate is the Vettyou estimate of the resume you sent. It is not an employer ATS score and
-      not your odds of hearing back.
-    </p>
+  <p class="legend">
+    @for (key of tones(); track key.tone) {
+      <span><i [attr.data-tone]="key.tone"></i>{{ key.label }}</span>
+    }
+  </p>
+
+  <div class="charts">
+    <section class="panel" aria-labelledby="dash-sent-heading">
+      <h3 id="dash-sent-heading">Applications sent</h3>
+      <p class="sub">Per week, colored by where each one stands now</p>
+      <app-sent-chart [weeks]="weeks()" />
+    </section>
+    <section class="panel" aria-labelledby="dash-estimate-heading">
+      <h3 id="dash-estimate-heading">Vettyou estimate when sent</h3>
+      <p class="sub">One point per application, out of 100</p>
+      @if (scored().length) {
+        <app-estimate-chart [points]="scored()" />
+      } @else {
+        <p class="empty">No estimates yet. Sent applications show here.</p>
+      }
+    </section>
   </div>
-}
+
+  <p class="note">
+    {{ summary() }} Each estimate is the Vettyou estimate of the resume you sent. It is not an employer ATS score and
+    not your odds of hearing back.
+  </p>
+</div>

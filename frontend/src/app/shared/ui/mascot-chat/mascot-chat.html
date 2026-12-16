@@ -3,8 +3,12 @@
     <section id="mascot-chat-panel" class="panel" role="dialog" aria-labelledby="mascot-chat-title">
       <header>
         <div>
-          <h2 id="mascot-chat-title">Vettyou helper</h2>
-          <p>Pre-written answers. Not an AI, not a person. <a href="/limmy">Hear him talk</a> after you log in.</p>
+          <h2 id="mascot-chat-title">{{ signedIn() ? 'Limmy' : 'Vettyou helper' }}</h2>
+          @if (signedIn()) {
+            <p>He answers from your record and says it out loud. <a routerLink="/limmy" (click)="close()">Open the full talk</a>.</p>
+          } @else {
+            <p>Pre-written answers. Not an AI, not a person. <a routerLink="/limmy">Hear him talk</a> after you log in.</p>
+          }
         </div>
         <button type="button" class="close" aria-label="Close the helper" (click)="close()">×</button>
       </header>
@@ -37,8 +41,11 @@
           placeholder="Ask a question"
           [attr.maxlength]="maxQuestion"
         />
-        <button type="submit" class="btn small">Send</button>
+        <button type="submit" class="btn small" [disabled]="busy()">Send</button>
       </form>
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
     </section>
   }
 
@@ -46,6 +53,7 @@
     #mascotButton
     type="button"
     class="mascot"
+    [class.speaking]="speaking()"
     [attr.aria-expanded]="open()"
     [attr.aria-controls]="open() ? 'mascot-chat-panel' : null"
     [attr.aria-label]="open() ? 'Close the Vettyou helper' : 'Open the Vettyou helper'"

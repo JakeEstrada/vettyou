@@ -78,9 +78,11 @@ describe('ApplicationDashboard', () => {
     expect(el.querySelector('app-estimate-chart .tip')).toBeNull();
   });
 
-  it('says so when nothing has been sent', async () => {
+  it('keeps the empty layout when nothing has been sent', async () => {
     const { el } = await render([application('d1', 'ICU Nurse', 'Teaching hospital', 'draft', null, null)]);
+    expect(el.querySelector('.tiles li strong')?.textContent).toBe('0');
     expect(el.textContent).toContain('No sent applications yet.');
-    expect(el.querySelector('app-sent-chart')).toBeNull();
+    expect(el.querySelector('app-sent-chart')).not.toBeNull();
+    expect(el.querySelectorAll('app-sent-chart tbody tr').length).toBe(8);
   });
 });

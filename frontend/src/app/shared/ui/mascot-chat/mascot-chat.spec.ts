@@ -1,13 +1,39 @@
+import { signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
+import { Session } from '../../../core/auth/session';
+import { HallPlayer } from '../../../features/limmy/hall-player';
 import { MascotChat } from './mascot-chat';
 
 describe('MascotChat', () => {
-  function render() {
-    TestBed.configureTestingModule({ imports: [MascotChat] });
+  function render(account: { id: string; email: string } | null = null) {
+    const played: boolean[] = [];
+    TestBed.configureTestingModule({
+      imports: [MascotChat],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: Session, useValue: { account: signal(account), ready: signal(true), clear: () => undefined } },
+        {
+          provide: HallPlayer,
+          useValue: {
+            arm: () => undefined,
+            stop: () => undefined,
+            play: (_bytes: ArrayBuffer, hall: boolean) => {
+              played.push(hall);
+              return Promise.resolve();
+            },
+          },
+        },
+      ],
+    });
     const fixture = TestBed.createComponent(MascotChat);
     fixture.detectChanges();
-    return { fixture, el: fixture.nativeElement as HTMLElement };
+    return { fixture, el: fixture.nativeElement as HTMLElement, played, http: TestBed.inject(HttpTestingController) };
   }
 
   it('shows the greeting bubble and a labeled button while closed', () => {
@@ -80,5 +106,32 @@ describe('MascotChat', () => {
     expect(el.querySelector('[role="dialog"]')).toBeNull();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(toggle);
+  });
+
+  it('asks the signed-in Limmy and plays his voice', async () => {
+    const { fixture, el, played, http } = render({ id: 'n1', email: 'nurse@example.com' });
+    el.querySelector<HTMLButtonElement>('button.mascot')!.click();
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('says it out loud');
+    expect(el.textContent).not.toContain('Not an AI');
+
+    const input = el.querySelector<HTMLInputElement>('#mascot-question')!;
+    input.value = 'What should I say about the ward?';
+    input.dispatchEvent(new Event('input'));
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    const request = http.expectOne('/api/v1/limmy/chat');
+    expect(request.request.body).toEqual({ message: 'What should I say about the ward?', earlier: [] });
+    request.flush({ reply: 'Say what you already saved about the ward.', audio: 'AQID', voice: 'hall' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(el.textContent).toContain('Say what you already saved about the ward.');
+    expect(el.textContent).not.toContain('AQID');
+    expect(played).toEqual([true]);
+    expect(el.querySelector('button.mascot')?.classList).not.toContain('speaking');
+    http.verify();
   });
 });

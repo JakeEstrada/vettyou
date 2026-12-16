@@ -6,63 +6,65 @@
   @if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   }
-  @if (rows().length === 0) {
-    <p class="hint">None yet. Import a history file or <a routerLink="/jobs">paste a job</a>.</p>
-  } @else {
-    @if (tracked().length) {
-      <div class="board">
-        @for (column of columns(); track column.id) {
-          <section class="column" [attr.data-column]="column.id" [attr.aria-labelledby]="'col-' + column.id">
-            <h3 [id]="'col-' + column.id">{{ column.label }} <span class="count">{{ column.items.length }}</span></h3>
-            <ul [id]="'list-' + column.id">
-                @for (row of column.shown; track row.key) {
-                  @if (row.application; as item) {
-                    <li>
-                      <button type="button" class="ticket" aria-haspopup="dialog" (click)="openCard(item)">
-                        <span class="title">{{ row.title }}</span>
-                        <span class="meta">
-                          {{ row.company || 'Company not saved' }}{{ row.pay ? ' · ' + row.pay : '' }}
-                        </span>
-                        <span class="foot">
-                          <span>{{ when(row.date) }}</span>
-                          <span class="num">{{ scoreOf(row) === null ? '—' : scoreOf(row) + '/100' }}</span>
-                        </span>
+  <div class="board">
+    @for (column of columns(); track column.id) {
+      <section class="column" [attr.data-column]="column.id" [attr.aria-labelledby]="'col-' + column.id">
+        <h3 [id]="'col-' + column.id">{{ column.label }} <span class="count">{{ column.items.length }}</span></h3>
+        @if (column.items.length === 0) {
+          <p class="empty">None yet.</p>
+        } @else {
+          <ul [id]="'list-' + column.id">
+            @for (row of column.shown; track row.key) {
+              @if (row.application; as item) {
+                <li>
+                  <button type="button" class="ticket" aria-haspopup="dialog" (click)="openCard(item)">
+                    <span class="title">{{ row.title }}</span>
+                    <span class="meta">
+                      {{ row.company || 'Company not saved' }}{{ row.pay ? ' · ' + row.pay : '' }}
+                    </span>
+                    <span class="foot">
+                      <span>{{ when(row.date) }}</span>
+                      <span class="num">{{ scoreOf(row) === null ? '—' : scoreOf(row) + '/100' }}</span>
+                    </span>
+                  </button>
+                  <p class="actions" [class.shown]="confirming() === item.id">
+                    @if (confirming() === item.id) {
+                      <button type="button" class="btn danger small" (click)="remove(item.id)">Delete</button>
+                      <button type="button" class="btn ghost small" (click)="confirming.set('')">Cancel</button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="btn ghost small"
+                        [attr.aria-label]="'Delete ' + row.title"
+                        (click)="confirming.set(item.id)"
+                      >
+                        Delete
                       </button>
-                      <p class="actions" [class.shown]="confirming() === item.id">
-                        @if (confirming() === item.id) {
-                          <button type="button" class="btn danger small" (click)="remove(item.id)">Delete</button>
-                          <button type="button" class="btn ghost small" (click)="confirming.set('')">Cancel</button>
-                        } @else {
-                          <button
-                            type="button"
-                            class="btn ghost small"
-                            [attr.aria-label]="'Delete ' + row.title"
-                            (click)="confirming.set(item.id)"
-                          >
-                            Delete
-                          </button>
-                        }
-                      </p>
-                    </li>
-                  }
-                }
-            </ul>
-            @if (column.more > 0) {
-              <button
-                type="button"
-                class="more"
-                [attr.aria-expanded]="column.open"
-                [attr.aria-controls]="'list-' + column.id"
-                (click)="toggleColumn(column.id)"
-              >
-                {{ column.open ? 'Show fewer' : 'and ' + column.more + ' more' }}
-              </button>
+                    }
+                  </p>
+                </li>
+              }
             }
-          </section>
+          </ul>
+          @if (column.more > 0) {
+            <button
+              type="button"
+              class="more"
+              [attr.aria-expanded]="column.open"
+              [attr.aria-controls]="'list-' + column.id"
+              (click)="toggleColumn(column.id)"
+            >
+              {{ column.open ? 'Show fewer' : 'and ' + column.more + ' more' }}
+            </button>
+          }
         }
-      </div>
+      </section>
     }
-    @if (loose().length) {
+  </div>
+  @if (rows().length === 0) {
+    <p class="hint">None tracked yet. Import a history file or <a routerLink="/jobs">paste a job</a>.</p>
+  }
+  @if (loose().length) {
     <details class="saved" [open]="tracked().length === 0">
       <summary>Saved postings you have not tracked <span class="count">{{ loose().length }}</span></summary>
     <div class="ledger-wrap">
@@ -179,7 +181,6 @@
       </table>
     </div>
     </details>
-    }
   }
   <div class="import-row">
     <label class="import">

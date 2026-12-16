@@ -19,7 +19,9 @@ describe('dashboard data', () => {
     expect(weeks.map((week) => week.total)).toEqual([2, 0, 2]);
     expect(weeks[0].counts).toEqual({ forward: 1, rejected: 1, waiting: 0, withdrawn: 0 });
     expect(weeks[2].counts).toEqual({ forward: 0, rejected: 0, waiting: 1, withdrawn: 1 });
-    expect(weeksOf([])).toEqual([]);
+    const empty = weeksOf([]);
+    expect(empty).toHaveLength(8);
+    expect(empty.every((week) => week.total === 0)).toBe(true);
   });
 
   it('takes the median and states the date window', () => {

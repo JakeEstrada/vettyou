@@ -13,6 +13,9 @@ import { JobCardDialog } from './job-card/job-card-dialog';
 
 const SHOWN = 3;
 
+/** These columns stay on the board so an empty account still matches the sample layout. */
+const ALWAYS = ['sent', 'forward', 'rejected'];
+
 export interface TrackableJob {
   postingId: string;
   title: string;
@@ -81,7 +84,7 @@ export class ApplicationTracker {
   /** Columns that are opened past the first few tickets. */
   readonly expanded = signal<string[]>([]);
 
-  /** Sent work first, like the landing sample. Empty columns are left off. Newest tickets on top. */
+  /** Sent work first, like the landing sample. Applications, Moving forward, and Rejections stay even when empty. Newest tickets on top. */
   readonly columns = computed(() => {
     const tracked = this.tracked();
     const open = this.expanded();
@@ -98,7 +101,7 @@ export class ApplicationTracker {
           more: Math.max(0, items.length - SHOWN),
         };
       })
-      .filter((column) => column.items.length > 0);
+      .filter((column) => column.items.length > 0 || ALWAYS.includes(column.id));
   });
 
   /** The application whose card is open; kept in the `card` query parameter. */

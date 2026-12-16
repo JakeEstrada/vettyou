@@ -3,45 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { MailMessage } from '../../core/api/mail-api';
-import { MIXED, application, words } from './dashboard-fixtures';
+import { MIXED, words } from './dashboard-fixtures';
 import { DashboardPage } from './dashboard-page';
 
 const SIGNED_OUT = { message: 'Sign in required.' };
 
-const NOT_CONNECTED = { connected: false, email: '', host: 'mail.privateemail.com', port: 993, verifiedAt: null };
-
-const CONNECTED = {
-  connected: true,
-  email: 'sample.nurse@example.com',
-  host: 'mail.privateemail.com',
-  port: 993,
-  verifiedAt: '2026-11-08T00:00:00Z',
-};
-
-const WELDER_REPLY: MailMessage = {
-  id: 'm1',
-  sentAt: '2026-11-06T16:00:00Z',
-  fromName: 'Fabrication contractor',
-  fromAddress: 'jobs@fabrication.example',
-  subject: 'Your application',
-  snippet: 'We moved forward with other candidates.',
-  quote: '',
-  folder: 'INBOX',
-  section: 'rejections',
-  category: 'rejected',
-  reviewState: 'pending',
-  proposedApplicationId: 'w1',
-  proposedTitle: 'Pipe Welder',
-  proposedCompany: 'Fabrication contractor',
-};
-
-interface Sections {
-  mail?: typeof CONNECTED | typeof NOT_CONNECTED;
-  messages?: MailMessage[];
-}
-
-async function signedIn(items = MIXED, sections: Sections = {}) {
+async function signedIn(items = MIXED) {
   await TestBed.configureTestingModule({
     imports: [DashboardPage],
     providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -52,18 +19,11 @@ async function signedIn(items = MIXED, sections: Sections = {}) {
   http.expectOne('/api/v1/jobs').flush([]);
   await fixture.whenStable();
   fixture.detectChanges();
-  const mail = sections.mail ?? NOT_CONNECTED;
-  http.expectOne('/api/v1/mail/connection').flush(mail);
-  if (mail.connected) {
-    http.expectOne('/api/v1/mail/messages').flush(sections.messages ?? []);
-  }
-  await fixture.whenStable();
-  fixture.detectChanges();
   return { fixture, http, el: fixture.nativeElement as HTMLElement };
 }
 
 describe('DashboardPage', () => {
-  it('holds the charts, the board, and email on one page like the landing sample', async () => {
+  it('holds the charts and the board on one page like the landing sample', async () => {
     const { http, el } = await signedIn();
     expect(el.querySelector('h1')?.textContent).toBe('Dashboard');
     expect(el.querySelector('.intro')).toBeNull();
@@ -72,12 +32,23 @@ describe('DashboardPage', () => {
     expect(el.querySelector('a[href="/learning"]')?.textContent).toBe('Skills to learn');
 
     const headings = Array.from(el.querySelectorAll('h2')).map((heading) => heading.textContent?.trim());
-    expect(headings).toEqual(['Applications', 'Email']);
+    expect(headings).toEqual(['Applications']);
     expect(el.querySelector('app-evidence-record')).toBeNull();
+    expect(el.querySelector('app-mailbox-connect')).toBeNull();
     const rejected = el.querySelector('.board [data-column="rejected"]');
     expect(words(rejected)).toContain('Pipe Welder');
-    expect(el.querySelector('#email')?.textContent).toContain('Connect email');
     expect(el.textContent).not.toContain('Waiting on you');
+    http.verify();
+  });
+
+  it('keeps the empty layout when nothing has been sent', async () => {
+    const { http, el } = await signedIn([]);
+    expect(el.querySelector('.tiles li strong')?.textContent).toBe('0');
+    expect(el.querySelector('app-sent-chart')).not.toBeNull();
+    expect(words(el.querySelector('.board [data-column="sent"]'))).toContain('Applications');
+    expect(words(el.querySelector('.board [data-column="forward"]'))).toContain('Moving forward');
+    expect(words(el.querySelector('.board [data-column="rejected"]'))).toContain('Rejections');
+    expect(el.querySelectorAll('.board .empty').length).toBe(3);
     http.verify();
   });
 
@@ -86,28 +57,6 @@ describe('DashboardPage', () => {
     expect(el.querySelector('app-review-queue')).toBeNull();
     expect(el.textContent).not.toContain('Waiting on you');
     expect(el.textContent).not.toContain('until you approve it');
-    http.verify();
-  });
-
-  it('reads the applications again after an email is confirmed, so the board and charts follow it', async () => {
-    const welder = application('w1', 'Pipe Welder', 'Fabrication contractor', 'applied', 61, '2026-11-05T16:00:00Z');
-    const { fixture, http, el } = await signedIn([welder], { mail: CONNECTED, messages: [WELDER_REPLY] });
-    expect(words(el.querySelector('.board [data-column="sent"]'))).toContain('Pipe Welder');
-
-    const inbox = el.querySelector('#email')!;
-    (inbox.querySelector('button.row') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    Array.from(inbox.querySelectorAll('button'))
-      .find((button) => button.textContent?.includes('Save to Pipe Welder'))!
-      .click();
-    http.expectOne('/api/v1/mail/messages/m1/accept').flush({});
-    http.expectOne('/api/v1/applications').flush([{ ...welder, status: 'rejected' }]);
-    await fixture.whenStable();
-    fixture.detectChanges();
-
-    expect(words(el.querySelector('.board [data-column="rejected"]'))).toContain('Pipe Welder');
-    expect(words(el.querySelector('.board [data-column="sent"]'))).not.toContain('Pipe Welder');
-    expect(words(el.querySelector('.note'))).toContain('1 heard back: 0 moving forward and 1 rejected.');
     http.verify();
   });
 

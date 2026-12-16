@@ -81,7 +81,10 @@ export const routes: Routes = [
         loadComponent: () => import('./features/skills/skills-page').then((m) => m.SkillsPage),
       },
       { path: 'applications', redirectTo: toDashboard },
-      { path: 'mailbox', redirectTo: toDashboard },
+      {
+        path: 'mailbox',
+        loadComponent: () => import('./features/mail/mail-page').then((m) => m.MailPage),
+      },
       {
         path: 'scores',
         loadComponent: () => import('./features/scores/scores-page').then((m) => m.ScoresPage),

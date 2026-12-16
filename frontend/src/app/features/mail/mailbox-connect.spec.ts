@@ -24,6 +24,7 @@ describe('MailboxConnect', () => {
 
     const text = fixture.nativeElement.textContent as string;
     expect(text).toContain('Connect email');
+    expect(text).toContain('dedicated to job searches');
     expect(text).toContain('mail.privateemail.com');
     expect(fixture.nativeElement.querySelector('#mailbox-password')).not.toBeNull();
 
@@ -53,6 +54,7 @@ describe('MailboxConnect', () => {
 
     const connected = fixture.nativeElement.textContent as string;
     expect(connected).toContain('name@example.com');
+    expect(connected).toContain('Inbox');
     expect(connected).toContain('Read mail');
     expect(connected).not.toContain('Applications received');
     expect(connected).not.toContain('Rejections');

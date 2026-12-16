@@ -8,9 +8,8 @@
     <nav aria-label="Primary">
       @if (session.account()) {
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="home">Home</a>
-        <a routerLink="/resume" routerLinkActive="active">Resume</a>
-        <a routerLink="/scores" routerLinkActive="active">ATS global</a>
-        <a routerLink="/how-it-works" routerLinkActive="active">How it works</a>
+        <a routerLink="/resume" routerLinkActive="active">Career Library</a>
+        <a routerLink="/mailbox" routerLinkActive="active">Connect email</a>
         <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
         <a routerLink="/limmy" routerLinkActive="active">Limmy</a>
       } @else if (session.ready()) {
@@ -26,7 +25,7 @@
           Menu
         </button>
         <div id="site-links" class="links" [class.open]="menu()" (keydown.escape)="closeMenu()">
-          <a routerLink="/how-it-works" routerLinkActive="active">How it works</a>
+          <a routerLink="/how-it-works" routerLinkActive="active">Help</a>
           <a routerLink="/different" routerLinkActive="active">Meet Limmy</a>
           <a routerLink="/login" routerLinkActive="active">Log in</a>
         </div>
@@ -36,6 +35,7 @@
     <div class="rail-foot">
       @if (session.account(); as account) {
         <p>{{ account.email }}</p>
+        <a routerLink="/how-it-works">Help</a>
         <a routerLink="/account">Account</a>
         <button type="button" (click)="signOut()">Sign out</button>
       }

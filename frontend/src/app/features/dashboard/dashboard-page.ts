@@ -9,13 +9,12 @@ import { JobPostingApi, JobPostingSummary } from '../../core/api/job-posting-api
 import { TailoredResumeApi, TailoredResumeSummary } from '../../core/api/tailored-resume-api';
 import { messageOf } from '../../core/auth/session';
 import { ApplicationTracker, TrackableJob } from '../applications/application-tracker';
-import { MailboxConnect } from '../mail/mailbox-connect';
 import { ApplicationDashboard } from './application-dashboard';
 
-/** The signed-in home: how applications stand, the board, and email. The record lives on the Resume page. */
+/** The signed-in home: how applications stand and the board. Email is on Connect email. The record is Career Library. */
 @Component({
   selector: 'app-dashboard-page',
-  imports: [RouterLink, ApplicationDashboard, ApplicationTracker, MailboxConnect],
+  imports: [RouterLink, ApplicationDashboard, ApplicationTracker],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.scss',
 })

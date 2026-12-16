@@ -1,4 +1,6 @@
 import { Component, signal } from '@angular/core';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -14,6 +16,8 @@ async function render(account: Account | null) {
     imports: [Shell],
     providers: [
       provideRouter([{ path: '**', component: Blank }]),
+      provideHttpClient(),
+      provideHttpClientTesting(),
       { provide: Session, useValue: { account: signal(account), ready: signal(true) } },
     ],
   }).compileComponents();
@@ -25,9 +29,9 @@ async function render(account: Account | null) {
 }
 
 describe('Shell', () => {
-  it('lists How it works signed out, and folds the links behind Menu until one is followed', async () => {
+  it('lists Help signed out, and folds the links behind Menu until one is followed', async () => {
     const { fixture, el, links } = await render(null);
-    expect(links()).toEqual(['How it works', 'Meet Limmy', 'Log in', 'Create an account']);
+    expect(links()).toEqual(['Help', 'Meet Limmy', 'Log in', 'Create an account']);
 
     const menu = el.querySelector('button.menu') as HTMLButtonElement;
     expect(menu.getAttribute('aria-expanded')).toBe('false');
@@ -57,9 +61,11 @@ describe('Shell', () => {
     expect(document.activeElement).toBe(menu);
   });
 
-  it('puts How it works in the signed-in rail, with no Menu', async () => {
+  it('puts Career Library and Connect email in the signed-in rail, with Help by Account', async () => {
     const { el, links } = await render({ id: 'u1', email: 'welder@example.com' });
-    expect(links().slice(0, 6)).toEqual(['Home', 'Resume', 'ATS global', 'How it works', 'Meet Limmy', 'Limmy']);
+    expect(links().slice(0, 5)).toEqual(['Home', 'Career Library', 'Connect email', 'Meet Limmy', 'Limmy']);
+    expect(el.querySelector('.rail-foot a[href="/how-it-works"]')?.textContent).toBe('Help');
     expect(el.querySelector('button.menu')).toBeNull();
+    expect(el.textContent).not.toContain('ATS global');
   });
 });

@@ -34,6 +34,9 @@ export class ApplicationDashboard {
   readonly medianEstimate = computed(() => median(this.scored().map((item) => item.estimate ?? 0)));
 
   readonly stages = computed(() => {
+    if (this.sent().length === 0) {
+      return 'Nothing sent yet';
+    }
     const parts = [this.plural('offer'), this.plural('interview')].filter((part) => part !== '');
     return parts.length ? parts.join(' · ') : 'No interview or offer yet';
   });
@@ -47,6 +50,9 @@ export class ApplicationDashboard {
 
   readonly summary = computed(() => {
     const sent = this.sent().length;
+    if (sent === 0) {
+      return 'No sent applications yet. An application shows here once a confirmed email moves it past draft.';
+    }
     return (
       `Among ${sent} ${sent === 1 ? 'application' : 'applications'} sent ${this.window()}, ${this.heard()} heard back: ` +
       `${this.forward().length} moving forward and ${this.rejected().length} rejected.`

@@ -24,15 +24,10 @@ async function signedOut() {
   return { fixture, http, el: fixture.nativeElement as HTMLElement };
 }
 
-/** An empty account's dashboard: applications, saved postings, then the sections that load themselves. */
+/** An empty account's dashboard: applications and saved postings. Email lives on Connect email. */
 async function emptyDashboard(fixture: ComponentFixture<HomePage>, http: HttpTestingController) {
   http.expectOne('/api/v1/applications').flush([]);
   http.expectOne('/api/v1/jobs').flush([]);
-  await fixture.whenStable();
-  fixture.detectChanges();
-  http
-    .expectOne('/api/v1/mail/connection')
-    .flush({ connected: false, email: '', host: 'mail.privateemail.com', port: 993, verifiedAt: null });
   await fixture.whenStable();
   fixture.detectChanges();
 }
@@ -220,7 +215,7 @@ describe('HomePage', () => {
     http.verify();
   });
 
-  it('opens on the dashboard when signed in, with the board and email on the same page', async () => {
+  it('opens on the dashboard when signed in, with the board on the same page', async () => {
     await TestBed.configureTestingModule({
       imports: [HomePage],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
@@ -246,8 +241,9 @@ describe('HomePage', () => {
     expect(el.textContent).toContain('No sent applications yet.');
     expect(Array.from(el.querySelectorAll('h2')).map((heading) => heading.textContent?.trim())).toEqual([
       'Applications',
-      'Email',
     ]);
+    expect(el.querySelector('.tiles li strong')?.textContent).toBe('0');
+    expect(el.querySelectorAll('.board [data-column]').length).toBe(3);
     expect(el.querySelector('app-dashboard-preview')).toBeNull();
     expect(el.textContent).not.toContain('ATS score:');
     http.verify();

@@ -435,8 +435,10 @@ describe('ApplicationTracker', () => {
     const el = fixture.nativeElement as HTMLElement;
     const column = () => el.querySelector('[data-column="sent"]') as HTMLElement;
     const titles = () => Array.from(column().querySelectorAll('.ticket .title')).map((title) => title.textContent?.trim());
-    expect(el.querySelectorAll('.board .column').length).toBe(1);
+    expect(el.querySelectorAll('.board .column').length).toBe(3);
     expect(column().querySelector('.count')?.textContent).toBe('5');
+    expect(el.querySelector('[data-column="forward"] .empty')?.textContent).toContain('None yet');
+    expect(el.querySelector('[data-column="rejected"] .empty')?.textContent).toContain('None yet');
     expect(titles()).toEqual(['Nurse 5', 'Nurse 4', 'Nurse 3']);
     const more = column().querySelector('button.more') as HTMLButtonElement;
     expect(more.textContent?.trim()).toBe('and 2 more');

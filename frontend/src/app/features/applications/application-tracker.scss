@@ -196,6 +196,12 @@ a.score {
   margin-bottom: 1rem;
 }
 
+.column .empty {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
 .column li {
   position: relative;
 }

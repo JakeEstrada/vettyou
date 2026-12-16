@@ -31,6 +31,28 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-16: Career Library, Help, Connect email, and an empty dashboard that still looks like the sample
+
+Nothing here is committed or pushed.
+
+- **Nav:** Resume is Career Library. ATS global is off the rail (`/scores` still exists). How it works is Help beside Account. Connect email is its own tab at `/mailbox`.
+- **Dashboard:** Empty accounts keep zero tiles, eight empty weeks on the sent chart, and Applications / Moving forward / Rejections columns. Email left the home page.
+- **Connect email:** Recommends a job-search-only mailbox. After connect, the page reads like an inbox and still confirms before changing an application.
+- **Checked:** Shell, home, dashboard, tracker, and mail tests passed (30).
+
+### 2026-12-15: A signed-in question to the corner Limmy is spoken
+
+Nothing here is committed or pushed.
+
+- **Corner:** Signed out, the corner stays the fixed list and says so. Signed in, Send calls `/api/v1/limmy/chat`, shows the reply, and plays the voice. His arm stays up while the sound plays.
+- **Checked:** Mascot, shell, and Limmy page tests passed (12). A new empty local account asked Limmy one hello. The API returned a reply and a voice recording (`voice: hall`). That account was not the owner's.
+
+### 2026-12-15: tech.md for the vector store, the harness, and Kubernetes
+
+Nothing here is committed or pushed.
+
+- **Doc:** `docs/tech.md` explains the three pieces as they are. Embeddings stay in Postgres with pgvector, fused with exact tokens and word search inside one account. The harness is Java: read, retrieve, match, then write and review. Kubernetes manifests under `deploy/kubernetes/` stay unapplied. Production is still one Render process with `VETTYOU_ROLE=all`.
+
 ### 2026-12-15: Limmy moves more than his head and one arm while he talks
 
 Nothing here is committed or pushed.
