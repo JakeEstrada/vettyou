@@ -139,6 +139,20 @@ public class JobService {
 		return PostingMarkdown.write(title, company, posting.getBody(), posting.getSourceUrl(), items);
 	}
 
+	/**
+	 * Stops a hung read or match so the person can paste again or retry. An in-flight model call may still finish; its
+	 * result is ignored once the posting is no longer busy.
+	 */
+	@Transactional
+	public JobPostingSummary cancelBusy(UUID userId, UUID id) {
+		JobPosting posting = owned(userId, id);
+		if (!posting.busy()) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "This posting is not being read.");
+		}
+		posting.fail("You stopped this read before it finished. Paste the full posting and try again.");
+		return JobPostingSummary.from(postings.save(posting));
+	}
+
 	/** Reads the posting again from scratch. Requirements are replaced, so answers are cleared. */
 	@Transactional
 	public JobPostingSummary reread(UUID userId, UUID id) {

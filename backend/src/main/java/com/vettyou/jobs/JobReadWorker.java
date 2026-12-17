@@ -150,7 +150,7 @@ public class JobReadWorker {
 	}
 
 	private void saveRead(UUID postingId, JobReader.Result result) {
-		postings.findById(postingId).ifPresent(posting -> {
+		postings.findById(postingId).filter(posting -> JobPosting.READING.equals(posting.getStatus())).ifPresent(posting -> {
 			store.replace(posting.getUserId(), postingId, result.requirements());
 			posting.read(result.title(), result.company(), result.reader());
 			postings.save(posting);
@@ -180,7 +180,7 @@ public class JobReadWorker {
 	}
 
 	private void fail(UUID postingId, String message) {
-		postings.findById(postingId).ifPresent(posting -> {
+		postings.findById(postingId).filter(JobPosting::busy).ifPresent(posting -> {
 			posting.fail(message);
 			postings.save(posting);
 		});

@@ -31,6 +31,20 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-16: Package page — dashboard-style scores
+
+Nothing here is committed or pushed.
+
+- **Change:** Application package scores use compact dashboard tiles (big number + short label). Formulas and PDF checks sit behind details. Write / versions side by side; gaps and files below. Still labeled Vettyou estimate, never employer ATS.
+
+### 2026-12-16: Stop hung job reads
+
+Nothing here is committed or pushed.
+
+- **Problem:** Package stayed on `Reading the posting…` / `read by nothing yet` with no way out (`reread` 409 while busy).
+- **Change:** `POST /api/v1/jobs/{id}/cancel-read` marks a busy posting failed. Package + job match show **Stop reading**. Late model results are ignored after cancel. Prefer Standard for the estimate after a successful read.
+- **Still required on Render:** `OPENAI_API_KEY` + `AI_MODEL=gpt-6.1-terra` (not `gpt-5-mini`).
+
 ### 2026-12-16: Package page — stuck “Reading the posting”
 
 Nothing here is committed or pushed.

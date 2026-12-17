@@ -101,6 +101,11 @@ public class JobController {
 			.body(body);
 	}
 
+	@PostMapping("/{id}/cancel-read")
+	public JobPostingSummary cancelRead(@AuthenticationPrincipal UserDetails principal, @PathVariable UUID id) {
+		return jobs.cancelBusy(currentUser.id(principal), id);
+	}
+
 	@PostMapping("/{id}/read")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	public JobPostingSummary reread(@AuthenticationPrincipal UserDetails principal, @PathVariable UUID id) {

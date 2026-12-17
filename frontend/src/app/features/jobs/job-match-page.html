@@ -38,6 +38,9 @@
 
     @if (busy()) {
       <p class="hint center" role="status">This can take a couple of minutes. The page updates on its own.</p>
+      <p class="center">
+        <button type="button" class="btn ghost" (click)="stopRead()">Stop reading</button>
+      </p>
     } @else if (posting.status === 'failed') {
       <p class="form-error center" role="alert">{{ posting.error }}</p>
       <p class="center"><button type="button" class="btn" (click)="reread()">Try again</button></p>

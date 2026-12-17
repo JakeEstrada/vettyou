@@ -159,6 +159,41 @@ export class PackagePage {
     });
   }
 
+  stopRead(): void {
+    this.working.set('stop-read');
+    this.error.set('');
+    this.jobs.cancelRead(this.postingId).subscribe({
+      next: () => {
+        this.working.set('');
+        this.busySince = 0;
+        this.waitingLong.set(false);
+        this.load();
+      },
+      error: (error: unknown) => this.fail(error),
+    });
+  }
+
+  retryRead(): void {
+    this.working.set('retry-read');
+    this.error.set('');
+    this.firstLoad = true;
+    this.busySince = 0;
+    this.waitingLong.set(false);
+    this.jobs
+      .reread(this.postingId)
+      .pipe(
+        switchMap(() => this.untilSettled()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (pkg) => {
+          this.working.set('');
+          this.show(pkg);
+        },
+        error: (error: unknown) => this.fail(error),
+      });
+  }
+
   startAi(): void {
     this.working.set('ai');
     this.error.set('');

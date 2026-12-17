@@ -161,6 +161,11 @@ export class JobPostingApi {
     return this.http.get(reportUrl(id, 'txt'), { responseType: 'text' });
   }
 
+  /** Stops a hung reading or matching posting so it can be tried again. */
+  cancelRead(id: string): Observable<JobPostingSummary> {
+    return this.http.post<JobPostingSummary>(`/api/v1/jobs/${id}/cancel-read`, null);
+  }
+
   /** Reads the posting from scratch. Requirements are replaced, so answers are cleared. */
   reread(id: string): Observable<JobPostingSummary> {
     return this.http.post<JobPostingSummary>(`/api/v1/jobs/${id}/read`, null);

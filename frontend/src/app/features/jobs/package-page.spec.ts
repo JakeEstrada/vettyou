@@ -267,8 +267,8 @@ describe('PackagePage', () => {
     fixture.detectChanges();
 
     const page = text(fixture);
-    expect(page).toContain('Version 2');
-    expect(page).toContain('sent, frozen');
+    expect(page).toContain('v2');
+    expect(page).toContain('sent');
     expect(fixture.componentInstance.working()).toBe('');
     http.verify();
   });

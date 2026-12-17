@@ -180,6 +180,17 @@ export class JobMatchPage {
     this.start(this.api.reread(this.id), 'reading');
   }
 
+  stopRead(): void {
+    this.actionError.set('');
+    this.api.cancelRead(this.id).subscribe({
+      next: () => this.api.get(this.id).subscribe({
+        next: (posting) => this.posting.set(posting),
+        error: (error: unknown) => this.actionError.set(messageOf(error)),
+      }),
+      error: (error: unknown) => this.actionError.set(messageOf(error)),
+    });
+  }
+
   rematch(): void {
     this.start(this.api.rematch(this.id), 'matching');
   }

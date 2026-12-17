@@ -270,6 +270,8 @@ class JobMatchIntegrationTest {
 		mvc.perform(get("/api/v1/jobs/" + id + "/report.pdf").session(other)).andExpect(status().isNotFound());
 		mvc.perform(get("/api/v1/jobs/" + id + "/posting.md").session(other)).andExpect(status().isNotFound());
 		mvc.perform(post("/api/v1/jobs/" + id + "/read").with(csrf()).session(other)).andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/jobs/" + id + "/cancel-read").with(csrf()).session(other))
+			.andExpect(status().isNotFound());
 		mvc.perform(post("/api/v1/jobs/" + id + "/match").with(csrf()).session(other)).andExpect(status().isNotFound());
 		answer(other, id, rustId, "{\"answer\":\"gap\"}").andExpect(status().isNotFound());
 		mvc.perform(delete("/api/v1/jobs/" + id + "/requirements/" + rustId).with(csrf()).session(other))
@@ -298,6 +300,38 @@ class JobMatchIntegrationTest {
 		mvc.perform(get("/api/v1/jobs").session(owner)).andExpect(jsonPath("$", hasSize(1)));
 		mvc.perform(delete("/api/v1/jobs/" + id).with(csrf()).session(owner)).andExpect(status().isNoContent());
 		mvc.perform(get("/api/v1/jobs/" + id).session(owner)).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void ownerCanStopAHungReadAndAnotherUserCannot() throws Exception {
+		when(ai.enabled()).thenReturn(true);
+		when(ai.model()).thenReturn("test-model");
+		when(ai.structured(anyString(), anyString(), eq("job_posting"), any())).thenAnswer(invocation -> {
+			Thread.sleep(2_000);
+			return json.readTree(READ);
+		});
+		MockHttpSession owner = register("cancel-owner-" + UUID.randomUUID() + "@example.com");
+		MockHttpSession other = register("cancel-other-" + UUID.randomUUID() + "@example.com");
+
+		MvcResult created = mvc.perform(post("/api/v1/jobs").with(csrf())
+			.session(owner)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content(json.writeValueAsString(new Posting(POSTING))))
+			.andExpect(status().isAccepted())
+			.andExpect(jsonPath("$.status").value("reading"))
+			.andReturn();
+		String id = json.readTree(created.getResponse().getContentAsString()).get("id").asString();
+
+		mvc.perform(post("/api/v1/jobs/" + id + "/cancel-read").with(csrf()).session(other))
+			.andExpect(status().isNotFound());
+		mvc.perform(post("/api/v1/jobs/" + id + "/cancel-read").with(csrf()).session(owner))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("failed"));
+		mvc.perform(get("/api/v1/jobs/" + id).session(owner))
+			.andExpect(jsonPath("$.status").value("failed"))
+			.andExpect(jsonPath("$.error").value(org.hamcrest.Matchers.containsString("stopped this read")));
+		mvc.perform(post("/api/v1/jobs/" + id + "/cancel-read").with(csrf()).session(owner))
+			.andExpect(status().isConflict());
 	}
 
 	private org.springframework.test.web.servlet.ResultActions answer(MockHttpSession session, String id,

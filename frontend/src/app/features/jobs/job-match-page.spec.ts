@@ -193,6 +193,28 @@ describe('JobMatchPage', () => {
     return { fixture, page: fixture.componentInstance, http: TestBed.inject(HttpTestingController) };
   }
 
+  it('can stop a hung reading posting', async () => {
+    const { fixture, http } = await setup();
+
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/v1/jobs/jp1').flush(reading);
+    fixture.detectChanges();
+    const stop = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Stop reading'),
+    );
+    expect(stop).toBeTruthy();
+    stop?.dispatchEvent(new Event('click'));
+    http.expectOne('/api/v1/jobs/jp1/cancel-read').flush({ ...reading, status: 'failed' });
+    http.expectOne('/api/v1/jobs/jp1').flush({
+      ...reading,
+      status: 'failed',
+      error: 'You stopped this read before it finished. Paste the full posting and try again.',
+    });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('stopped this read');
+    http.verify();
+  });
+
   it('polls while reading and checking, then shows each part with its label, source, and quote', async () => {
     const { fixture, page, http } = await setup();
 
