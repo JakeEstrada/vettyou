@@ -24,10 +24,24 @@
     @if (busy()) {
       <p class="notice" role="status">
         {{ p.status === 'reading' ? 'Reading the posting…' : 'Checking your saved evidence against it…' }}
-        The resume is built when this finishes.
+        Scores appear when this finishes. AI-enhanced cannot start until then.
       </p>
+      @if (waitingLong()) {
+        <p class="form-error" role="status">
+          This is taking longer than usual (common with LinkedIn, or when the free API is waking up).
+          Open
+          <a [routerLink]="['/jobs', p.postingId]">Requirement by requirement</a>
+          and paste the full job text, then read it again. Prefer
+          <strong>Standard</strong> first for the estimate; AI-enhanced is optional after.
+        </p>
+      }
     } @else if (p.status === 'failed') {
-      <p class="form-error" role="alert">{{ p.error || 'This posting could not be read.' }}</p>
+      <p class="form-error" role="alert">
+        {{ p.error || 'This posting could not be read.' }}
+        Open
+        <a [routerLink]="['/jobs', p.postingId]">Requirement by requirement</a>
+        to paste the posting and try again.
+      </p>
     }
     @if (error()) {
       <p class="form-error" role="alert">{{ error() }}</p>

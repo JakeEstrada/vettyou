@@ -32,10 +32,14 @@ class LimmyChatTest {
 	@Mock
 	private LimmyConversations conversations;
 
+	@Mock
+	private GuidanceLibrary guidance;
+
 	@Test
 	void aReplyIsSpokenAndDoesNotCarryAnotherPersonsWords() {
 		when(speech.enabled()).thenReturn(true);
 		when(speech.mpeg(anyString())).thenReturn(new byte[] { 1, 2, 3, 4 });
+		when(guidance.retrieve(anyString())).thenReturn(List.of());
 		UUID welderId = UUID.randomUUID();
 		UUID nurseId = UUID.randomUUID();
 		when(brief.forUser(welderId)).thenReturn("Approved work: stainless pipe.");
@@ -44,7 +48,7 @@ class LimmyChatTest {
 		ArgumentCaptor<String> transcript = ArgumentCaptor.forClass(String.class);
 		when(models.reply(system.capture(), transcript.capture(), eq("limmy_reply"), anyString()))
 			.thenAnswer(invocation -> "Heard. " + invocation.getArgument(1, String.class));
-		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, "gpt-6.1-terra");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, guidance, "gpt-6.1-terra");
 
 		LimmyChat.LimmyReply welder = limmy.chat(welderId, "welder@example.com",
 				new LimmyChatRequest("Hello.", List.of(), null));
@@ -55,17 +59,39 @@ class LimmyChatTest {
 		assertThat(nurse.reply()).contains("med-surg").doesNotContain("stainless");
 		assertThat(welder.audio()).isEqualTo("AQIDBA==");
 		assertThat(welder.voice()).isEqualTo("hall");
-		assertThat(system.getValue()).contains("Career Library").contains("Vettyou estimate").contains("saved record");
+		assertThat(system.getValue()).contains("Career Library").contains("Vettyou estimate").contains("Published guidance");
 		assertThat(transcript.getAllValues().get(0)).doesNotContain("med-surg").doesNotContain("nurse@example.com");
+	}
+
+	@Test
+	void publishedGuidanceIsLoadedForAdviceAndNeverBecomesAnotherPersonsRecord() {
+		when(speech.enabled()).thenReturn(false);
+		when(guidance.retrieve(anyString())).thenReturn(List.of(new GuidanceChunk(UUID.randomUUID(), "k1",
+				"Résumé writing and screening", "Coach Source", "Coach Source", "https://example.com",
+				"Lead with impact and a clear metric when you have one.", "test")));
+		UUID nurseId = UUID.randomUUID();
+		when(brief.forUser(nurseId)).thenReturn("Approved work: med-surg floor.");
+		ArgumentCaptor<String> transcript = ArgumentCaptor.forClass(String.class);
+		when(models.reply(anyString(), transcript.capture(), eq("limmy_reply"), anyString()))
+			.thenReturn("Use a clear metric when you have one.");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, guidance, "gpt-6.1-terra");
+
+		LimmyChat.LimmyReply reply = limmy.chat(nurseId, "nurse@example.com",
+				new LimmyChatRequest("How should I write resume bullets?", List.of(), null));
+
+		assertThat(reply.reply()).contains("metric");
+		assertThat(transcript.getValue()).contains("Published guidance").contains("Lead with impact")
+			.contains("med-surg floor").doesNotContain("stainless");
 	}
 
 	@Test
 	void speechFailureStillReturnsTheWords() {
 		when(speech.enabled()).thenReturn(true);
 		when(speech.mpeg(anyString())).thenThrow(new ElevenLabsSpeech.SpeechException("down"));
+		when(guidance.retrieve(anyString())).thenReturn(List.of());
 		when(brief.forUser(any())).thenReturn("Record: none.");
 		when(models.reply(anyString(), anyString(), eq("limmy_reply"), anyString())).thenReturn("Hello from the hall.");
-		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, "gpt-6.1-terra");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, guidance, "gpt-6.1-terra");
 
 		LimmyChat.LimmyReply reply = limmy.chat(UUID.randomUUID(), "painter@example.com",
 				new LimmyChatRequest("Hello", List.of(), null));
@@ -81,9 +107,10 @@ class LimmyChatTest {
 		assertThat(LimmyChat.spoken("Start. " + "word ".repeat(200)).length()).isLessThanOrEqualTo(700);
 
 		when(brief.forUser(any())).thenReturn("Record: none.");
+		when(guidance.retrieve(anyString())).thenReturn(List.of());
 		when(models.reply(anyString(), anyString(), eq("limmy_reply"), anyString())).thenReturn("Ok.");
 		when(speech.enabled()).thenReturn(false);
-		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, "gpt-6.1-terra");
+		LimmyChat limmy = new LimmyChat(models, speech, brief, conversations, guidance, "gpt-6.1-terra");
 		UUID cook = UUID.randomUUID();
 		for (int i = 0; i < 20; i++) {
 			limmy.chat(cook, "cook@example.com", new LimmyChatRequest("Hi", List.of(), null));

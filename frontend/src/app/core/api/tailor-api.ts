@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 export interface CitedLine {
   sourceId: string;
@@ -65,6 +65,8 @@ export interface TailorRun {
   status: string;
   error: string;
   matches: MatchRow[];
+  /** Vettyou estimate from the match alone; null until matching finishes. */
+  records: Scoreboard | null;
   drafts: DraftView[];
   createdAt: string;
   updatedAt: string;
@@ -81,7 +83,9 @@ export class TailorApi {
 
   /** The newest run for this posting, or null when there is none. */
   latest(postingId: string): Observable<TailorRun | null> {
-    return this.http.get<TailorRun | null>(`/api/v1/jobs/${postingId}/tailor-runs/latest`);
+    return this.http
+      .get<TailorRun>(`/api/v1/jobs/${postingId}/tailor-runs/latest`, { observe: 'response' })
+      .pipe(map((response) => (response.status === 204 ? null : response.body)));
   }
 
   /** Stops a working run and keeps what already finished. */

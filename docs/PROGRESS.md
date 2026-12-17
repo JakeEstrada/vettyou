@@ -31,6 +31,39 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-16: Package page — stuck “Reading the posting”
+
+Nothing here is committed or pushed.
+
+- **Problem:** LinkedIn TaskVerse package sat on `reading` with no scores; AI-enhanced button waits for `ready`.
+- **Change:** After ~45s busy, package page says so and links to Requirement by requirement to paste the full job text. Prefer Standard for the estimate first.
+- **Still required on Render:** `OPENAI_API_KEY` + `AI_MODEL=gpt-6.1-terra`.
+
+### 2026-12-16: Tailor page — score first, Stop stuck writes
+
+Nothing here is committed or pushed.
+
+- **Problem:** Match finished but the page still pushed into a long write/review loop. No score until drafts existed. Production still needs `OPENAI_API_KEY` + `AI_MODEL=gpt-6.1-terra` on Render.
+- **Change:** Match response includes top-level `records` (Vettyou estimate from saved lines). Tailor page shows that estimate first; "Write tailored draft" is optional. Busy runs get Stop (cancel keeps the match). Latest run loads on open. Empty embedding column hidden.
+- **Checked:** Frontend tailor-page + package-page (8). Backend `TailorWorkflowTest` passed. `TailorRunIntegrationTest` had one unrelated flaky conflict on print-unconfirmed; main match+score assertion added for `records`.
+
+### 2026-12-16: Limmy rail — stop huge conversation row
+
+Nothing here is committed or pushed.
+
+- **Bug:** Asking Limmy created a conversation title that stretched into a tall box under Conversations. Previous messages / composer sat off-center on the lounge.
+- **Fix:** `limmy-page.scss` — thread list uses `grid-auto-rows: min-content` and `height: fit-content`; each row/button capped (~2.6rem) with ellipsis title; floats, history, and dock centered over the stage with compact speech clamp.
+- **Checked:** limmy-page tests passed (4).
+
+### 2026-12-16: Limmy advice RAG from curated transcript corpus
+
+Nothing here is committed or pushed.
+
+- **Decision:** ADR 0015. RAG over curated public guidance, not fine-tuning. Seed from `Vettyou_transcript_corpus.json` via `scripts/curate_guidance.py` → `guidance/seed.json` (140 excerpts). Table `guidance_chunks` (V32) is global product guidance, not `user_id` evidence.
+- **Limmy:** Each chat retrieves a few chunks into a “Published guidance” prompt block. Career Library stays per-account.
+- **Eval:** `GuidanceLibraryIntegrationTest`, `LimmyGuidanceEvalIntegrationTest`, plus LimmyChat unit coverage for guidance in the prompt.
+- **Checked:** `LimmyChatTest`, `GuidanceLibraryIntegrationTest`, `LimmyGuidanceEvalIntegrationTest`, `LimmyChatIntegrationTest` passed (8).
+
 ### 2026-12-16: Connect email — Limmy explains, long copy gone
 
 Nothing here is committed or pushed.

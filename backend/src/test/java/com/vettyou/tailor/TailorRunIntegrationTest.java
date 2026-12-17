@@ -138,6 +138,8 @@ class TailorRunIntegrationTest {
 		assertThat(matched.get("matches").toString()).contains("Elasticsearch");
 		assertThat(matched.get("matches").toString()).contains("missing");
 		assertThat(matched.get("matches").toString()).contains("Python or Java");
+		assertThat(matched.get("records").get("required").get("possible").asDouble()).isEqualTo(3);
+		assertThat(matched.get("records").get("required").get("earned").asDouble()).isEqualTo(1);
 		assertThat(nearestText(matched, "semantic search")).contains("semantic search feature");
 		assertThat(nearestText(matched, "design docs")).contains("design docs");
 		assertThat(nearestText(matched, "Elasticsearch")).isEqualTo("[]");

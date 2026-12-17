@@ -272,7 +272,7 @@ Signed-in only. Gaps are requirements on the caller's saved postings. A gap is a
 
 ### Limmy voice and saved chats
 
-Signed-in only. Projects and threads are scoped by `user_id` and never write the Career Library. The reply is checked for a non-empty spoken line. Before the model call, Java loads that account's saved record into the prompt and leaves out rejected lines and mailbox text. When `threadId` is set, saved turns for that thread are used as context and the new you/Limmy pair is appended. Without `threadId`, the turn is not stored (corner helper). Speech audio, when the voice is configured, is a dry recording from the flash voice model; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
+Signed-in only. Projects and threads are scoped by `user_id` and never write the Career Library. The reply is checked for a non-empty spoken line. Before the model call, Java loads that account's saved record into the prompt and leaves out rejected lines and mailbox text. It also retrieves a few curated public-guidance excerpts (`guidance_chunks`, ADR 0015) for the latest message and labels them as published guidance, not as facts about the person. When `threadId` is set, saved turns for that thread are used as context and the new you/Limmy pair is appended. Without `threadId`, the turn is not stored (corner helper). Speech audio, when the voice is configured, is a dry recording from the flash voice model; the hall is added in the browser. A missing model returns `503`. More than 20 messages from one account in ten minutes returns `429`.
 
 | Method | Path | Result |
 | --- | --- | --- |
@@ -321,7 +321,7 @@ Signed-in only. Another account's posting or run id returns `404`. This run is s
 | --- | --- | --- |
 | POST | `/api/v1/jobs/{id}/tailor-runs` | `202` a run with `status: analyzing`. When a run for this posting is still analyzing, writing, or reviewing, that run is returned and nothing new starts. When the posting was read by the model, its saved requirements are reused instead of reading the posting again. The page polls `GET`. |
 | GET | `/api/v1/jobs/{id}/tailor-runs/latest` | `200` the newest run for this posting, or `204` when there is none. |
-| GET | `/api/v1/tailor-runs/{id}` | `200` `{id, postingId, status, error, matches, drafts, createdAt, updatedAt}`. `matches` is the requirement table. `drafts` is empty until a draft exists. |
+| GET | `/api/v1/tailor-runs/{id}` | `200` `{id, postingId, status, error, matches, records, drafts, createdAt, updatedAt}`. `matches` is the requirement table. `records` is the Vettyou estimate from the match alone (`required` / `preferred` coverage) once matching finishes; null before that. `drafts` is empty until a draft exists. |
 | POST | `/api/v1/tailor-runs/{id}/cancel` | `200`. Stops a working run and keeps what finished: drafts that exist leave it `ready`, a finished match leaves it `matched`, and a run still analyzing becomes `failed` with a message. `409` when the run is not working. |
 | POST | `/api/v1/tailor-runs/{id}/retry` | `202`. Only for a `failed` run. It resumes from the last finished step: `ready` with existing drafts, `matched` with a finished match, otherwise a new analysis. `409` otherwise. |
 | POST | `/api/v1/tailor-runs/{id}/drafts` | `202` only when `status` is `matched`. Writes, reviews, and revises up to two times. `409` otherwise. |

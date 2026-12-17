@@ -33,6 +33,10 @@ const matched: TailorRun = {
       nearest: [],
     },
   ],
+  records: {
+    required: { supported: 1, partial: 0, missing: 1, earned: 1, possible: 2 },
+    preferred: { supported: 0, partial: 0, missing: 0, earned: null, possible: null },
+  },
   drafts: [],
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
@@ -56,30 +60,60 @@ describe('TailorPage', () => {
     return { fixture, http: TestBed.inject(HttpTestingController) };
   }
 
-  it('shows each requirement beside the saved line before a draft exists', async () => {
+  it('shows the Vettyou estimate from the match before a draft exists', async () => {
     const { fixture, http } = await setup();
     fixture.detectChanges();
+    http.expectOne('/api/v1/jobs/jp1/tailor-runs/latest').flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
     (fixture.nativeElement as HTMLElement).querySelector('button')?.dispatchEvent(new Event('click'));
-    http.expectOne('/api/v1/jobs/jp1/tailor-runs').flush({ ...matched, status: 'analyzing', matches: [] });
+    http.expectOne('/api/v1/jobs/jp1/tailor-runs').flush({ ...matched, status: 'analyzing', matches: [], records: null });
     vi.advanceTimersByTime(0);
     http.expectOne('/api/v1/tailor-runs/run1').flush(matched);
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Vettyou estimate');
+    expect(text).toContain('50');
+    expect(text).toContain('/ 100');
     expect(text).toContain('Build semantic search for the catalog');
     expect(text).toContain('Nearest by embedding');
     expect(text).toContain('Built a semantic search feature for the product catalog.');
     expect(text).toContain('Elasticsearch experience');
-    expect(text).toContain('Write the draft');
+    expect(text).toContain('Write tailored draft');
     expect(text).not.toContain('Version 1');
+    expect(text).not.toContain('ATS score:');
+    http.verify();
+  });
+
+  it('can stop a stuck write and keep the match', async () => {
+    const { fixture, http } = await setup();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/jobs/jp1/tailor-runs/latest').flush({ ...matched, status: 'writing' });
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/v1/tailor-runs/run1').flush({ ...matched, status: 'writing' });
+    fixture.detectChanges();
+
+    const stop = [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Stop'),
+    );
+    expect(stop).toBeTruthy();
+    stop?.dispatchEvent(new Event('click'));
+    http.expectOne('/api/v1/tailor-runs/run1/cancel').flush(matched);
+    fixture.detectChanges();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Write tailored draft');
+    expect(text).toContain('Vettyou estimate');
     http.verify();
   });
 
   it('shows record coverage beside draft coverage and keeps the review', async () => {
     const { fixture, http } = await setup();
     fixture.detectChanges();
+    http.expectOne('/api/v1/jobs/jp1/tailor-runs/latest').flush(null, { status: 204, statusText: 'No Content' });
+    fixture.detectChanges();
     (fixture.nativeElement as HTMLElement).querySelector('button')?.dispatchEvent(new Event('click'));
-    http.expectOne('/api/v1/jobs/jp1/tailor-runs').flush({ ...matched, status: 'writing', matches: [] });
+    http.expectOne('/api/v1/jobs/jp1/tailor-runs').flush({ ...matched, status: 'writing', matches: [], records: null });
     vi.advanceTimersByTime(0);
     http.expectOne('/api/v1/tailor-runs/run1').flush({
       ...matched,
@@ -125,7 +159,7 @@ describe('TailorPage', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('In your records');
     expect(text).toContain('In this draft');
-    expect(text).toContain('Vettyou estimates, not an employer ATS score');
+    expect(text).toContain('not an employer ATS score');
     expect(text).not.toContain('ATS score:');
     expect(text).toContain('omitted');
     expect(text).toContain('Add the design-doc line.');

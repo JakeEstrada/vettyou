@@ -1,13 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { timer } from 'rxjs';
 import { switchMap, takeWhile } from 'rxjs/operators';
 
-import { DraftBullet, DraftView, TailorApi, TailorRun } from '../../core/api/tailor-api';
+import { DraftBullet, DraftView, Scoreboard, TailorApi, TailorRun } from '../../core/api/tailor-api';
 import { messageOf } from '../../core/auth/session';
 
 const BUSY = ['analyzing', 'writing', 'reviewing'];
@@ -26,7 +26,7 @@ interface BulletControls {
   templateUrl: './tailor-page.html',
   styleUrl: './tailor-page.scss',
 })
-export class TailorPage {
+export class TailorPage implements OnInit {
   private readonly api = inject(TailorApi);
 
   private readonly destroyRef = inject(DestroyRef);
@@ -40,6 +40,39 @@ export class TailorPage {
   readonly editing = signal<number | null>(null);
 
   readonly form = new FormArray<FormGroup<BulletControls>>([]);
+
+  ngOnInit(): void {
+    this.api.latest(this.postingId).subscribe({
+      next: (run) => {
+        if (!run) {
+          return;
+        }
+        this.run.set(run);
+        if (BUSY.includes(run.status)) {
+          this.watch(run.id);
+        }
+      },
+      error: (error: unknown) => this.error.set(messageOf(error)),
+    });
+  }
+
+  busy(): boolean {
+    const status = this.run()?.status;
+    return status != null && BUSY.includes(status);
+  }
+
+  hasNearest(): boolean {
+    return (this.run()?.matches ?? []).some((row) => row.nearest.length > 0);
+  }
+
+  estimate(board: Scoreboard | null | undefined): string {
+    const earned = board?.required?.earned;
+    const possible = board?.required?.possible;
+    if (earned == null || possible == null || possible === 0) {
+      return '—';
+    }
+    return `${Math.round((earned / possible) * 100)}`;
+  }
 
   points(value: number | null | undefined): string {
     if (value == null) {
@@ -64,6 +97,35 @@ export class TailorPage {
     this.error.set('');
     this.api.write(run.id).subscribe({
       next: (next) => this.watch(next.id),
+      error: (error: unknown) => this.error.set(messageOf(error)),
+    });
+  }
+
+  stop(): void {
+    const run = this.run();
+    if (!run) {
+      return;
+    }
+    this.error.set('');
+    this.api.cancel(run.id).subscribe({
+      next: (next) => this.run.set(next),
+      error: (error: unknown) => this.error.set(messageOf(error)),
+    });
+  }
+
+  retry(): void {
+    const run = this.run();
+    if (!run) {
+      return;
+    }
+    this.error.set('');
+    this.api.retry(run.id).subscribe({
+      next: (next) => {
+        this.run.set(next);
+        if (BUSY.includes(next.status)) {
+          this.watch(next.id);
+        }
+      },
       error: (error: unknown) => this.error.set(messageOf(error)),
     });
   }

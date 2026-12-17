@@ -14,6 +14,51 @@
   margin-bottom: 1rem;
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.working {
+  margin: 0 0 0.85rem;
+  color: var(--color-amber);
+}
+
+.estimate {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.estimate-label {
+  margin: 0;
+  color: var(--color-lime);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.estimate-number {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.estimate-number .big {
+  font-size: 2.75rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f2f7ec;
+}
+
+.estimate-number .of {
+  color: var(--color-muted);
+  font-size: 1.1rem;
+}
+
 .tailor h1 {
   margin: 0;
   text-align: left;

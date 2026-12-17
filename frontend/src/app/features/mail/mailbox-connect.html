@@ -96,14 +96,6 @@
       </div>
 
       <div class="stage" [attr.data-spot]="spot()">
-        <div class="pilot" aria-hidden="true">
-          <img class="saucer" src="mascot/saucer.webp" alt="" width="384" height="256" />
-          <p class="speech" aria-live="polite">
-            <span class="who">Limmy</span>
-            {{ coachLine() }}
-          </p>
-        </div>
-
         <form class="form" [formGroup]="form" (ngSubmit)="connect()" novalidate>
           <label [class.lit]="spot() === 'email'" (focusin)="pointAt('email')">
             Email
@@ -178,6 +170,14 @@
             {{ saving() ? 'Connecting…' : 'Connect email' }}
           </button>
         </form>
+
+        <div class="pilot" aria-hidden="true">
+          <img class="saucer" src="mascot/saucer.webp" alt="" width="384" height="256" />
+          <p class="speech" aria-live="polite">
+            <span class="who">Limmy</span>
+            {{ coachLine() }}
+          </p>
+        </div>
       </div>
     </div>
   }

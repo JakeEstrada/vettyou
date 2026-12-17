@@ -1,0 +1,1408 @@
+{
+  "version": 1,
+  "createdFrom": "Vettyou_transcript_corpus.json",
+  "note": "Curated public-guidance excerpts for Limmy RAG. Not user evidence. Not a fine-tune corpus.",
+  "chunkCount": 140,
+  "chunks": [
+    {
+      "id": "b14c585e35c805b76b5c4be4",
+      "topic": "Résumé writing and screening",
+      "title": "How To Write A Resume Recruiters Actually Want To Read",
+      "channel": "A Life After Layoff",
+      "url": "https://www.youtube.com/watch?v=4Qh7C5AA34o",
+      "videoId": "4Qh7C5AA34o",
+      "quote": "you have to get through the AI screen, you have to get through the recruiter screen or the recruiter scan, then their recruiter screen. So the first on interview, then the hiring manager screen, then you have to get into the panel interview, then you have to go through potentially a",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "bdbb32d3e80c7307f1705247",
+      "topic": "Résumé writing and screening",
+      "title": "How To Write A Resume Recruiters Actually Want To Read",
+      "channel": "A Life After Layoff",
+      "url": "https://www.youtube.com/watch?v=4Qh7C5AA34o",
+      "videoId": "4Qh7C5AA34o",
+      "quote": "thing that you can do to improve your chances of getting that first round callback. Again, you have to get through the AI screen, you have to get through the recruiter screen or the recruiter scan, then their recruiter screen. So the first on interview, then the hiring manager screen,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "87f477ba3ed6ee5360eae895",
+      "topic": "Résumé writing and screening",
+      "title": "How To Write A Resume Recruiters Actually Want To Read",
+      "channel": "A Life After Layoff",
+      "url": "https://www.youtube.com/watch?v=4Qh7C5AA34o",
+      "videoId": "4Qh7C5AA34o",
+      "quote": "scan, then their recruiter screen. So the first on interview, then the hiring manager screen, then you have to get into the panel interview, then you have to go through potentially a check off interview. There's a lot of steps involved and the resume is the gateway into it.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "1a09d3adb553d8446a5573e5",
+      "topic": "Résumé reviews",
+      "title": "Mistakes You Need to Fix Now: Resume Reviews from a Big Tech Recruiter & Hiring Manager",
+      "channel": "Evgeny Kim",
+      "url": "https://www.youtube.com/watch?v=WDfed0I9Hj4",
+      "videoId": "WDfed0I9Hj4",
+      "quote": "From what I'm seeing, recruiters tend to look at skill section first, matching the the skills, the right skill set that hiring managers require, And then go to experience and so on hiring managers and engineering managers, they tend to look at the summary and the experience because their resume already been vetted by tech recruiters. Yep. Six seconds rule is very applied because if your resume, 10 pages and not to the point",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "5e27fc09c1e109abb4b12119",
+      "topic": "Projects and portfolios",
+      "title": "How to Explain ANY Project in an Interview | Complete Project Preparation Guide for Freshers",
+      "channel": "vamilverse",
+      "url": "https://www.youtube.com/watch?v=_fWarS2qYnQ",
+      "videoId": "_fWarS2qYnQ",
+      "quote": "how to prepare any project from zero let's say you have a project maybe it is a main project maybe it is a java project maybe it is a python project maybe it is an ai project maybe it is a cloud project it doesn't matter preparation method is almost the same i recommend",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d7f761bf3508f65d4a68877d",
+      "topic": "Recruiter perspective",
+      "title": "Confessions of a Big Tech recruiter – with Blake Stockman",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://www.youtube.com/watch?v=d7GsnaQYZ68",
+      "videoId": "d7GsnaQYZ68",
+      "quote": "coding interview, well, there's a recruiter screen, coding interview, system design, hiring manager interview. And when that person, they do pretty well on all of those, oftentimes it's not necessarily an easy decision. I've been on many of those hiring",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "682fbc46217156248f469834",
+      "topic": "Résumé reviews",
+      "title": "Mistakes You Need to Fix Now: Resume Reviews from a Big Tech Recruiter & Hiring Manager",
+      "channel": "Evgeny Kim",
+      "url": "https://www.youtube.com/watch?v=WDfed0I9Hj4",
+      "videoId": "WDfed0I9Hj4",
+      "quote": "accomplishments and summary from 20 seconds class. Yeah, yeah, exactly. From what I'm seeing, recruiters tend to look at skill section first, matching the the skills, the right skill set that hiring managers require, And then go to experience and so on hiring managers and engineering managers, they tend to look at the summary and the experience because their resume already been vetted by tech recruiters.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "f4dd608daa23b02a77756cb0",
+      "topic": "Résumé reviews",
+      "title": "Developer CV/Resume Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=-F67VnFaadA",
+      "videoId": "-F67VnFaadA",
+      "quote": "If you get a concrete job offer and turn it down, are you burned for the employer? Or do you think you can apply again at a later time? You can always apply. I say this, you never really burn the bridge until you go and you sign an offer and then renege on a signed offer. That is the",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "f5441661e40c8ea7b65e0e8f",
+      "topic": "Projects and portfolios",
+      "title": "Developer Portfolio Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=pW1LGCIYGV4",
+      "videoId": "pW1LGCIYGV4",
+      "quote": "of your code but if your portfolio is really strong then that's going to have really helped with you know like the the process because you will always have your portfolio like you will always have your CV and you have your CV and every time you go for a new job all you have to do is just",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "16633ca80109590486f02496",
+      "topic": "Résumé writing and screening",
+      "title": "How To Write A Resume Recruiters Actually Want To Read",
+      "channel": "A Life After Layoff",
+      "url": "https://www.youtube.com/watch?v=4Qh7C5AA34o",
+      "videoId": "4Qh7C5AA34o",
+      "quote": "that was the impact or the result. Now I've got two bullet points for this particular experience. I want to shoot for between five, maybe seven different bullet points that convey a fit for the role that I'm applying to so that I can get past both the ATS screen, but also the recruiter",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "4db6a8091bafe9d659406972",
+      "topic": "Résumé reviews",
+      "title": "How to Stand Out With Your CV as a Software Engineer: Advice from Tech Recruiters and Managers",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://www.youtube.com/watch?v=kJTxH1hCa7c",
+      "videoId": "kJTxH1hCa7c",
+      "quote": "the agency recruiter, in-house recruiter, a hiring manager, Graham, myself, sometimes we're not agreeing on the same things even. And this is the reality of hiring for better or worse. There is no perfect resume. This is why it is good to tailor for that given position. So with that,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "01bf7c5cd5891f95b6699569",
+      "topic": "Projects and portfolios",
+      "title": "How to Explain ANY Project in an Interview | Complete Project Preparation Guide for Freshers",
+      "channel": "vamilverse",
+      "url": "https://www.youtube.com/watch?v=_fWarS2qYnQ",
+      "videoId": "_fWarS2qYnQ",
+      "quote": "project maybe it is a java project maybe it is a python project maybe it is an ai project maybe it is a cloud project it doesn't matter preparation method is almost the same i recommend creating what i call a project map take a notebook and write these questions first",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e34253249cd2b43b2cb33d70",
+      "topic": "Résumé reviews",
+      "title": "This RESUME Got Me 20+ Software Engineering Interviews (as a New Grad)",
+      "channel": "Maddy Zhang",
+      "url": "https://www.youtube.com/watch?v=jaZLiPd2Em8",
+      "videoId": "jaZLiPd2Em8",
+      "quote": "They're often a nice to have instead of a deal breaker if you don't have them. Last but not least, when you are done crafting your resume, run your completed resume through an ATS checker. For example, websites like Jobscan, Resume Warded, and My Perfect Resume offer free checkers.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "45d4a20951c842534157841d",
+      "topic": "Résumé reviews",
+      "title": "This RESUME Got Me 20+ Software Engineering Interviews (as a New Grad)",
+      "channel": "Maddy Zhang",
+      "url": "https://www.youtube.com/watch?v=jaZLiPd2Em8",
+      "videoId": "jaZLiPd2Em8",
+      "quote": "run your completed resume through an ATS checker. For example, websites like Jobscan, Resume Warded, and My Perfect Resume offer free checkers. Now let's talk about your resume section by section. At the top of your resume, we have your header contact section. First, obviously put your name.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b4746c7c38eaa3e1b44a1a13",
+      "topic": "Projects and portfolios",
+      "title": "How to Explain ANY Project in an Interview | Complete Project Preparation Guide for Freshers",
+      "channel": "vamilverse",
+      "url": "https://www.youtube.com/watch?v=_fWarS2qYnQ",
+      "videoId": "_fWarS2qYnQ",
+      "quote": "Once you understand these things, your project explanation becomes much easier. how to prepare any project from zero let's say you have a project maybe it is a main project maybe it is a java project maybe it is a python project maybe it is an ai project",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e421737cb21b4a56b51f59f4",
+      "topic": "Phone screens and career history",
+      "title": "Top Phone Interview Tips: 5 Common Questions & Best Strategies | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=8r4X84HoJfU",
+      "videoId": "8r4X84HoJfU",
+      "quote": "I've shared on nailing a phone interview. Tip one is to understand what recruiters are looking for during a phone screen and to prepare for common phone interview questions. Remember to take notes on anything the recruiter says that the hiring manager is looking for so you can",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e9ff6a4103971540a041e2ac",
+      "topic": "Résumé reviews",
+      "title": "Mistakes You Need to Fix Now: Resume Reviews from a Big Tech Recruiter & Hiring Manager",
+      "channel": "Evgeny Kim",
+      "url": "https://www.youtube.com/watch?v=WDfed0I9Hj4",
+      "videoId": "WDfed0I9Hj4",
+      "quote": "that you have on your resume. Being someone with less experience, I definitely think you could be more concise in the resume and keep it to one page. So this would help any recruiter or hiring manager look at your resume and be able to digest it easily.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "6c931623fd89fa2bc1dd38dd",
+      "topic": "Résumé reviews",
+      "title": "How to Stand Out With Your CV as a Software Engineer: Advice from Tech Recruiters and Managers",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://www.youtube.com/watch?v=kJTxH1hCa7c",
+      "videoId": "kJTxH1hCa7c",
+      "quote": "because it varies from hiring manager to recruiter, which is why a lot of people think, why is it so difficult to get a job? You're now hearing these four different people, the agency recruiter, in-house recruiter, a hiring manager, Graham, myself, sometimes we're not",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "c7101522bc7dea76eb0f8b94",
+      "topic": "Résumé writing and screening",
+      "title": "How to Tailor Your Resume to a Job Description (ATS Tips From a Recruiter)",
+      "channel": "The Recruiting Heroes Show",
+      "url": "https://www.youtube.com/watch?v=keOsuQls5g4",
+      "videoId": "keOsuQls5g4",
+      "quote": "So one of the keywords you either highlighted or wrote down. And as long as you have that skill, of course, I should start with that, never lie. You should always be honest. But if you have that skill and it's not currently somewhere on your resume,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7d3a49e3fd9e91cb12889e03",
+      "topic": "Phone screens and career history",
+      "title": "Top Phone Interview Tips: 5 Common Questions & Best Strategies | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=8r4X84HoJfU",
+      "videoId": "8r4X84HoJfU",
+      "quote": "explanation of the best pre-interview strategy I highly recommend checking out this video right here. Now for our bonus tip. The exception to the standard format of a phone screen often occurs when a recruiter has an emphasis on behavioral interviewing. What's behavioral interviewing?",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "328e77ea9ff458bbcca6cde7",
+      "topic": "Résumé writing and screening",
+      "title": "MIT CAPD's Career Toolkit: Crafting an effective resume",
+      "channel": "MIT Career Advising & Professional Development",
+      "url": "https://www.youtube.com/watch?v=cYwma0HY4ZE",
+      "videoId": "cYwma0HY4ZE",
+      "quote": "will help you do this. Incorporating those keywords naturally into your resume will improve your chances of passing the ATS filters and being a better match and getting passed along to a hiring manager. So tailor your resume, customize your resume for different roles or",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "578fb3f47b72295ac75e0422",
+      "topic": "Phone screens and career history",
+      "title": "Top Phone Interview Tips: 5 Common Questions & Best Strategies | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=8r4X84HoJfU",
+      "videoId": "8r4X84HoJfU",
+      "quote": "here. Now for our bonus tip. The exception to the standard format of a phone screen often occurs when a recruiter has an emphasis on behavioral interviewing. What's behavioral interviewing? You've probably been asked a behavioral interview question before. They often start with,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "168760bf02dfca8f719328a7",
+      "topic": "Résumé reviews",
+      "title": "My Resume That Got Me A Data Engineering Job At A FAANG (Without A Harvard Degree)",
+      "channel": "Seattle Data Guy",
+      "url": "https://www.youtube.com/watch?v=w4CHNgAT9ao",
+      "videoId": "w4CHNgAT9ao",
+      "quote": "It's fine to try to apply for all three, but I recommend just pick one and let that be the target focus of that resume, right? You should have a data analyst resume, a data scientist resume, and a data engineering resume.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "2bca82fa81b269cde2b04127",
+      "topic": "Recruiter perspective",
+      "title": "Confessions of a Big Tech recruiter – with Blake Stockman",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://www.youtube.com/watch?v=d7GsnaQYZ68",
+      "videoId": "d7GsnaQYZ68",
+      "quote": "with the engineering team. We know there's with software engineers, the usual, most companies, coding interview, well, there's a recruiter screen, coding interview, system design, hiring manager interview. And when that person, they do pretty well on all of those,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "84e41b11869ce7bb4c8f2a0a",
+      "topic": "Résumé writing and screening",
+      "title": "MIT CAPD's Career Toolkit: Crafting an effective resume",
+      "channel": "MIT Career Advising & Professional Development",
+      "url": "https://www.youtube.com/watch?v=cYwma0HY4ZE",
+      "videoId": "cYwma0HY4ZE",
+      "quote": "I'll also provide advice on tailoring your resume and offer additional resources to enhance your resume building process. Resume's primary role is to offer a clear summary of your education and experience. It's crucial to refine your resume",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "0c4a427e19d1b944d58bca89",
+      "topic": "Getting the first engineering role",
+      "title": "How to Get a Developer Job – Even in This Economy [Full Course]",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=6nz8GXjxiHg",
+      "videoId": "6nz8GXjxiHg",
+      "quote": "They kind of act as a stand in for work experience. The hiring manager can just go look at the project and see if you know what you're doing. I want you to right now choose one project that's going to be your main portfolio project.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "aead2b3230a34972577cd5b6",
+      "topic": "Technical interviews",
+      "title": "Amazon SDE 1 Interview Experience | Amazon SDE Experience",
+      "channel": "OnlineStudy4u",
+      "url": "https://www.youtube.com/watch?v=yuKEceSKfjk",
+      "videoId": "yuKEceSKfjk",
+      "quote": "You should know in depth about that project. It is quite important for the Amazon. So this was the round 2 experience. Let's move ahead and understand the round 3 about the hiring manager. Now the third round, which is the hiring manager round.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "307a94d14d5766141ce8faf4",
+      "topic": "Getting the first engineering role",
+      "title": "How to Get a Developer Job – Even in This Economy [Full Course]",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=6nz8GXjxiHg",
+      "videoId": "6nz8GXjxiHg",
+      "quote": "The hiring manager can just go look at the project and see if you know what you're doing. I want you to right now choose one project that's going to be your main portfolio project. Most hiring managers don't have time",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b3deeb4c30fc0a079e0b01d2",
+      "topic": "Technical interviews",
+      "title": "Amazon SDE 1 Interview Experience | Amazon SDE Experience",
+      "channel": "OnlineStudy4u",
+      "url": "https://www.youtube.com/watch?v=yuKEceSKfjk",
+      "videoId": "yuKEceSKfjk",
+      "quote": "So this was the round 2 experience. Let's move ahead and understand the round 3 about the hiring manager. Now the third round, which is the hiring manager round. In the hiring manager, this round is introduced after the FLEP 2006.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "86141a482336b2950c6c4bca",
+      "topic": "Résumé reviews",
+      "title": "Mistakes You Need to Fix Now: Resume Reviews from a Big Tech Recruiter & Hiring Manager",
+      "channel": "Evgeny Kim",
+      "url": "https://www.youtube.com/watch?v=WDfed0I9Hj4",
+      "videoId": "WDfed0I9Hj4",
+      "quote": "And then go to experience and so on hiring managers and engineering managers, they tend to look at the summary and the experience because their resume already been vetted by tech recruiters. Yep. Six seconds rule is very applied because if your resume, 10 pages and not to the point and when recruiters have to scroll, if someone needs to scroll your resume, they won't. Just",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "593b860aa02c602707a3c24d",
+      "topic": "Projects and portfolios",
+      "title": "Developer Portfolio Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=pW1LGCIYGV4",
+      "videoId": "pW1LGCIYGV4",
+      "quote": "you know like the the process because you will always have your portfolio like you will always have your CV and you have your CV and every time you go for a new job all you have to do is just add your previous job to it so it's not like you start your CV all over again each time you go for",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "bac6f6d9be894b2fa34dfc80",
+      "topic": "Résumé reviews",
+      "title": "Developer CV/Resume Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=-F67VnFaadA",
+      "videoId": "-F67VnFaadA",
+      "quote": "you can apply again at a later time? You can always apply. I say this, you never really burn the bridge until you go and you sign an offer and then renege on a signed offer. That is the point of no return when you put your ink to the paper. But it happens all the time. People",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "24f244b7f759301e7443dfcf",
+      "topic": "Offers and negotiation",
+      "title": "42 Minutes of $10m Salary Negotiation Advice (From A Sr. Director In Tech)",
+      "channel": "Colin Lernell",
+      "url": "https://www.youtube.com/watch?v=5pNZw92CCAo",
+      "videoId": "5pNZw92CCAo",
+      "quote": "So let's dig into the offer stage. So when they think they're going to give you an offer, a recruiter might ask you some tough questions even before you get an offer. Whenever you get a tough pre-offer question, you want to uncover why they're asking this instead of just blurting out an answer",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "4f3b608411338b6ac0dee6e2",
+      "topic": "Résumé reviews",
+      "title": "This RESUME Got Me 20+ Software Engineering Interviews (as a New Grad)",
+      "channel": "Maddy Zhang",
+      "url": "https://www.youtube.com/watch?v=jaZLiPd2Em8",
+      "videoId": "jaZLiPd2Em8",
+      "quote": "resumes for keywords, format, and relevant experience. This happens before a recruiter even looks at the resume. This means that if your resume isn't optimized for ATS, it might get rejected before a human ever sees it. So how do you stop this auto rejection before you even get your resume in front of a human?",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "8cc95d55f22dbdb1876155d6",
+      "topic": "Résumé writing and screening",
+      "title": "\"Beat the ATS\"? They Lied | Ex-Google Recruiter Reveals the Resume Truth",
+      "channel": "Farah Sharghi",
+      "url": "https://www.youtube.com/watch?v=nUlomY7RsIg",
+      "videoId": "nUlomY7RsIg",
+      "quote": "Same with your resume. There's no secret algorithm scoring your application. The algorithm is the recruiter. The algorithm is the hiring manager. The actual humans viewing your resume. And if they don't immediately see something that makes them stop scrolling, you're gone. It's also worth stating that most people don't",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "381c4483ae71d1da5f194a12",
+      "topic": "Résumé writing and screening",
+      "title": "A Guide to Applicant Tracking Systems | Resume Tips | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=DksA_vF84JA",
+      "videoId": "DksA_vF84JA",
+      "quote": "Within the hiring process, an ATS comes between candidate supply and applicants are screened. See, once you submit your resume, the ATS scans and interprets your information, and then categorizes your experience into buckets like education, skills, and experience. And then once your information is sorted, it's instantly compared to the job description.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e295c53f655ed183c757348f",
+      "topic": "Résumé reviews",
+      "title": "Developer CV/Resume Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=-F67VnFaadA",
+      "videoId": "-F67VnFaadA",
+      "quote": "Is it okay to use in a portfolio or CV or do I need to use some other technology like React or other things? It's okay to put it in your portfolio and on your CV. The problem is if it's the sole thing on your portfolio or on your CV.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "5879deda0508d865ddcc7b9c",
+      "topic": "Résumé reviews",
+      "title": "Software Engineer and QA Resume Reviews and Tips with Tech Recruiter from Cisco Meraki",
+      "channel": "Evgeny Kim",
+      "url": "https://www.youtube.com/watch?v=NZcbLdFR7wQ",
+      "videoId": "NZcbLdFR7wQ",
+      "quote": "something that's just actionable would be nice too. This resume, especially with this experience could start with actually experience. You tell me, Paul, what do you think if you would put this skill set in the bottom of the resume and put the relevant experience up front and maybe reduce the summary,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "ac4d5aa6e87cc57f1117f036",
+      "topic": "Résumé writing and screening",
+      "title": "MIT CAPD's Career Toolkit: Crafting an effective resume",
+      "channel": "MIT Career Advising & Professional Development",
+      "url": "https://www.youtube.com/watch?v=cYwma0HY4ZE",
+      "videoId": "cYwma0HY4ZE",
+      "quote": "your bullet point descriptions. So spend some time refining those bullet point descriptions to clearly articulate your achievements and contributions. Those strong bullet points can significantly enhance the effectiveness of your resume, especially if ATS is looking for keywords. And then remember, you don't have to do this all alone.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "a46bea246cc3a2eb1aae1cf1",
+      "topic": "Résumé writing and screening",
+      "title": "A Guide to Applicant Tracking Systems | Resume Tips | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=DksA_vF84JA",
+      "videoId": "DksA_vF84JA",
+      "quote": "for your experience, skills, and education, since this is how an ATS categorizes your content. All right, so here's an example of a resume that is not ATS friendly. And here's an example of a resume that has the same content but is optimized to pass ATS.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "8a4d2c05b6f9a9541a44cd44",
+      "topic": "Résumé writing and screening",
+      "title": "\"Beat the ATS\"? They Lied | Ex-Google Recruiter Reveals the Resume Truth",
+      "channel": "Farah Sharghi",
+      "url": "https://www.youtube.com/watch?v=nUlomY7RsIg",
+      "videoId": "nUlomY7RsIg",
+      "quote": "it goes into the ATS, and everything, including the white font, gets extracted into plain text. That invisible block of keywords are now part of your application record. If a recruiter copies and pastes your resume to send it to a hiring manager, that hidden section shows up",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e30a5f5deb9ef5f62cb5f04c",
+      "topic": "Résumé writing and screening",
+      "title": "\"Beat the ATS\"? They Lied | Ex-Google Recruiter Reveals the Resume Truth",
+      "channel": "Farah Sharghi",
+      "url": "https://www.youtube.com/watch?v=nUlomY7RsIg",
+      "videoId": "nUlomY7RsIg",
+      "quote": "So it's not about when to apply, just apply when you can. Now on the candidate side of things, when you apply for a job externally, and you hit apply, and when you upload or attach your resume, what happens is when it says analyzing resume,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "72e8bac14caee2f1b4c1d457",
+      "topic": "Résumé writing and screening",
+      "title": "USAJOBS Two-Page Resume Webinar",
+      "channel": "U.S. Office of Personnel Management",
+      "url": "https://www.youtube.com/watch?v=0vVE62plAxw",
+      "videoId": "0vVE62plAxw",
+      "quote": "it allows you to duplicate or edit your resume easy, which allows you to tailor your resume easier. So if I have one resume that's on USAJobs and I duplicate that resume, I can then edit the duplication for maybe a new application that I have",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "edeb7501c99133f520a5650c",
+      "topic": "Recruiter perspective",
+      "title": "Confessions of a Big Tech recruiter – with Blake Stockman",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://www.youtube.com/watch?v=d7GsnaQYZ68",
+      "videoId": "d7GsnaQYZ68",
+      "quote": "hiring manager interview. And when that person, they do pretty well on all of those, oftentimes it's not necessarily an easy decision. I've been on many of those hiring committee decisions or even hiring manager decisions. What have you seen in terms of",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b38a0358a28e115f2d4d03a0",
+      "topic": "Recruiter perspective",
+      "title": "AMA with an ex-Google/Meta Recruiter",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=t1wxGsuGZoE",
+      "videoId": "t1wxGsuGZoE",
+      "quote": "I personally reviewed every application that was submitted. There is no ATS tracking system that kind of gives you scores. That's all myth. So please apply online. I always say that. Please apply online. You never know when the role is going to come.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "761eb2d63adffc27447b0b71",
+      "topic": "Projects and portfolios",
+      "title": "Portfolio Reviews: How to Impress Employers with Your Projects",
+      "channel": "Coder Foundry",
+      "url": "https://www.youtube.com/watch?v=nfjtaCi0ioM",
+      "videoId": "nfjtaCi0ioM",
+      "quote": "to give you the opportunity to interview. And that's why you better portfolio. because we want to maximize your ability to get an interview opportunity. And if you never get that interview opportunity, it doesn't matter what your group project is",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "680b0187c065032cc38f638d",
+      "topic": "Phone screens and career history",
+      "title": "How to Pass the Phone Interview from Google Technical Recruiter",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=hjOS5UF18LE",
+      "videoId": "hjOS5UF18LE",
+      "quote": "A lot of it will depend on the recruiter. It also could really depend on the hiring manager. The hiring manager might say, hey, look, Sue, you're the recruiter, but I need you to answer or get these three specific questions answered.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "5a0af918eeada0a67dd1da96",
+      "topic": "Projects and portfolios",
+      "title": "How to Explain ANY Project in an Interview | Complete Project Preparation Guide for Freshers",
+      "channel": "vamilverse",
+      "url": "https://www.youtube.com/watch?v=_fWarS2qYnQ",
+      "videoId": "_fWarS2qYnQ",
+      "quote": "I recommend preparing your project questions in categories. The first category is basic project questions. You should prepare answers for what is your project, what problem does it Why did you choose this project? What is the objective? Who are the users?",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "41f3e958bf3988011aad77dd",
+      "topic": "Recruiter perspective",
+      "title": "Confessions of a Big Tech recruiter – with Blake Stockman",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://www.youtube.com/watch?v=d7GsnaQYZ68",
+      "videoId": "d7GsnaQYZ68",
+      "quote": "so many debriefs with hiring manager discussions, but once an engineer goes to the interviews, with the engineering team. We know there's with software engineers, the usual, most companies, coding interview, well, there's a recruiter screen, coding interview, system design,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e0401eb7edb3fcf7dee76e24",
+      "topic": "Phone screens and career history",
+      "title": "Top Phone Interview Tips: 5 Common Questions & Best Strategies | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=8r4X84HoJfU",
+      "videoId": "8r4X84HoJfU",
+      "quote": "based on how relevant it is to the role. And then our sixth and final tip is, if the recruiter says anything about behavioral interviewing on their professional profile, you should prepare for some behavioral interview questions coming your way.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "bcc0f82498fd2218bd7da6da",
+      "topic": "Getting the first engineering role",
+      "title": "How to Get a Developer Job – Even in This Economy [Full Course]",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=6nz8GXjxiHg",
+      "videoId": "6nz8GXjxiHg",
+      "quote": "If you don't yet have a job on your resume, the best thing you can have are great portfolio projects. They kind of act as a stand in for work experience. The hiring manager can just go look at the project and see if you know what you're doing.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "c63f1d2542afe947b27bd90f",
+      "topic": "Getting the first engineering role",
+      "title": "Getting Your First Developer Job",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=iYwF2qXBt4c",
+      "videoId": "iYwF2qXBt4c",
+      "quote": "She's helped me a lot too, and building my resume, always link your GitHub, your portfolio, on top of your resume so that people can see that the first thing. That was something I did that on my resume, but I linked my portfolio in the back, and",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "f80ace2046972304962e5eb2",
+      "topic": "Getting the first engineering role",
+      "title": "How to Get a Developer Job – Even in This Economy [Full Course]",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=6nz8GXjxiHg",
+      "videoId": "6nz8GXjxiHg",
+      "quote": "I've literally never heard of this working. And the reason should be fairly obvious. If I'm a hiring manager, and I have a new job that I'm hiring for, and I get 20 applications, and one person tells me, you should have.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "c27d1d0e89b834fac70e0f11",
+      "topic": "Technical interviews",
+      "title": "Amazon SDE 1 Interview Experience | Amazon SDE Experience",
+      "channel": "OnlineStudy4u",
+      "url": "https://www.youtube.com/watch?v=yuKEceSKfjk",
+      "videoId": "yuKEceSKfjk",
+      "quote": "know in depth about that. Now if you are explaining a project, you should know A to Z everything about that project. You should know in depth about that project. It is quite important for the Amazon. So this was the round 2 experience.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "0d052e190863945d7734dc35",
+      "topic": "Technical interviews",
+      "title": "Amazon SDE 1 Interview Experience | Amazon SDE Experience",
+      "channel": "OnlineStudy4u",
+      "url": "https://www.youtube.com/watch?v=yuKEceSKfjk",
+      "videoId": "yuKEceSKfjk",
+      "quote": "Now the third round, which is the hiring manager round. In the hiring manager, this round is introduced after the FLEP 2006. Now understand this. There is a connection between hiring manager and the bar there is a round, which is the",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "2ea0b30f55d2ce1ad9450d67",
+      "topic": "Recruiter perspective",
+      "title": "What Do Hiring Managers Look for in Entry-Level Candidates? | Junior Jobs",
+      "channel": "The Junior Jobs Podcast w/ Erik Andersen",
+      "url": "https://www.youtube.com/watch?v=cBVZKETX418",
+      "videoId": "cBVZKETX418",
+      "quote": "So I want to talk a little bit. I'm not saying you should lie, but I want to unpack a little bit what lying means here. If you are a new developer, the most difficult thing to do is get that first work experience. So if you were to put on your resume, you know, freelancer, and maybe you are doing some trying to do some side work, you know, contractor, or even self employed, how do you perceive that as a hiring manager?",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "978af6a047ada8f59f483b2f",
+      "topic": "Recruiter perspective",
+      "title": "How to Land a Software Engineering Interview: Tips From Tech Recruiters 2026 Edition",
+      "channel": "Educative",
+      "url": "https://www.youtube.com/watch?v=YR_o0C_sJdw",
+      "videoId": "YR_o0C_sJdw",
+      "quote": "So we released recently released grok encoding interview patterns which covers like a lot of the common coding interview problems and some of the patterns associated with that, you know, for five different programming languages. We also have our recent system design interview prep for engineers and managers, data structures for coding interviews, as well as also preparing for behavioral interviews. So, you know, there's a lot of great resources and educated for interview prep.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d88fcb712b3a9d5a0122171c",
+      "topic": "Recruiter perspective",
+      "title": "How to Land a Software Engineering Interview: Tips From Tech Recruiters 2026 Edition",
+      "channel": "Educative",
+      "url": "https://www.youtube.com/watch?v=YR_o0C_sJdw",
+      "videoId": "YR_o0C_sJdw",
+      "quote": "there are a lot of great resources at Educative for interview prep. So we released recently released grok encoding interview patterns which covers like a lot of the common coding interview problems and some of the patterns associated with that, you know, for five different programming languages. We also have our recent system design interview prep for engineers and managers, data structures for coding interviews, as well as also preparing for behavioral interviews.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b8b3bb7052e0d698e3dda82c",
+      "topic": "Projects and portfolios",
+      "title": "Developer Portfolio Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=pW1LGCIYGV4",
+      "videoId": "pW1LGCIYGV4",
+      "quote": "have your CV and you have your CV and every time you go for a new job all you have to do is just add your previous job to it so it's not like you start your CV all over again each time you go for a job so I think if you're a developer you should treat your portfolio almost as part of your",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "c655d4387b2a3c33e0e178b8",
+      "topic": "Projects and portfolios",
+      "title": "Developer Portfolio Review with a Tech Recruiter",
+      "channel": "Scrimba",
+      "url": "https://www.youtube.com/watch?v=pW1LGCIYGV4",
+      "videoId": "pW1LGCIYGV4",
+      "quote": "for You one you know it's those are ones that are good to have there because it's a good example of your code but if your portfolio is really strong then that's going to have really helped with you know like the the process because you will always have your portfolio like you will always",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "387dd99dd0c1a47a7124c485",
+      "topic": "Projects and portfolios",
+      "title": "Portfolio Reviews: How to Impress Employers with Your Projects",
+      "channel": "Coder Foundry",
+      "url": "https://www.youtube.com/watch?v=nfjtaCi0ioM",
+      "videoId": "nfjtaCi0ioM",
+      "quote": "spend time doing this, build these other projects. Right. I think the quote mentioned was that you should do a group project, which I totally should build anything. Don't build a group project. If that's what you're doing, typically you end up not working on the project. Someone does most of the work",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "0fd0f0449471fa5fc78fa3b5",
+      "topic": "Behavioral interviews",
+      "title": "Mastering Behavioral Interviews (What Hiring Managers Actually Look For)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AJOxF_pCYBI",
+      "videoId": "AJOxF_pCYBI",
+      "quote": "important to the hiring manager and what, where do you think I should spend my time? If the hiring manager has rejected people in the past, why have they rejected them? And what has been their concern? So I think you can, you, I don't think there's one answer for this, this, uh, this",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "701627c007710598a9284c4e",
+      "topic": "Projects and portfolios",
+      "title": "The Junior Web Developer Portfolio That’ll Get You Hired [FULL COURSE]",
+      "channel": "Iman Musa",
+      "url": "https://www.youtube.com/watch?v=S8zT65cqm58",
+      "videoId": "S8zT65cqm58",
+      "quote": "different sections about yourself, about your skills, where you show your project, show your experience and give the recruiter a way to contact you. Now the mistake that most beginners make is trying to design and build out their portfolio website on their own, and don't get me wrong, while I respect the hustle,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "027c9c0908c8fdacc72d647c",
+      "topic": "Recruiter perspective",
+      "title": "What Do Hiring Managers Look for in Entry-Level Candidates? | Junior Jobs",
+      "channel": "The Junior Jobs Podcast w/ Erik Andersen",
+      "url": "https://www.youtube.com/watch?v=cBVZKETX418",
+      "videoId": "cBVZKETX418",
+      "quote": "trying to leverage their attitude, their work ethic, because when they finally apply to a position, there are 700 other applicants, the resume gets skimmed and it's so hard to show that attitude in the resume, right? You have to get that interview, but how do you get that interview to show your attitude",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "21291ea74c3d97ba17d7d141",
+      "topic": "Recruiter perspective",
+      "title": "What Do Hiring Managers Look for in Entry-Level Candidates? | Junior Jobs",
+      "channel": "The Junior Jobs Podcast w/ Erik Andersen",
+      "url": "https://www.youtube.com/watch?v=cBVZKETX418",
+      "videoId": "cBVZKETX418",
+      "quote": "Yeah, for you. And because what tends to happen is, okay, assume you have two resumes in front of you, resume a resume b resume a has barista construction worker pet groomer professional dog walker and then right on top of that this person is a freelancer resume b has freelancer both skill sets",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "908288190b8b4588f5e63300",
+      "topic": "Recruiter perspective",
+      "title": "How to Land a Software Engineering Interview: Tips From Tech Recruiters 2026 Edition",
+      "channel": "Educative",
+      "url": "https://www.youtube.com/watch?v=YR_o0C_sJdw",
+      "videoId": "YR_o0C_sJdw",
+      "quote": "how do you actually prepare for that first informational interview with either the hiring manager or the recruiter? Now, we've done previous webinars with our CEO, Fahim, around how you actually succeed during the actual coding interview loop, we can send you links to those in the follow-up email as well.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b5057592504a2fa5ea7f8613",
+      "topic": "Recruiter perspective",
+      "title": "How to Land a Software Engineering Interview: Tips From Tech Recruiters 2026 Edition",
+      "channel": "Educative",
+      "url": "https://www.youtube.com/watch?v=YR_o0C_sJdw",
+      "videoId": "YR_o0C_sJdw",
+      "quote": "what you want to talk about with the recruiter or with the hiring manager on your own, right? I think having kind of a solid idea and even preparing with like bullet points on a piece of paper on your computer that you can look back to during the interview will help you",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "9d866861b2c7ebafa90fd534",
+      "topic": "Recruiter perspective",
+      "title": "AMA with an ex-Google/Meta Recruiter",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=t1wxGsuGZoE",
+      "videoId": "t1wxGsuGZoE",
+      "quote": "Um, you need to figure out like what roles you want to target. Like even for recruiter, there are three different positions that I could apply for, right? Could be sorcerer, could be recruiter, could be full cycle recruiter. And for every job title, I had to have a separate resume.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "64278dc6215084eebd2e8102",
+      "topic": "Recruiter perspective",
+      "title": "What Do Hiring Managers Look for in Entry-Level Candidates? | Junior Jobs",
+      "channel": "The Junior Jobs Podcast w/ Erik Andersen",
+      "url": "https://www.youtube.com/watch?v=cBVZKETX418",
+      "videoId": "cBVZKETX418",
+      "quote": "resume a resume b resume a has barista construction worker pet groomer professional dog walker and then right on top of that this person is a freelancer resume b has freelancer both skill sets and everything else equal who like from your perspective eric i ask you this question who would",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "0480dc34c7e581d2e65c09c4",
+      "topic": "Behavioral interviews",
+      "title": "Mastering Behavioral Interviews (What Hiring Managers Actually Look For)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AJOxF_pCYBI",
+      "videoId": "AJOxF_pCYBI",
+      "quote": "bit of weakness in the coding interview, less weakness in the system design interview, but you can get away with weakness in the people, people management interview or the like project retrospective interview. So I think if I'm an, if you're an EM candidate, then I would spend most",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "690f5043f9ba2cfa85e720f5",
+      "topic": "Behavioral interviews",
+      "title": "Mastering Behavioral Interviews (What Hiring Managers Actually Look For)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AJOxF_pCYBI",
+      "videoId": "AJOxF_pCYBI",
+      "quote": "manager. If you talk to the hiring manager directly, then you can ask questions directly of them, like talking about this management style or how when you promoted somebody or whatever, right? There could be questions that are specific for the hiring manager. And I think having something that's insightful,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "fca46c42d1839381056926f7",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate When You're Screwed (Software Engineers)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=YjNF88vi0bk",
+      "videoId": "YjNF88vi0bk",
+      "quote": "All right, next we have, Amazon recruiter keeps digging in to see that we're competing offer. They're doing a check-in call. They got this offer for you on the screen and you have a competing offer. And it's better in some ways, but not in others.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d3d14b9a4e7a9c9c2ca3d6f7",
+      "topic": "Phone screens and career history",
+      "title": "How to Pass the Phone Interview from Google Technical Recruiter",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=hjOS5UF18LE",
+      "videoId": "hjOS5UF18LE",
+      "quote": "And so part of the piece with the recruiter screen is it isn't a ton of prep, but it's about setting the foundation. And so if we build this really strong relationship and partnership with our recruiter, we have to look at the recruiter as our advocate.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "88aadc080faead4cbdd19e63",
+      "topic": "Offers and negotiation",
+      "title": "42 Minutes of $10m Salary Negotiation Advice (From A Sr. Director In Tech)",
+      "channel": "Colin Lernell",
+      "url": "https://www.youtube.com/watch?v=5pNZw92CCAo",
+      "videoId": "5pNZw92CCAo",
+      "quote": "They're saying, Hey, you're going to get an offer now. This is amazing. So let's dig into the offer stage. So when they think they're going to give you an offer, a recruiter might ask you some tough questions even before you get an offer.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "97e0d7f904c4d2de7a6c3684",
+      "topic": "Behavioral interviews",
+      "title": "Mastering Behavioral Interviews (What Hiring Managers Actually Look For)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AJOxF_pCYBI",
+      "videoId": "AJOxF_pCYBI",
+      "quote": "Do it, is it something that I want to either talk to the recruiter or talk to the, the hiring manager about, or is it, do I want to make it evident on my resume? I think that's always the first thing that you want to know.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "f2fa26a77254c22c841346ca",
+      "topic": "Phone screens and career history",
+      "title": "How to Pass the Phone Interview from Google Technical Recruiter",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=hjOS5UF18LE",
+      "videoId": "hjOS5UF18LE",
+      "quote": "How does some of this stuff come out through the conversation? Yeah, so that is where it gets really interesting, right? A lot of it will depend on the recruiter. It also could really depend on the hiring manager. The hiring manager might say, hey, look, Sue,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "4deb4c9afe99670e38e9a6c9",
+      "topic": "Phone screens and career history",
+      "title": "How to Pass the Phone Interview from Google Technical Recruiter",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=hjOS5UF18LE",
+      "videoId": "hjOS5UF18LE",
+      "quote": "that it's sort of a customized set of questions that are based on conversations with the hiring manager, how would you recommend candidates prepare for the recruiter screen? It's really interesting. It's, there actually isn't a ton of preparation you can do.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "1e44a1b210cad27bc209af9c",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate Salary in Tech | Recruiter Tips on CTC, ESOPs and Offers | ‪@SCALER‬",
+      "channel": "SCALER",
+      "url": "https://www.youtube.com/watch?v=ymKpfspZMF4",
+      "videoId": "ymKpfspZMF4",
+      "quote": "again so to sum it up what are the things that you should remember on the negotiating table like I said try to get the first offer from the recruiter right all the hiring manager try your level best to not give out the first",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "4daf6336e4e84c1cccda92e1",
+      "topic": "Behavioral interviews",
+      "title": "Behavioral Interview: Interview with a FAANG Engineer",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AK0JgiFJmSY",
+      "videoId": "AK0JgiFJmSY",
+      "quote": "your front-end development experience, or your technical experience, what you have done, that means they want to hear your technical experience, excellence a little bit also. Like an engineering manager should not be able to come to the solution that you came with,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "eee3b2d2fb9d6a35d42a9a5c",
+      "topic": "Behavioral interviews",
+      "title": "Behavioral interviews for software engineers: Explained",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=iC7ioNxRIsk",
+      "videoId": "iC7ioNxRIsk",
+      "quote": "Instead of practicing a script, practice hitting key talking points. Common mistake number six, most candidates don't mention enough impact or metrics. Prepare at least five impact and metric statements. No one remembers or has access to data sets",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "170d48f40f96e00a0a03057e",
+      "topic": "Getting the first engineering role",
+      "title": "Getting Your First Developer Job",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=iYwF2qXBt4c",
+      "videoId": "iYwF2qXBt4c",
+      "quote": "But I got a lot of advice from her on how to build my resume. She gave me a lot of tips, and then another person I'd like to mention is Carmen. She's helped me a lot too, and building my resume, always link your GitHub, your portfolio, on top of your resume so that people can see that the first thing.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "86ccb5181ce6f5b2dcc4b688",
+      "topic": "Technical interviews",
+      "title": "Pass System Design Interviews (Full Course)",
+      "channel": "Hayk Simonyan",
+      "url": "https://www.youtube.com/watch?v=vOn6wUcOXzI",
+      "videoId": "vOn6wUcOXzI",
+      "quote": "that you're being evaluated on and see what you should do and what you should avoid doing during the interview. So first thing I recommend you do is ask clarifying questions before designing. This is the first step, so if you...",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "ca21e563ddc51d155e53cb91",
+      "topic": "Technical interviews",
+      "title": "How I cracked my Amazon Coding Interview | Software Development Engineer Interview | Sprint Master",
+      "channel": "Sprint Master",
+      "url": "https://www.youtube.com/watch?v=f9YFXYonPQQ",
+      "videoId": "f9YFXYonPQQ",
+      "quote": "challenge was my phone screen interview for the phone screen interview I had around 10 days after the online assessment, and during this phase, I used to solve the problems from the book, Fracking the Coding Interview by Gay Lekman McDowell.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "96d89465e32d3fd4a8458353",
+      "topic": "Phone screens and career history",
+      "title": "Phone Interview Practice Session with Student",
+      "channel": "ROOTs Technology",
+      "url": "https://www.youtube.com/watch?v=doupPL_G75I",
+      "videoId": "doupPL_G75I",
+      "quote": "conversations with you, but the next stage is a technical interview with the engineering manager, which will kind of dive more into your actual like tech background. And I think that that that interview might kind of involve two parts with the first part being a more technical just kind of questions and answers to kind of just learn more about you know what what you know about technology, and the second part, Being like an actual whiteboard interview where you have to actually write the solution to something",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "71295572ea7ca239b99ffd2f",
+      "topic": "Offers and negotiation",
+      "title": "Google Recruiter Tips On Offer Negotiation, Interviews, And More",
+      "channel": "Clément Mihailescu",
+      "url": "https://www.youtube.com/watch?v=1rAWA6CsAGU",
+      "videoId": "1rAWA6CsAGU",
+      "quote": "This is the second part of the two-part video series that I did with a real-life, living, breathing, existing Google recruiter, Amy Miller. If you haven't seen the first part, I'd encourage you to do so. I'll put the link in the description below. In this part, we really focused on offer negotiation, how to get the best offer possible, dealing with interview feedback, all that good stuff.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "46e6eff538e9280c3d63569f",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate Salary in Tech | Recruiter Tips on CTC, ESOPs and Offers | ‪@SCALER‬",
+      "channel": "SCALER",
+      "url": "https://www.youtube.com/watch?v=ymKpfspZMF4",
+      "videoId": "ymKpfspZMF4",
+      "quote": "So it's a short-term versus long-term perspective. And I always recommend that you always Optimize for a long-term career than a short-term job because jobs will come and go but career is something you have to be Right. So even if you work at and I'm not saying you should but this is something I have to evaluate",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7da174a1bc70b3a9ae273b46",
+      "topic": "Behavioral interviews",
+      "title": "Behavioral Interview: Interview with a FAANG Engineer",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AK0JgiFJmSY",
+      "videoId": "AK0JgiFJmSY",
+      "quote": "product manager. You talked to product manager. I like it. You are bringing the other characters in your story. So anyway, that's one. The format. Have you Are you familiar with star methodology, STAR? Yeah, I am familiar. At least on my resume, it's all star format, but I haven't thought about it as much for behavioral interviews.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "17646809b6e0c469b37bd21f",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate Salary in Tech | Recruiter Tips on CTC, ESOPs and Offers | ‪@SCALER‬",
+      "channel": "SCALER",
+      "url": "https://www.youtube.com/watch?v=ymKpfspZMF4",
+      "videoId": "ymKpfspZMF4",
+      "quote": "time I've received a CTC offer with ESOP in it. So what should I first look at and how do I go about understanding it? Right, so let's say you get a 30 LPA offer and 15 half of it is ESOPs. If you have another offer then you have to realistically compare. Let's say you have a",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "3f3f073f0fb2d194407fd654",
+      "topic": "Offers and negotiation",
+      "title": "42 Minutes of $10m Salary Negotiation Advice (From A Sr. Director In Tech)",
+      "channel": "Colin Lernell",
+      "url": "https://www.youtube.com/watch?v=5pNZw92CCAo",
+      "videoId": "5pNZw92CCAo",
+      "quote": "might ask you some tough questions even before you get an offer. Whenever you get a tough pre-offer question, you want to uncover why they're asking this instead of just blurting out an answer Because it's not as straightforward as we think it is. For example, if they ask if we give you an offer",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "a5bd955307bf2b2558238494",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate When You're Screwed (Software Engineers)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=YjNF88vi0bk",
+      "videoId": "YjNF88vi0bk",
+      "quote": "30 minutes in. We're 30 minutes in. I have a quick point about something that Benji just said in the chat. So when my clients get to the offer stage, we stopped talking to the third party recruiter. we just ignore them. And we talk directly to the recruiter at the company they got the offer from.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "560b8440b8b3fc3e8cea2e4f",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate Salary in Tech | Recruiter Tips on CTC, ESOPs and Offers | ‪@SCALER‬",
+      "channel": "SCALER",
+      "url": "https://www.youtube.com/watch?v=ymKpfspZMF4",
+      "videoId": "ymKpfspZMF4",
+      "quote": "But having that logo on your resume might help attract future employers down the line. So it's a short-term versus long-term perspective. And I always recommend that you always Optimize for a long-term career than a short-term job because jobs will come and go but career is something you have to be",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "6c4477a1379e78bf33a62ed5",
+      "topic": "Offers and negotiation",
+      "title": "42 Minutes of $10m Salary Negotiation Advice (From A Sr. Director In Tech)",
+      "channel": "Colin Lernell",
+      "url": "https://www.youtube.com/watch?v=5pNZw92CCAo",
+      "videoId": "5pNZw92CCAo",
+      "quote": "offer they gave you, they're going to question whether they like you as much. But by the end of it, if you did the negotiation really well, they should like you even more and be super, super enthusiastic to have you on board. As a hiring manager, the way I think about it is,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "2336666c51be3172ff674837",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate When You're Screwed (Software Engineers)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=YjNF88vi0bk",
+      "videoId": "YjNF88vi0bk",
+      "quote": "And this all-computing offer includes a pretty strong salary and a great signing bonus. And also, according to Triple Bite, backend engineers with my level experience at companies the size of Wish make an average of $155k. Is it impossible to meaningfully increase the cash portion of the offer from Wish?",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "af28489573ff5db0f7a9e3c7",
+      "topic": "Offers and negotiation",
+      "title": "How to Negotiate When You're Screwed (Software Engineers)",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=YjNF88vi0bk",
+      "videoId": "YjNF88vi0bk",
+      "quote": "get to the offer stage, we stopped talking to the third party recruiter. we just ignore them. And we talk directly to the recruiter at the company they got the offer from. So just a thought, that's how I deal with them. Once it gets past needing to deal with them,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b51e5783e588e10f724b85bd",
+      "topic": "Projects and portfolios",
+      "title": "#AskRaghav | How To Explain Your Project In Interview",
+      "channel": "Automation Step by Step",
+      "url": "https://www.youtube.com/watch?v=WWWYYmzp5Ns",
+      "videoId": "WWWYYmzp5Ns",
+      "quote": "in different ways that how do you explain your project in interviews or if an interviewer asks you about your project, different areas of your project, how do you handle such questions? So I will tell you step by step how exactly you should handle this questions and how will",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e40200b59efb1d083eac551f",
+      "topic": "Phone screens and career history",
+      "title": "Phone Interview Practice Session with Student",
+      "channel": "ROOTs Technology",
+      "url": "https://www.youtube.com/watch?v=doupPL_G75I",
+      "videoId": "doupPL_G75I",
+      "quote": "I was gonna say, I just wanna ask you a few questions, right? I wanted to ask you, cause I have this interview on Monday and I looked up like the interview process this company and on Glassdoor people were saying how they expected to meet a hiring manager just",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7c029278a22049292ea42b8a",
+      "topic": "Phone screens and career history",
+      "title": "Phone Interview Practice Session with Student",
+      "channel": "ROOTs Technology",
+      "url": "https://www.youtube.com/watch?v=doupPL_G75I",
+      "videoId": "doupPL_G75I",
+      "quote": "cause I have this interview on Monday and I looked up like the interview process this company and on Glassdoor people were saying how they expected to meet a hiring manager just to have a like an introduction but apparently what's been happening is there's been like two",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7baa1e34a128a568cf7a209f",
+      "topic": "Phone screens and career history",
+      "title": "How to ACE Your Recruiter Phone Screen Interview (Prep Fast, Answer Smart, Win the Call)",
+      "channel": "Nabil Anouti",
+      "url": "https://www.youtube.com/watch?v=_zkmdg5iWKE",
+      "videoId": "_zkmdg5iWKE",
+      "quote": "For example, if the recruiter, and this is very common and it can happen often, asks you to walk them through your CV, well, you want to do it in the order that things were presented on your paper CV when you applied, because that's what the recruiter",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b0707bba8b617fb92e2c9599",
+      "topic": "Offers and negotiation",
+      "title": "Google Recruiter Tips On Offer Negotiation, Interviews, And More",
+      "channel": "Clément Mihailescu",
+      "url": "https://www.youtube.com/watch?v=1rAWA6CsAGU",
+      "videoId": "1rAWA6CsAGU",
+      "quote": "at you and see if they're real, if they are actually myths. So why don't we start with a candidate gets an offer. They get an offer from Google, for instance. Should they even try to negotiate or are they risking getting their offer revoked or something?",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "ca9bdc5b283be1716aa45de0",
+      "topic": "Projects and portfolios",
+      "title": "Portfolio Reviews: How to Impress Employers with Your Projects",
+      "channel": "Coder Foundry",
+      "url": "https://www.youtube.com/watch?v=nfjtaCi0ioM",
+      "videoId": "nfjtaCi0ioM",
+      "quote": "project, which I totally should build anything. Don't build a group project. If that's what you're doing, typically you end up not working on the project. Someone does most of the work or something like that. It's not something that you can really claim.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "158dfc00c4602c7fc415a5e2",
+      "topic": "Behavioral interviews",
+      "title": "Behavioral Interview: Interview with a FAANG Engineer",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AK0JgiFJmSY",
+      "videoId": "AK0JgiFJmSY",
+      "quote": "and always just growing so, and just seeing new things, yeah. Nice, thank you. What happened? I'm not seeing the toggle. By the way, the interviews that you are practicing for, are those 45 minutes interview, behavioral interview? I would say summer, 45 minutes, summer and hour.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d8141231c0661bf3a5cf3983",
+      "topic": "Projects and portfolios",
+      "title": "Portfolio Reviews: How to Impress Employers with Your Projects",
+      "channel": "Coder Foundry",
+      "url": "https://www.youtube.com/watch?v=nfjtaCi0ioM",
+      "videoId": "nfjtaCi0ioM",
+      "quote": "couple of projects you can show a hiring manager. Okay, great. So how are you showing them your projects? Exactly. Are you giving them five links? Then the couple is is my two project links. Why wouldn't you put them on a single portfolio link? I",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e02a34ee9858c2b8e8f7b69b",
+      "topic": "Behavioral interviews",
+      "title": "Behavioral Interview: Interview with a FAANG Engineer",
+      "channel": "interviewing.io",
+      "url": "https://www.youtube.com/watch?v=AK0JgiFJmSY",
+      "videoId": "AK0JgiFJmSY",
+      "quote": "but also are you technical enough, you know? So if you are answering something, and if someone is saying, tell me from your engineering experience, your front-end development experience, or your technical experience, what you have done, that means they want to hear your technical experience,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "edfc584faaa36ffbf33804e9",
+      "topic": "Phone screens and career history",
+      "title": "Phone Interview Practice Session with Student",
+      "channel": "ROOTs Technology",
+      "url": "https://www.youtube.com/watch?v=doupPL_G75I",
+      "videoId": "doupPL_G75I",
+      "quote": "Like, even if you have no intention of actually accepting the offer, you having an offer in hand can actually make it a lot easier for you to expedite your interview process with other companies. Cause if you, let's say that you have an offer",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "5ff2bdfde4cf0599ef016b47",
+      "topic": "Phone screens and career history",
+      "title": "How To Address Resume Gap in an Interview | Episode 209",
+      "channel": "AdviceWithErin",
+      "url": "https://www.youtube.com/watch?v=ZYNu4YFgJs8",
+      "videoId": "ZYNu4YFgJs8",
+      "quote": "What they do is they value skills over chronological experience. Instead of having the majority of your resume taken up by all the places that you've worked in, what your titles were there and what you did, instead you're gonna have a big section",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7c1c71e0582ad984917babef",
+      "topic": "Networking and referrals",
+      "title": "4 LinkedIn Changes That Got Me 19 Recruiter Messages (No Applications)",
+      "channel": "Oliver Cordingley",
+      "url": "https://www.youtube.com/watch?v=Fk-1Kf1OtEM",
+      "videoId": "Fk-1Kf1OtEM",
+      "quote": "And then there's the recruiter only version which basically is invisible to the public. You need to use the recruiter only version. Never put the green banner. The green banner tells a recruiter you've been on the market a while, nobody else has",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "9e020ddc091d02deb92789bf",
+      "topic": "Networking and referrals",
+      "title": "How To Leverage Your Professional Network To Land Your Next Job | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=yxXurZ6C0XM",
+      "videoId": "yxXurZ6C0XM",
+      "quote": "Cutting in for a second What Simone just did is great when reconnecting with someone in your professional network you should always try to make it reciprocal. It could be industry knowledge you have to offer, like in this case, or introductions you can make,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "150ed7b960a27c72c149f845",
+      "topic": "Behavioral interviews",
+      "title": "Amazon STAR Method: 6 Steps to Nail Every Answer",
+      "channel": "Amazon Bound",
+      "url": "https://www.youtube.com/watch?v=06Kf61dUwIc",
+      "videoId": "06Kf61dUwIc",
+      "quote": "Step one is framing your story, and the way to do that is with the STAR method. STAR stands for Situation, Task, Action, Result, and it's an interview method used to describe the candidate's prior professional accomplishments in the behavioral job interview. Behavioral",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "3df7555447244a930e4f0519",
+      "topic": "Networking and referrals",
+      "title": "280 Networking Is More Effective Than Traditional Job Search- How To Make It Easier ft Austin Belcak",
+      "channel": "Kathy Caprino",
+      "url": "https://www.youtube.com/watch?v=-4j1CWp33iE",
+      "videoId": "-4j1CWp33iE",
+      "quote": "to how we should be speaking, how we should be dressing, how we should be thinking, what books we should be reading. If it doesn't fit for you, don't break, don't bloody your head against it. Come up with another way.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "71c8c34bdb8453bfaf060227",
+      "topic": "Behavioral interviews",
+      "title": "How to prepare for Google’s non-technical interview questions",
+      "channel": "Life at Google",
+      "url": "https://www.youtube.com/watch?v=TPilhhzHTnU",
+      "videoId": "TPilhhzHTnU",
+      "quote": "data that shows your impact. This will help your interviewer understand not just your overall achievements, but how big of an impact you made. Our final tip? When you're in the interview, be sure to talk through your answers to show your thinking.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b4e6631164b99e74856f72a2",
+      "topic": "Networking and referrals",
+      "title": "280 Networking Is More Effective Than Traditional Job Search- How To Make It Easier ft Austin Belcak",
+      "channel": "Kathy Caprino",
+      "url": "https://www.youtube.com/watch?v=-4j1CWp33iE",
+      "videoId": "-4j1CWp33iE",
+      "quote": "I think that is a recipe for a happier life. We are told a lot of things from our political views to how we should be speaking, how we should be dressing, how we should be thinking, what books we should be reading.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e20dbc30cad3f52e894cc50e",
+      "topic": "Behavioral interviews",
+      "title": "Amazon STAR Method: 6 Steps to Nail Every Answer",
+      "channel": "Amazon Bound",
+      "url": "https://www.youtube.com/watch?v=06Kf61dUwIc",
+      "videoId": "06Kf61dUwIc",
+      "quote": "the candidate's prior professional accomplishments in the behavioral job interview. Behavioral interviews are practiced by a lot of different companies, Google, Meta, Microsoft, Amazon, lots of others. So to use an analogy, if you interview stories start out messy, like a jumbled",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "9ef65abe598fd4a6a78d4807",
+      "topic": "Behavioral interviews",
+      "title": "Amazon STAR Method: 6 Steps to Nail Every Answer",
+      "channel": "Amazon Bound",
+      "url": "https://www.youtube.com/watch?v=06Kf61dUwIc",
+      "videoId": "06Kf61dUwIc",
+      "quote": "STAR stands for Situation, Task, Action, Result, and it's an interview method used to describe the candidate's prior professional accomplishments in the behavioral job interview. Behavioral interviews are practiced by a lot of different companies, Google, Meta, Microsoft, Amazon,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "4d7ef56398c60b7992fd0fdf",
+      "topic": "Getting the first engineering role",
+      "title": "My Entire Job Search Process: Software Engineer Resume & Interviews",
+      "channel": "Sarah Li",
+      "url": "https://www.youtube.com/watch?v=uC-FmLvw1u0",
+      "videoId": "uC-FmLvw1u0",
+      "quote": "All right, so let's do a little resume review on what I can improve and what I'm already doing pretty well. Obviously, I'm using Jake's resume as my template. It's a really wonderful one. It's classic, it's easy to read, and it's scannable by the ATS scanner. I start off with my experience,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "baaa19bd1b2448edac79bd1c",
+      "topic": "Getting the first engineering role",
+      "title": "My Entire Job Search Process: Software Engineer Resume & Interviews",
+      "channel": "Sarah Li",
+      "url": "https://www.youtube.com/watch?v=uC-FmLvw1u0",
+      "videoId": "uC-FmLvw1u0",
+      "quote": "I highly recommend keeping one and I'm going to update my resume now with this information. All right, so let's do a little resume review on what I can improve and what I'm already doing pretty well. Obviously, I'm using Jake's resume as my template. It's a really wonderful one. It's",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "094ad4964f8746ed3e065c1a",
+      "topic": "Technical interviews",
+      "title": "My Amazon SDE2 Interview Experience | Rounds, Preparation, Tips to Crack Every Round",
+      "channel": "Scortier",
+      "url": "https://www.youtube.com/watch?v=mfuHYMYNqns",
+      "videoId": "mfuHYMYNqns",
+      "quote": "So the last round was Bari's round. And in the Amazon interview experience, I would tell you that this is the most important round if you are in week no part in other interview rounds if you actually pull it up to the strong ears in bar is and there's a highly chances you'll get",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "c62da3a83e0ae53a884cfd99",
+      "topic": "Getting the first engineering role",
+      "title": "Getting Your First Developer Job",
+      "channel": "freeCodeCamp.org",
+      "url": "https://www.youtube.com/watch?v=iYwF2qXBt4c",
+      "videoId": "iYwF2qXBt4c",
+      "quote": "She's great. She's great. But I got a lot of advice from her on how to build my resume. She gave me a lot of tips, and then another person I'd like to mention is Carmen. She's helped me a lot too, and building my resume, always link your GitHub, your portfolio,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "1b1be8b55161459f021f1d61",
+      "topic": "Getting the first engineering role",
+      "title": "My Entire Job Search Process: Software Engineer Resume & Interviews",
+      "channel": "Sarah Li",
+      "url": "https://www.youtube.com/watch?v=uC-FmLvw1u0",
+      "videoId": "uC-FmLvw1u0",
+      "quote": "in my bullet points, I show the quantitative impact that I had. I say 90% reduction in manual efforts or solve 40 plus bugs. This is a good way to show recruiters like what you're actually doing. What I definitely need to work on is my project section. This is a really old project from",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7de9297a1c19a1f7f3db4ba8",
+      "topic": "Getting the first engineering role",
+      "title": "My Entire Job Search Process: Software Engineer Resume & Interviews",
+      "channel": "Sarah Li",
+      "url": "https://www.youtube.com/watch?v=uC-FmLvw1u0",
+      "videoId": "uC-FmLvw1u0",
+      "quote": "classic, it's easy to read, and it's scannable by the ATS scanner. I start off with my experience, go into my projects, education, and technical skills. I think what's good about it is that in my bullet points, I show the quantitative impact that I had. I say 90% reduction in manual",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d5bd0de0353c440a0ba85e1e",
+      "topic": "Technical interviews",
+      "title": "Meta Software Engineer Interview Process",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=XW7zpCtN95A",
+      "videoId": "XW7zpCtN95A",
+      "quote": "process and then you go through team matching. And if you don't get matched with a team, you don't get an offer. If you do get matched to the team, you do get an offer. Really smart process. Everyone out there never ever feel bad about rescheduling an interview with Meta. There is",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e8af8fc426c5deaf041f0f36",
+      "topic": "Getting the first engineering role",
+      "title": "How to land a Google internship",
+      "channel": "Google Students",
+      "url": "https://www.youtube.com/watch?v=KPD8C7c6P1w",
+      "videoId": "KPD8C7c6P1w",
+      "quote": "channel. The quick overview of the process is that you should search our career site for internship and entry-level positions. Once you find one of the three roles that align with your interests, you can apply online. Some quick advice we always give is to keep your resume concise, ideally one page, and",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "ccbd5ba4c2621490680c5ba6",
+      "topic": "Technical interviews",
+      "title": "How I cracked my Amazon Coding Interview | Software Development Engineer Interview | Sprint Master",
+      "channel": "Sprint Master",
+      "url": "https://www.youtube.com/watch?v=f9YFXYonPQQ",
+      "videoId": "f9YFXYonPQQ",
+      "quote": "sites have the problems which closely resemble to the online assessment questions so this helped me to crack my online assessment later on the next challenge was my phone screen interview for the phone screen interview I had around 10 days after the online assessment, and during this phase, I used to solve the",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "8dabd76c550b623fd91d85bf",
+      "topic": "Technical interviews",
+      "title": "Meta Software Engineer Interview Process",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=XW7zpCtN95A",
+      "videoId": "XW7zpCtN95A",
+      "quote": "you don't get an offer. If you do get matched to the team, you do get an offer. Really smart process. Everyone out there never ever feel bad about rescheduling an interview with Meta. There is no difference to them having a software engineer, regardless of level, join today or a couple",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "6b77bc64ee601d4cb676c410",
+      "topic": "Technical interviews",
+      "title": "Meta Software Engineer Interview Process",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=XW7zpCtN95A",
+      "videoId": "XW7zpCtN95A",
+      "quote": "Check out our Facebook Software Engineer interview guide. You go through each step in the process from recruiter screen, tech screen, and on-site and tell you exactly what you need to do to pass those rounds. And if you want to ace all of your software engineering interviews, including the one",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "5029c7bcf9c598c897f1753b",
+      "topic": "Technical interviews",
+      "title": "How I cracked my Amazon Coding Interview | Software Development Engineer Interview | Sprint Master",
+      "channel": "Sprint Master",
+      "url": "https://www.youtube.com/watch?v=f9YFXYonPQQ",
+      "videoId": "f9YFXYonPQQ",
+      "quote": "To prepare for these behavioral questions, what I did was I looked at my previous job and gathered examples from my past experience, which can closely resemble to these leadership principles and made a note of that. This helped me during the interview process to immediately jump into an answer instead",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b08fc9ec7aacd43fc3791633",
+      "topic": "Getting the first engineering role",
+      "title": "How to land a Google internship",
+      "channel": "Google Students",
+      "url": "https://www.youtube.com/watch?v=KPD8C7c6P1w",
+      "videoId": "KPD8C7c6P1w",
+      "quote": "to apply. For students and new grads applying to Google, we don't expect you to have years of relevant experience. Instead, we're particularly interested in seeing how you think about and approach problems. If you have limited work experience, feel free to talk about your school-related projects",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d6e1ee0dbf127e2cf50bff05",
+      "topic": "Getting the first engineering role",
+      "title": "Politically Incorrect Career Advice for Non-Traditional Developers",
+      "channel": "Brian Jenney",
+      "url": "https://www.youtube.com/watch?v=Lpm0n8mYYkM",
+      "videoId": "Lpm0n8mYYkM",
+      "quote": "or whatever. Impact is impact. People care a lot more about impact than just time in the seat. I don't think resume driven development is necessarily bad. I think this can actually work for you and the company. If you wake up and you're going to work thinking,",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "7828162c49bf5b15890fb07c",
+      "topic": "Technical interviews",
+      "title": "Pass System Design Interviews (Full Course)",
+      "channel": "Hayk Simonyan",
+      "url": "https://www.youtube.com/watch?v=vOn6wUcOXzI",
+      "videoId": "vOn6wUcOXzI",
+      "quote": "on how to improve this system. Now that's the five-step system to manage your time, but let's also come back to these five dimensions that you're being evaluated on and see what you should do and what you should avoid doing during the interview.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "819b7411bea09dda9b8d2d7f",
+      "topic": "Technical interviews",
+      "title": "Prepare for Your Google Interview: Coding",
+      "channel": "Life at Google",
+      "url": "https://www.youtube.com/watch?v=6ZZX9iIgFoo",
+      "videoId": "6ZZX9iIgFoo",
+      "quote": "for both possible options and that your code is easily readable if written. And those are our tips to help you prepare for a coding interview at Google. If you have any questions about your upcoming interview, you can always reach out to your recruiter.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "cb550b6725e354c85002aaf5",
+      "topic": "Networking and referrals",
+      "title": "280 Networking Is More Effective Than Traditional Job Search- How To Make It Easier ft Austin Belcak",
+      "channel": "Kathy Caprino",
+      "url": "https://www.youtube.com/watch?v=-4j1CWp33iE",
+      "videoId": "-4j1CWp33iE",
+      "quote": "I mean, if you get nothing people from this, except this, this is it, I think that is a recipe for a happier life. We are told a lot of things from our political views to how we should be speaking, how we should be dressing, how we should be thinking, what",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "e5a2d34ba031e4b965afcdaf",
+      "topic": "Behavioral interviews",
+      "title": "Behavioral interviews for software engineers: Explained",
+      "channel": "Aced",
+      "url": "https://www.youtube.com/watch?v=iC7ioNxRIsk",
+      "videoId": "iC7ioNxRIsk",
+      "quote": "but still capture the core message from your preparation rather than sticking to the script too much and totally losing points for being too scripted. Instead of practicing a script, practice hitting key talking points. Common mistake number six, most candidates don't mention enough impact or metrics.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "d2ac5c124a65b2065aa4701d",
+      "topic": "Networking and referrals",
+      "title": "4 LinkedIn Changes That Got Me 19 Recruiter Messages (No Applications)",
+      "channel": "Oliver Cordingley",
+      "url": "https://www.youtube.com/watch?v=Fk-1Kf1OtEM",
+      "videoId": "Fk-1Kf1OtEM",
+      "quote": "It doesn't care that you're a great communicator or you're a strong team player. Nobody in the history of LinkedIn Recruiter has ever searched for a strong team player. So here's how you find yours. I want you to open five job descriptions",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "8e2cf8e957fba154f70df90b",
+      "topic": "Networking and referrals",
+      "title": "4 LinkedIn Changes That Got Me 19 Recruiter Messages (No Applications)",
+      "channel": "Oliver Cordingley",
+      "url": "https://www.youtube.com/watch?v=Fk-1Kf1OtEM",
+      "videoId": "Fk-1Kf1OtEM",
+      "quote": "could be a skill, it could be sharpening one bullet point on your experience. You could even just reorder your top three skills so they match what you're actually going after every single week. Now that change is is going to take one or two minutes",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "51527f041cd1d7000116163b",
+      "topic": "Networking and referrals",
+      "title": "How To Leverage Your Professional Network To Land Your Next Job | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=yxXurZ6C0XM",
+      "videoId": "yxXurZ6C0XM",
+      "quote": "in the hiring process? I don't believe interviews have started yet, but I'm gonna connect you directly with the hiring manager so you can set up a conversation with them. No matter what you do for work, chances are you will have to reach out",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "dc9592be27a238fdbe67b9c8",
+      "topic": "Networking and referrals",
+      "title": "How To Leverage Your Professional Network To Land Your Next Job | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=yxXurZ6C0XM",
+      "videoId": "yxXurZ6C0XM",
+      "quote": "you should always try to make it reciprocal. It could be industry knowledge you have to offer, like in this case, or introductions you can make, just something that makes it feel like a two-way street. Let's see how this convo wraps up.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b64962c96b77056b31e3f281",
+      "topic": "Networking and referrals",
+      "title": "280 Networking Is More Effective Than Traditional Job Search- How To Make It Easier ft Austin Belcak",
+      "channel": "Kathy Caprino",
+      "url": "https://www.youtube.com/watch?v=-4j1CWp33iE",
+      "videoId": "-4j1CWp33iE",
+      "quote": "And so that allowed me to understand a lot about the journey that I would be going on, you know, how to position my experience, what experience I was missing, what mistakes to avoid, like all of that came out of those conversations, but also",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "3e7d5f5fd4c828cb79971098",
+      "topic": "Networking and referrals",
+      "title": "Making the most out of informational interviews",
+      "channel": "Penn Career Services",
+      "url": "https://www.youtube.com/watch?v=FBCfj0asPmw",
+      "videoId": "FBCfj0asPmw",
+      "quote": "And then that way it can expose you to potential professional opportunities. You never really want to approach networking with the idea that you're going into it, hoping that someone's going to submit your resume or make a referral to you.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "f6a793ee9d8b9c815bb51ae0",
+      "topic": "Networking and referrals",
+      "title": "How to build your LinkedIn and network the right way | Ask a Recruiter",
+      "channel": "Microsoft Learn",
+      "url": "https://www.youtube.com/watch?v=laOVeKaptEE",
+      "videoId": "laOVeKaptEE",
+      "quote": "for this one is you've attached your resume and portfolio in GitHub, which are all great, but us as recruiters at Microsoft are not allowed to actually accept and review resumes outside of of a formal application on our career site.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "b78e2c4ed8e43032bc40527f",
+      "topic": "Networking and referrals",
+      "title": "4 LinkedIn Changes That Got Me 19 Recruiter Messages (No Applications)",
+      "channel": "Oliver Cordingley",
+      "url": "https://www.youtube.com/watch?v=Fk-1Kf1OtEM",
+      "videoId": "Fk-1Kf1OtEM",
+      "quote": "Never put the green banner. The green banner tells a recruiter you've been on the market a while, nobody else has really wanted you. Now the recruiter's only setting does exactly the same job but just quietly and it drops",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    },
+    {
+      "id": "c16567f646e1624488a2c881",
+      "topic": "Networking and referrals",
+      "title": "How To Leverage Your Professional Network To Land Your Next Job | Indeed Career Tips",
+      "channel": "Indeed",
+      "url": "https://www.youtube.com/watch?v=yxXurZ6C0XM",
+      "videoId": "yxXurZ6C0XM",
+      "quote": "By the way, do you know where they're at in the hiring process? I don't believe interviews have started yet, but I'm gonna connect you directly with the hiring manager so you can set up a conversation with them.",
+      "sourceNote": "Curated excerpt; corpus reusePermission was Not verified."
+    }
+  ]
+}

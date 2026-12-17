@@ -113,6 +113,7 @@ const readyRun: TailorRun = {
   status: 'ready',
   error: '',
   matches: [],
+  records: null,
   drafts: [
     {
       version: 1,

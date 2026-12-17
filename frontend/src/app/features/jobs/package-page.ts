@@ -74,6 +74,10 @@ export class PackagePage {
 
   private firstLoad = true;
 
+  private busySince = 0;
+
+  readonly waitingLong = signal(false);
+
   readonly busy = computed(() => {
     const pkg = this.pkg();
     return pkg != null && POSTING_BUSY.includes(pkg.status);
@@ -285,6 +289,15 @@ export class PackagePage {
   private show(pkg: ApplicationPackage): void {
     this.pkg.set(pkg);
     this.loading.set(false);
+    if (POSTING_BUSY.includes(pkg.status)) {
+      if (this.busySince === 0) {
+        this.busySince = Date.now();
+      }
+      this.waitingLong.set(Date.now() - this.busySince >= 45_000);
+    } else {
+      this.busySince = 0;
+      this.waitingLong.set(false);
+    }
     if (POSTING_BUSY.includes(pkg.status) || (pkg.status === 'ready' && pkg.versions.length === 0 && this.firstLoad)) {
       this.firstLoad = false;
       this.untilSettled()

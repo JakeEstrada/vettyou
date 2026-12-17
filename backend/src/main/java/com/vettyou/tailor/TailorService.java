@@ -404,8 +404,10 @@ public class TailorService {
 					read(draft.getFindings(), FINDINGS), readScore(draft.getRecordScore()),
 					readScore(draft.getDraftScore()), draft.getCreatedAt()))
 			.toList();
-		return new TailorRunResponse(run.getId(), run.getPostingId(), run.getStatus(), run.getError(), rows, views,
-				run.getCreatedAt(), run.getUpdatedAt());
+		Scoreboard records = requirements.isEmpty() || matches.isEmpty() ? null
+				: TailorScore.records(requirements, matches);
+		return new TailorRunResponse(run.getId(), run.getPostingId(), run.getStatus(), run.getError(), rows, records,
+				views, run.getCreatedAt(), run.getUpdatedAt());
 	}
 
 	private <T> List<T> read(String text, TypeReference<List<T>> type) {

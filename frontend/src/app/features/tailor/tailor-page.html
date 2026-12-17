@@ -2,25 +2,58 @@
   <p class="back"><a [routerLink]="['/jobs', postingId]">← Job posting</a></p>
   <header class="top">
     <div>
-      <h1 id="tailor-heading">Tailor this posting</h1>
+      <h1 id="tailor-heading">Match this posting</h1>
       <p class="lede">
-        Match the posting to your saved lines first. The draft is a separate copy. The master resume stays as you wrote
-        it. Both numbers are Vettyou estimates, not an employer ATS score.
+        First: compare requirements to your saved lines and see a Vettyou estimate. Writing a tailored draft is a
+        separate, slower step. The master resume stays as you wrote it. This is not an employer ATS score.
       </p>
     </div>
-    @if (!run() || run()?.status === 'failed') {
-      <button type="button" class="btn" (click)="match()">Match evidence</button>
-    } @else if (run()?.status === 'matched') {
-      <button type="button" class="btn" (click)="write()">Write the draft</button>
-    }
+    <div class="actions">
+      @if (busy()) {
+        <button type="button" class="btn ghost" (click)="stop()">Stop</button>
+      } @else if (!run() || run()?.status === 'failed') {
+        <button type="button" class="btn" (click)="run()?.status === 'failed' ? retry() : match()">
+          {{ run()?.status === 'failed' ? 'Try again' : 'Match &amp; score' }}
+        </button>
+      } @else if (run()?.status === 'matched') {
+        <button type="button" class="btn" (click)="write()">Write tailored draft</button>
+      }
+    </div>
   </header>
 
   @if (error()) {
     <p class="form-error" role="alert">{{ error() }}</p>
   }
   @if (run(); as run) {
-    @if (run.status === 'analyzing' || run.status === 'writing' || run.status === 'reviewing') {
-      <p role="status">Working… this can take a few minutes. The page updates on its own.</p>
+    @if (busy()) {
+      <p class="working" role="status">
+        @if (run.status === 'analyzing') {
+          Matching your saved lines… usually under a minute.
+        } @else if (run.status === 'writing') {
+          Writing a draft… this is the slow step. Stop keeps the match and score you already have.
+        } @else {
+          Reviewing the draft… Stop keeps what finished.
+        }
+      </p>
+    }
+
+    @if (run.records; as records) {
+      <section class="estimate card" aria-labelledby="estimate-heading">
+        <p class="estimate-label" id="estimate-heading">Vettyou estimate</p>
+        <p class="estimate-number">
+          <span class="big">{{ estimate(records) }}</span>
+          <span class="of">/ 100</span>
+        </p>
+        <p class="meta">
+          Required {{ points(records.required.earned) }} / {{ points(records.required.possible) }} ·
+          {{ records.required.supported }} supported, {{ records.required.partial }} partial,
+          {{ records.required.missing }} missing
+          @if (records.preferred.possible) {
+            · Preferred {{ points(records.preferred.earned) }} / {{ points(records.preferred.possible) }}
+          }
+        </p>
+        <p class="meta">From the comparison below. Not an employer ATS score.</p>
+      </section>
     }
 
     @if (run.matches.length > 0) {
@@ -33,7 +66,9 @@
               <th>Kind</th>
               <th>Support</th>
               <th>Saved line</th>
-              <th>Nearest by embedding</th>
+              @if (hasNearest()) {
+                <th>Nearest by embedding</th>
+              }
               <th>Why</th>
             </tr>
           </thead>
@@ -55,15 +90,17 @@
                     }
                   }
                 </td>
-                <td>
-                  @if (row.nearest.length === 0) {
-                    —
-                  } @else {
-                    @for (line of row.nearest; track line.sourceId) {
-                      <p>{{ line.text }}</p>
+                @if (hasNearest()) {
+                  <td>
+                    @if (row.nearest.length === 0) {
+                      —
+                    } @else {
+                      @for (line of row.nearest; track line.sourceId) {
+                        <p>{{ line.text }}</p>
+                      }
                     }
-                  }
-                </td>
+                  </td>
+                }
                 <td>{{ row.explanation }}</td>
               </tr>
             }

@@ -46,7 +46,7 @@ The harness is Java in `com.vettyou.tailor`. It is not a Python agent framework,
 
 A citation that is not on a saved line is dropped before anything is printed. The score shown to the person is a Vettyou estimate.
 
-Limmy's chat is outside this harness. It is one short reply for the signed-in account. It does not save a resume and it does not write a tailor run.
+Limmy's chat is outside this harness. It is one short reply for the signed-in account. It does not save a resume and it does not write a tailor run. For coaching tips, Limmy also retrieves curated rows from `guidance_chunks` (ADR 0015): public hiring excerpts with optional embeddings, never mixed into a person's evidence table.
 
 ## Kubernetes
 
