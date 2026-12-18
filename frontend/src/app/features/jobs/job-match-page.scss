@@ -1,50 +1,183 @@
 @use "../../../styles/detail";
 
 .center {
-  text-align: center;
+  margin: 0.6rem 0 0;
 }
 
-.page {
-  max-width: 72rem;
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: var(--space-2);
 }
 
-.score-and-pdf {
-  display: grid;
-  grid-template-columns: minmax(16rem, 32rem) minmax(0, 1fr);
-  gap: 1.25rem;
-  align-items: start;
-  margin: var(--space-3) auto 0;
-}
-
-.score,
-.readiness {
-  max-width: 32rem;
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-}
-
-.pdf-pane {
+.who {
   min-width: 0;
 }
 
-@media (max-width: 900px) {
-  .score-and-pdf {
-    grid-template-columns: 1fr;
-  }
+.back {
+  margin: 0 0 0.3rem;
+}
+
+/* One main action. The rest sit in a small menu. */
+.share {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.share a.btn,
+.more summary {
+  padding: 0.5rem 1.1rem;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.more {
+  position: relative;
+  margin: 0;
+}
+
+.more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #343434;
+  border-radius: 999px;
+  color: var(--color-ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more summary::after {
+  content: '▾';
+  font-size: 0.8em;
+}
+
+.more[open] summary {
+  border-color: #5a5a5a;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 15rem;
+  margin-top: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid #2c3038;
+  border-radius: 12px;
+  background: #181a1f;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.45);
+}
+
+.menu a {
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  color: var(--color-ink);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu a:focus-visible {
+  background: #23262d;
+}
+
+/* Score, optional resume page, and the side notes use the whole width. */
+.dash {
+  display: grid;
+  grid-template-columns: minmax(20rem, 28rem) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.dash.has-pdf {
+  grid-template-columns: minmax(20rem, 26rem) minmax(16rem, 30rem) minmax(0, 1fr);
+}
+
+.side {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+
+.pane h2 {
+  margin: 0 0 0.6rem;
+  color: #c9ced6;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pane h2 .count,
+.pane h2 .weight {
+  margin-left: 0.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.pane .hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.pane p {
+  margin: 0 0 0.5rem;
+}
+
+.pane.danger,
+.pane[aria-labelledby='posting-heading'] {
+  margin-top: 0.75rem;
+}
+
+.pane.danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.pane.danger h2,
+.pane.danger p {
+  margin: 0;
 }
 
 .score {
-  text-align: center;
+  text-align: left;
+}
+
+.headline {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.4rem;
 }
 
 .total {
+  flex: none;
   margin: 0;
 }
 
 .number {
-  font-size: 3.5rem;
+  font-size: 3rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--color-amber);
@@ -56,8 +189,12 @@
 }
 
 .label {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 0.2rem;
   font-weight: 560;
+}
+
+.headline .hint {
+  margin: 0;
 }
 
 .if-confirmed {
@@ -67,9 +204,10 @@
 
 .factors {
   display: grid;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
-  text-align: left;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid #262a31;
 }
 
 .factors dt {
@@ -80,14 +218,14 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  margin: 0.2rem 0 0;
-  font-size: 0.9rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
 }
 
 .factors dd.explain,
 .formula {
   color: var(--color-muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .factors .left-out {
@@ -102,18 +240,19 @@
 .bar {
   flex: 1;
   height: 0.4rem;
+  border-radius: 999px;
   background: var(--color-line);
 }
 
 .bar span {
   display: block;
   height: 100%;
+  border-radius: 999px;
   background: var(--color-amber);
 }
 
 .formula {
-  margin: var(--space-2) 0 0;
-  text-align: left;
+  margin: 0.7rem 0 0.4rem;
   overflow-wrap: anywhere;
 }
 
@@ -121,16 +260,11 @@
   color: var(--color-ink);
 }
 
-.readiness {
-  margin-top: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+.pdf-pane {
+  padding: 0.7rem;
 }
 
-.readiness h2 {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
-}
-
+/* Readiness is a row of small pills, not a list. */
 .checks,
 .chips,
 .requirements {
@@ -142,20 +276,27 @@
 .checks {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem 1rem;
+  gap: 0.4rem;
+}
+
+.checks li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #2c3038;
+  border-radius: 999px;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 
 .checks .done {
+  border-color: rgb(214 242 92 / 0.4);
   color: var(--color-ink);
 }
 
 .notice {
-  max-width: 32rem;
-  margin: var(--space-2) auto 0;
+  margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
   border: 1px dashed var(--color-amber);
+  border-radius: 10px;
   font-size: 0.9rem;
 }
 
@@ -163,17 +304,21 @@
   border-bottom: 1px solid var(--color-line);
 }
 
+.requirements > li:last-child {
+  border-bottom: 0;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .chips li {
-  padding: 0.25rem 0.6rem;
+  padding: 0.2rem 0.6rem;
   border: 1px solid var(--color-line);
   border-radius: 999px;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .importance {
@@ -192,14 +337,24 @@
   cursor: pointer;
 }
 
-.share {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: var(--space-2) 0 0;
+@media (max-width: 1100px) {
+  .dash,
+  .dash.has-pdf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .dash.has-pdf .side {
+    grid-column: 1 / -1;
+  }
 }
 
-.share a.btn {
-  text-decoration: none;
+@media (max-width: 720px) {
+  .top {
+    flex-direction: column;
+  }
+
+  .dash,
+  .dash.has-pdf {
+    grid-template-columns: 1fr;
+  }
 }

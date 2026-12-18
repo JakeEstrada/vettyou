@@ -1,6 +1,6 @@
-<section class="page" aria-labelledby="jobs-heading">
+<section class="page fill" aria-labelledby="jobs-heading">
   <h1 id="jobs-heading">Job match</h1>
-  <p class="lede">
+  <p class="lede wide-lede">
     Paste a job URL or the job description. Vettyou reads a public Greenhouse, Lever, or JobPosting page. LinkedIn,
     Indeed, and Workday ask you to paste the description. The result is a Vettyou estimate, a tailored resume, and a
     draft application.
@@ -10,7 +10,8 @@
   } @else if (loading()) {
     <p class="lede" role="status">Loading…</p>
   } @else {
-    <form class="form wide" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="split" [class.solo]="postings().length === 0">
+    <form class="form wide pane" [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label>
         Job posting URL
         <input type="url" formControlName="url" autocomplete="off" placeholder="https://" />
@@ -53,7 +54,7 @@
     </form>
 
     @if (postings().length > 0) {
-      <div class="section">
+      <div class="section pane">
         <h2>Earlier postings</h2>
         <ul class="list">
           @for (posting of postings(); track posting.id) {
@@ -84,5 +85,6 @@
         </ul>
       </div>
     }
+    </div>
   }
 </section>

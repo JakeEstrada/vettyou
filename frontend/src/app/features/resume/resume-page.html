@@ -13,7 +13,7 @@
       }
     </div>
     <div class="upload-master">
-      <app-resume-drop label="Add files" [compact]="true" [busy]="importing()" (picked)="importFiles($event)" />
+      <app-resume-drop [compact]="true" [busy]="importing()" (picked)="importFiles($event)" />
       @if (!pasting()) {
         <button type="button" class="link" (click)="pasting.set(true)">Paste text</button>
       } @else {
@@ -44,7 +44,7 @@
   } @else if (!libraryReady()) {
     <p class="form-error" role="alert">{{ loadError() }}</p>
   } @else {
-    <div class="board">
+    <div class="board" [style.--list-w]="listWidth() + 'px'" [style.--side-w]="sideWidth() + 'px'">
       <section class="panel skills" aria-labelledby="skills-heading">
         <h2 id="skills-heading">Skills <span>{{ skillNames().length }}</span></h2>
         <div class="skill-row">
@@ -180,6 +180,20 @@
           </section>
         }
       </nav>
+
+      <div
+        class="grip grip-list"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize the list"
+        tabindex="0"
+        [attr.aria-valuenow]="listWidth()"
+        aria-valuemin="200"
+        aria-valuemax="480"
+        (pointerdown)="startResize($event, 'list')"
+        (keydown)="resizeByKey($event, 'list')"
+        (dblclick)="resetWidths()"
+      ></div>
 
       <section class="panel detail" aria-live="polite" aria-label="Selected item">
         @if (job(); as item) {
@@ -346,12 +360,26 @@
           </header>
           <p class="letter">{{ item.originalText }}</p>
         } @else {
-          <p class="empty">Add a file above, then choose a job or project on the left to read it here.</p>
+          <p class="empty">Choose files above, then pick a job or project on the left to read it here.</p>
         }
         @if (saveError() && !editing()) {
           <p class="form-error" role="alert">{{ saveError() }}</p>
         }
       </section>
+
+      <div
+        class="grip grip-side"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize the side panels"
+        tabindex="0"
+        [attr.aria-valuenow]="sideWidth()"
+        aria-valuemin="260"
+        aria-valuemax="560"
+        (pointerdown)="startResize($event, 'side')"
+        (keydown)="resizeByKey($event, 'side')"
+        (dblclick)="resetWidths()"
+      ></div>
 
       <div class="side">
         @if (sideError()) {

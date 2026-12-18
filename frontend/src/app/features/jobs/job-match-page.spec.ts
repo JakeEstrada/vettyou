@@ -363,4 +363,34 @@ describe('JobMatchPage', () => {
     expect(page.picked()).toBe('Built React screens backed by PostgreSQL');
     http.verify();
   });
+
+  it('keeps one main action and puts the rest in a menu', async () => {
+    const { fixture, http } = await setup();
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/v1/jobs/jp1').flush(ready);
+    http.expectOne('/api/v1/jobs/jp1/resumes').flush([]);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const main = Array.from(element.querySelectorAll('.share > a.btn')).map((link) => link.textContent?.trim());
+    expect(main).toEqual(['Application package']);
+    expect(element.querySelectorAll('.share .menu a').length).toBe(4);
+    http.verify();
+  });
+
+  it('does not draw a blank PDF page when the resume has no printed lines', async () => {
+    const { fixture, http } = await setup();
+    vi.advanceTimersByTime(0);
+    http.expectOne('/api/v1/jobs/jp1').flush(ready);
+    http.expectOne('/api/v1/jobs/jp1/resumes').flush([
+      { id: 'rv1', version: 1, createdAt: '2026-11-07T18:00:00Z', total: null },
+    ]);
+    http.expectOne('/api/v1/jobs/jp1/resumes/rv1').flush({ id: 'rv1', postingId: 'jp1', highlights: [], lines: [] });
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.preview img')).toBeNull();
+    expect(element.textContent).toContain('has no printed lines yet');
+    http.verify();
+  });
 });

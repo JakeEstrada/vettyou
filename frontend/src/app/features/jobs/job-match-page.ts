@@ -149,6 +149,11 @@ export class JobMatchPage {
     return posting.matcher.startsWith('openai:') ? posting.matcher.replace('openai:', '') : 'the keyword rules';
   }
 
+  /** A resume with no printed lines is an empty page. It is not worth drawing. */
+  hasPrinted(resume: TailoredResume): boolean {
+    return resume.highlights.length > 0 || (resume.lines ?? []).length > 0;
+  }
+
   choose(text: string): void {
     this.picked.update((current) => (current === text ? '' : text));
   }

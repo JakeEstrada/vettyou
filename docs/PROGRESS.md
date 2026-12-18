@@ -31,6 +31,13 @@ Update at the end of every working session. Newest entry on top.
 
 Older notes below name a real resume used while the product was being built. Those facts are not defaults, seed data, or another account's evidence.
 
+### 2026-12-17: UI cleanup — full-width pages, one upload button, resizable Career Library
+- **Done:** Job match page uses the whole width (score, optional resume page, side notes, requirement panes in a grid), one main action ("Application package") plus a "More" menu, readiness as small pills, and no blank PDF page when the resume has no printed lines. Tailored resume page: score, PDF and readability checks side by side; other sections in a grid. Job match input page: form and earlier postings side by side. Connect email: small saucer above the speech bubble, form centered. Career Library: one framed workspace with draggable, keyboard-resizable dividers (sizes kept on this device only; double-click resets). "Add files" removed; one lime "Choose files" button (drop still works on it). New shared `.page.fill` / `.pane` styles in `styles/_tokens.scss`.
+- **Files changed:** `jobs/job-match-page.*`, `jobs/jobs-page.*`, `jobs/tailored-resume-page.*`, `mail/mailbox-connect.scss`, `resume/resume-page.*`, `shared/resume-drop/*`, `styles/_tokens.scss`, specs for job match and resume page.
+- **Tests run / results:** full frontend suite 149 passed; `ng build` succeeds (existing SCSS budget warnings, resume-page now 7.1 kB).
+- **Untested / known gaps:** Not checked by eye in a browser. Package page, Tailor page, and report page still use their own layouts.
+- **Next step:** Look at each page in the browser and adjust spacing; apply `.page.fill` to the remaining narrow pages if wanted.
+
 ### 2026-12-16: Package page — dashboard-style scores
 
 Nothing here is committed or pushed.

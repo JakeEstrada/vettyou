@@ -137,6 +137,40 @@ describe('ResumePage', () => {
     http.verify();
   });
 
+  it('has one Choose files button and no second "Add files" control', async () => {
+    const { page, http } = await render();
+
+    const labels = Array.from(page.querySelectorAll('.upload-master label.pick')).map((label) => label.textContent?.trim());
+    expect(labels).toEqual(['Choose files']);
+    expect(page.querySelector('.upload-master')?.textContent).not.toContain('Add files');
+    http.verify();
+  });
+
+  it('resizes the list and side panes by keyboard and by drag, within limits', async () => {
+    const { fixture, page, http, component } = await render();
+
+    const board = page.querySelector('.board') as HTMLElement;
+    expect(board.style.getPropertyValue('--list-w')).toBe('272px');
+    expect(page.querySelectorAll('.board [role="separator"]').length).toBe(2);
+
+    component.resizeByKey(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }), 'list');
+    expect(component.listWidth()).toBe(320);
+    component.resizeByKey(new KeyboardEvent('keydown', { key: 'ArrowLeft' }), 'side');
+    expect(component.sideWidth()).toBe(368);
+    for (let step = 0; step < 40; step += 1) {
+      component.resizeByKey(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }), 'list');
+    }
+    expect(component.listWidth()).toBe(480);
+    fixture.detectChanges();
+    expect(board.style.getPropertyValue('--list-w')).toBe('480px');
+
+    component.resetWidths();
+    expect(component.listWidth()).toBe(272);
+    expect(component.sideWidth()).toBe(352);
+    localStorage.removeItem('vettyou.record.panes');
+    http.verify();
+  });
+
   it('shows a job with its dates once and saves month dates as dates', async () => {
     const { fixture, http, page, component } = await render({ jobs: [WELDER] });
 

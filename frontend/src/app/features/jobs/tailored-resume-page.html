@@ -1,4 +1,4 @@
-<section class="page" aria-labelledby="resume-heading">
+<section class="page fill" aria-labelledby="resume-heading">
   <p class="back"><a [routerLink]="['/jobs', postingId()]">← Back to the match</a></p>
   <h1 id="resume-heading">Tailored resume</h1>
 
@@ -44,19 +44,19 @@
     </div>
 
     @if (building()) {
-      <p class="hint center" role="status">Picking your lines, fitting them on one page, and reading the PDF back…</p>
+      <p class="hint" role="status">Picking your lines, fitting them on one page, and reading the PDF back…</p>
     } @else if (!canBuild()) {
-      <p class="hint center" role="status">
+      <p class="hint" role="status">
         The posting has to finish reading before a resume can be built. Check its
         <a [routerLink]="['/jobs', postingId()]">match page</a>.
       </p>
     }
     @if (actionError()) {
-      <p class="form-error center" role="alert">{{ actionError() }}</p>
+      <p class="form-error" role="alert">{{ actionError() }}</p>
     }
 
     @if (versions().length === 0) {
-      <section class="section" aria-labelledby="how-heading">
+      <section class="pane" aria-labelledby="how-heading">
         <h2 id="how-heading">How it is built</h2>
         <ul class="bullets">
           <li>Only lines you confirmed, from your jobs, projects, and education. Nothing is copied from the posting.</li>
@@ -77,7 +77,7 @@
         </ul>
       </section>
     } @else if (opening() && !resume()) {
-      <p class="hint center" role="status">Opening the resume…</p>
+      <p class="hint" role="status">Opening the resume…</p>
     }
 
     @if (resume(); as resume) {
@@ -94,7 +94,7 @@
       }
 
       <div class="score-and-pdf">
-        <section class="score" aria-labelledby="score-heading">
+        <section class="pane score" aria-labelledby="score-heading">
           <h2 id="score-heading" class="sr-only">Vettyou estimate for this resume</h2>
           @if (resume.score.total !== null) {
             <p class="total">
@@ -127,7 +127,7 @@
           </dl>
           <p class="formula"><span>How it adds up:</span> {{ resume.score.formula }}</p>
         </section>
-        <aside class="pdf-pane" aria-label="Resume page with the lines this estimate is reading">
+        <aside class="pane pdf-pane" aria-label="Resume page with the lines this estimate is reading">
           <app-resume-preview
             [postingId]="resume.postingId"
             [resumeId]="resume.id"
@@ -143,29 +143,30 @@
             }
           </p>
         </aside>
+          <section class="pane checks" aria-labelledby="checks-heading">
+            <h2 id="checks-heading">
+              Readability checks <span class="count">{{ passed() }} of {{ resume.checks.length }} passed</span>
+            </h2>
+            <p class="hint">Vettyou read the text back out of the PDF, the way an applicant tracking system would.</p>
+            <ul class="read-checks">
+              @for (check of resume.checks; track check.key) {
+                <li [class.failed]="!check.passed">
+                  <span class="mark" aria-hidden="true">{{ check.passed ? '✓' : '✗' }}</span>
+                  <span>
+                    {{ check.label }}<span class="sr-only">: {{ check.passed ? 'passed' : 'failed' }}</span>
+                    @if (check.detail) {
+                      <span class="detail">{{ check.detail }}</span>
+                    }
+                  </span>
+                </li>
+              }
+            </ul>
+          </section>
       </div>
 
-      <section class="section" aria-labelledby="checks-heading">
-        <h2 id="checks-heading">
-          Readability checks <span class="count">{{ passed() }} of {{ resume.checks.length }} passed</span>
-        </h2>
-        <p class="hint">Vettyou read the text back out of the PDF, the way an applicant tracking system would.</p>
-        <ul class="read-checks">
-          @for (check of resume.checks; track check.key) {
-            <li [class.failed]="!check.passed">
-              <span class="mark" aria-hidden="true">{{ check.passed ? '✓' : '✗' }}</span>
-              <span>
-                {{ check.label }}<span class="sr-only">: {{ check.passed ? 'passed' : 'failed' }}</span>
-                @if (check.detail) {
-                  <span class="detail">{{ check.detail }}</span>
-                }
-              </span>
-            </li>
-          }
-        </ul>
-      </section>
+      <div class="groups">
 
-      <section class="section" aria-labelledby="on-heading">
+      <section class="pane" aria-labelledby="on-heading">
         <h2 id="on-heading">What's on it and why <span class="count">{{ resume.lines.length }}</span></h2>
         @if (resume.lines.length === 0) {
           <p class="hint">
@@ -212,7 +213,7 @@
       </section>
 
       @if (resume.suggestions.length > 0) {
-        <section class="section" aria-labelledby="change-heading">
+        <section class="pane" aria-labelledby="change-heading">
           <h2 id="change-heading">Ways to improve it <span class="count">{{ resume.suggestions.length }}</span></h2>
           <ul class="lines">
             @for (suggestion of resume.suggestions; track $index) {
@@ -233,7 +234,7 @@
       }
 
       @if (resume.workOn.length > 0) {
-        <section class="section" aria-labelledby="work-heading">
+        <section class="pane" aria-labelledby="work-heading">
           <h2 id="work-heading">Work on outside the resume <span class="count">{{ resume.workOn.length }}</span></h2>
           <p class="hint">The posting asks for these and the resume doesn't claim them. Each one says why.</p>
           <ul class="lines">
@@ -253,7 +254,7 @@
       }
 
       @if (resume.leftOff.length > 0 || resume.skillsLeftOff.length > 0) {
-        <section class="section" aria-labelledby="left-heading">
+        <section class="pane" aria-labelledby="left-heading">
           <h2 id="left-heading">
             Left off <span class="count">{{ resume.leftOff.length + resume.skillsLeftOff.length }}</span>
           </h2>
@@ -280,7 +281,7 @@
         </section>
       }
 
-      <section class="section" aria-labelledby="coverage-heading">
+      <section class="pane" aria-labelledby="coverage-heading">
         <h2 id="coverage-heading">How this resume covers the posting</h2>
         @for (group of coverage(); track group.status) {
           <h3>{{ group.label }} <span class="count">{{ group.items.length }}</span></h3>
@@ -292,13 +293,14 @@
         }
       </section>
 
-      <section class="section" aria-labelledby="text-heading">
+      <section class="pane" aria-labelledby="text-heading">
         <h2 id="text-heading">What an applicant tracking system reads</h2>
         <details>
           <summary>Show the text read back from the PDF</summary>
           <pre>{{ resume.plainText }}</pre>
         </details>
       </section>
+      </div>
     }
   }
 </section>

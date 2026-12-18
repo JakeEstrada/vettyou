@@ -1,37 +1,56 @@
-<section class="page" aria-labelledby="match-heading">
-  <p class="back"><a routerLink="/">← Dashboard</a> · <a routerLink="/jobs">All postings</a></p>
+<section class="page fill match" aria-labelledby="match-heading">
   @if (loadError()) {
+    <p class="back"><a routerLink="/">← Dashboard</a> · <a routerLink="/jobs">All postings</a></p>
     <h1 id="match-heading">Job posting</h1>
     <p class="form-error" role="alert">{{ loadError() }}</p>
   } @else if (posting(); as posting) {
-    <h1 id="match-heading">{{ posting.title || 'Job posting' }}</h1>
-    <p class="lede">
-      @if (posting.company) {
-        {{ posting.company }} ·
-      }
-      @switch (posting.status) {
-        @case ('reading') {
-          Reading the posting…
-        }
-        @case ('matching') {
-          Checking your evidence…
-        }
-        @case ('failed') {
-          Could not finish this posting
-        }
-        @default {
-          @if (posting.reader === 'history' && !posting.matcher) {
-            Saved from your job history. The estimate stays empty until you paste a fuller posting and read it.
-          } @else {
-            Read {{ posting.reader === 'rules' ? 'with the tech list' : 'by ' + posting.reader.replace('openai:', '') }},
-            evidence checked by {{ matcherName(posting) }}
-            @if (posting.matchedAt) {
-              on {{ posting.matchedAt | date: 'MMM d, h:mm a' }}
+    <header class="top">
+      <div class="who">
+        <p class="back"><a routerLink="/">← Dashboard</a> · <a routerLink="/jobs">All postings</a></p>
+        <h1 id="match-heading">{{ posting.title || 'Job posting' }}</h1>
+        <p class="lede">
+          @if (posting.company) {
+            {{ posting.company }} ·
+          }
+          @switch (posting.status) {
+            @case ('reading') {
+              Reading the posting…
+            }
+            @case ('matching') {
+              Checking your evidence…
+            }
+            @case ('failed') {
+              Could not finish this posting
+            }
+            @default {
+              @if (posting.reader === 'history' && !posting.matcher) {
+                Saved from your job history. The estimate stays empty until you paste a fuller posting and read it.
+              } @else {
+                Read {{ posting.reader === 'rules' ? 'with the tech list' : 'by ' + posting.reader.replace('openai:', '') }},
+                evidence checked by {{ matcherName(posting) }}
+                @if (posting.matchedAt) {
+                  on {{ posting.matchedAt | date: 'MMM d, h:mm a' }}
+                }
+              }
             }
           }
-        }
+        </p>
+      </div>
+      @if (!busy() && posting.status !== 'failed') {
+        <div class="share">
+          <a class="btn" [routerLink]="['/jobs', posting.id, 'package']">Application package</a>
+          <details class="more">
+            <summary class="btn ghost">More</summary>
+            <div class="menu">
+              <a [routerLink]="['/jobs', posting.id, 'resume']">Tailored resume</a>
+              <a [routerLink]="['/jobs', posting.id, 'tailor']">Tailor with agents</a>
+              <a [routerLink]="['/jobs', posting.id, 'interview']">Ask about gaps</a>
+              <a [routerLink]="['/jobs', posting.id, 'report']">Report to share (PDF or text)</a>
+            </div>
+          </details>
+        </div>
       }
-    </p>
+    </header>
     @if (actionError()) {
       <p class="form-error center" role="alert">{{ actionError() }}</p>
     }
@@ -52,18 +71,22 @@
         </p>
       }
 
-      <div class="score-and-pdf">
-        <section class="score" aria-labelledby="score-heading">
+      <div class="dash" [class.has-pdf]="resume() && hasPrinted(resume()!)">
+        <section class="pane score" aria-labelledby="score-heading">
           <h2 id="score-heading" class="sr-only">Score</h2>
-          @if (posting.score.total !== null) {
-            <p class="total">
-              <span class="number">{{ posting.score.total }}</span><span class="out-of">/100</span>
-            </p>
-          } @else {
-            <p class="total"><span class="out-of">Nothing can be scored yet</span></p>
-          }
-          <p class="label">{{ posting.score.label }}</p>
-          <p class="hint">{{ posting.score.note }}</p>
+          <div class="headline">
+            @if (posting.score.total !== null) {
+              <p class="total">
+                <span class="number">{{ posting.score.total }}</span><span class="out-of">/100</span>
+              </p>
+            } @else {
+              <p class="total"><span class="out-of">Nothing can be scored yet</span></p>
+            }
+            <div>
+              <p class="label">{{ posting.score.label }}</p>
+              <p class="hint">{{ posting.score.note }}</p>
+            </div>
+          </div>
           @if (showIfConfirmed()) {
             <p class="if-confirmed">
               {{ posting.score.totalIfConfirmed }}/100 if you confirm {{ posting.score.toConfirm }} flagged project
@@ -94,45 +117,95 @@
             }
           </dl>
           <p class="formula"><span>How it adds up:</span> {{ posting.score.formula }}</p>
-          <p class="share">
-            <a class="btn" [routerLink]="['/jobs', posting.id, 'package']">Application package</a>
-            <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'resume']">Tailored resume</a>
-            <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'tailor']">Tailor with agents</a>
-            <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'interview']">Ask about gaps</a>
-            <a class="btn ghost" [routerLink]="['/jobs', posting.id, 'report']">Report to share (PDF or text)</a>
-          </p>
-        </section>
-        <aside class="pdf-pane" aria-label="Resume page with the lines this estimate is reading">
-          @if (resume(); as resume) {
-            <app-resume-preview
-              [postingId]="resume.postingId"
-              [resumeId]="resume.id"
-              [highlights]="resume.highlights"
-              [picked]="picked()"
-              (pick)="choose($event)"
-            />
-          } @else {
+          @if (!resume()) {
             <p class="hint">
               Build a
               <a [routerLink]="['/jobs', posting.id, 'resume']">tailored resume</a>
               to see this estimate marked on the PDF.
             </p>
+          } @else if (!hasPrinted(resume()!)) {
+            <p class="hint">
+              The latest
+              <a [routerLink]="['/jobs', posting.id, 'resume']">tailored resume</a>
+              has no printed lines yet, so there is nothing to mark.
+            </p>
           }
-        </aside>
+        </section>
+
+        @if (resume(); as resume) {
+          @if (hasPrinted(resume)) {
+            <aside class="pane pdf-pane" aria-label="Resume page with the lines this estimate is reading">
+              <app-resume-preview
+                [postingId]="resume.postingId"
+                [resumeId]="resume.id"
+                [highlights]="resume.highlights"
+                [picked]="picked()"
+                (pick)="choose($event)"
+              />
+            </aside>
+          }
+        }
+
+        <div class="side">
+          <section class="pane readiness" aria-labelledby="readiness-heading">
+            <h2 id="readiness-heading">Application readiness <span class="weight">not part of the score</span></h2>
+            <ul class="checks">
+              @for (check of posting.score.readiness.checks; track check.label) {
+                <li [class.done]="check.done">{{ check.label }}: {{ check.done ? 'yes' : 'missing' }}</li>
+              }
+            </ul>
+          </section>
+
+          @if (toAnswer().length > 0) {
+            <section class="pane" aria-labelledby="answer-heading">
+              <h2 id="answer-heading">Needs your answer</h2>
+              <p class="hint">
+                Saved text can't settle these, for example years, licenses, or eligibility. Open each one below and answer.
+              </p>
+              <ul class="chips">
+                @for (item of toAnswer(); track item.id) {
+                  <li>{{ item.skill }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (toConfirm().length > 0) {
+            <section class="pane" aria-labelledby="confirm-heading">
+              <h2 id="confirm-heading">Shown only in lines you haven't confirmed</h2>
+              <p class="hint">
+                These rely on project lines that are still candidates. Confirm them on your
+                <a routerLink="/projects">project pages</a> to count them.
+              </p>
+              <ul class="chips">
+                @for (item of toConfirm(); track item.id) {
+                  <li>{{ item.skill }}</li>
+                }
+              </ul>
+            </section>
+          }
+
+          @if (missingParts().length > 0) {
+            <section class="pane" aria-labelledby="missing-heading">
+              <h2 id="missing-heading">Not shown in your saved material</h2>
+              <p class="hint">
+                Nothing you've saved shows these specific parts, so a tailored resume won't claim them. If you have done
+                one, add a job or project line that shows it.
+              </p>
+              <ul class="chips muted">
+                @for (part of missingParts(); track part.key) {
+                  <li>{{ part.text }} <span class="importance">from {{ part.from }}</span></li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
       </div>
 
-      <section class="readiness" aria-labelledby="readiness-heading">
-        <h2 id="readiness-heading">Application readiness <span class="weight">not part of the score</span></h2>
-        <ul class="checks">
-          @for (check of posting.score.readiness.checks; track check.label) {
-            <li [class.done]="check.done">{{ check.label }}: {{ check.done ? 'yes' : 'missing' }}</li>
-          }
-        </ul>
-      </section>
-
-      @for (group of groups(); track group.id) {
+      <div class="groups">
+        @for (group of groups(); track group.id) {
         @if (group.items.length > 0) {
-          <section class="section" [attr.aria-labelledby]="group.id + '-heading'">
+          <section class="pane" [attr.aria-labelledby]="group.id + '-heading'">
             <h2 [id]="group.id + '-heading'">{{ group.title }} <span class="count">{{ group.items.length }}</span></h2>
             <ul class="requirements">
               @for (item of group.items; track item.id) {
@@ -151,52 +224,9 @@
           </section>
         }
       }
+      </div>
 
-      @if (toAnswer().length > 0) {
-        <section class="section" aria-labelledby="answer-heading">
-          <h2 id="answer-heading">Needs your answer</h2>
-          <p class="hint">
-            Saved text can't settle these, for example years, licenses, or eligibility. Open each one above and answer.
-          </p>
-          <ul class="chips">
-            @for (item of toAnswer(); track item.id) {
-              <li>{{ item.skill }}</li>
-            }
-          </ul>
-        </section>
-      }
-
-      @if (toConfirm().length > 0) {
-        <section class="section" aria-labelledby="confirm-heading">
-          <h2 id="confirm-heading">Shown only in lines you haven't confirmed</h2>
-          <p class="hint">
-            These rely on project lines that are still candidates. Confirm them on your
-            <a routerLink="/projects">project pages</a> to count them.
-          </p>
-          <ul class="chips">
-            @for (item of toConfirm(); track item.id) {
-              <li>{{ item.skill }}</li>
-            }
-          </ul>
-        </section>
-      }
-
-      @if (missingParts().length > 0) {
-        <section class="section" aria-labelledby="missing-heading">
-          <h2 id="missing-heading">Not shown in your saved material</h2>
-          <p class="hint">
-            Nothing you've saved shows these specific parts, so a tailored resume won't claim them. The rest of each
-            item can still be used. If you have done one, add a job or project line that shows it.
-          </p>
-          <ul class="chips muted">
-            @for (part of missingParts(); track part.key) {
-              <li>{{ part.text }} <span class="importance">from {{ part.from }}</span></li>
-            }
-          </ul>
-        </section>
-      }
-
-      <section class="section" aria-labelledby="posting-heading">
+      <section class="pane" aria-labelledby="posting-heading">
         <h2 id="posting-heading">The posting</h2>
         <p>
           <a [href]="markdownUrl(posting.id)">Download job.md</a>
@@ -218,20 +248,21 @@
           (clears your answers)
         </p>
       </section>
+
     }
 
     @if (!busy()) {
-      <section class="section danger" aria-labelledby="delete-heading">
+      <section class="pane danger" aria-labelledby="delete-heading">
         <h2 id="delete-heading">Delete this posting</h2>
         @if (!confirming()) {
-          <button type="button" class="btn ghost" (click)="confirming.set(true)">Delete posting</button>
+          <button type="button" class="btn ghost small" (click)="confirming.set(true)">Delete posting</button>
         } @else {
           <p class="hint" role="alert">This removes the posting and its match. Your skills are not touched.</p>
           <div class="row">
-            <button type="button" class="btn danger" [disabled]="deleting()" (click)="remove()">
+            <button type="button" class="btn danger small" [disabled]="deleting()" (click)="remove()">
               {{ deleting() ? 'Deleting…' : 'Yes, delete it' }}
             </button>
-            <button type="button" class="btn ghost" (click)="confirming.set(false)">Keep it</button>
+            <button type="button" class="btn ghost small" (click)="confirming.set(false)">Keep it</button>
           </div>
         }
       </section>

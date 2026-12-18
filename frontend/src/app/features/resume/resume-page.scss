@@ -68,16 +68,22 @@
   text-align: right;
 }
 
+/* One framed workspace. The panes share its border and are split by draggable dividers. */
 .board {
+  --list-w: 272px;
+  --side-w: 352px;
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr) minmax(17rem, 23rem);
+  grid-template-columns: var(--list-w) 10px minmax(0, 1fr) 10px var(--side-w);
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    'skills skills skills'
-    'list detail side';
-  gap: 0.75rem;
+    'skills skills skills skills skills'
+    'list g1 detail g2 side';
+  overflow: hidden;
+  border: 1px solid #262a31;
+  border-radius: 14px;
+  background: #141414;
 }
 
 .panel {
@@ -85,9 +91,35 @@
   min-height: 0;
   overflow: auto;
   padding: 0.9rem 1rem;
-  border: 1px solid #262a31;
-  border-radius: 14px;
-  background: #141414;
+}
+
+.grip {
+  position: relative;
+  min-height: 0;
+  cursor: col-resize;
+  touch-action: none;
+  outline-offset: -2px;
+}
+
+.grip::before {
+  content: '';
+  position: absolute;
+  inset: 0 4px;
+  background: #262a31;
+  transition: background 120ms;
+}
+
+.grip:hover::before,
+.grip:focus-visible::before {
+  background: #d6f25c;
+}
+
+.grip-list {
+  grid-area: g1;
+}
+
+.grip-side {
+  grid-area: g2;
 }
 
 .panel h2,
@@ -118,6 +150,7 @@
 .skills {
   grid-area: skills;
   max-height: 9rem;
+  border-bottom: 1px solid #262a31;
 }
 
 .skill-row {
@@ -424,15 +457,19 @@ a:focus-visible {
   min-height: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
-  gap: 0.75rem;
 }
 
 .side > .form-error {
   margin: 0;
+  padding: 0.5rem 1rem;
 }
 
 .side:not(:has(> .form-error)) {
   grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.8fr);
+}
+
+.side > .panel + .panel {
+  border-top: 1px solid #262a31;
 }
 
 .entries {
@@ -504,6 +541,23 @@ a:focus-visible {
     grid-template-rows: auto minmax(26rem, 1fr) auto;
   }
 
+  .grip {
+    display: none;
+  }
+
+  .list {
+    border-right: 1px solid #262a31;
+  }
+
+  .side {
+    border-top: 1px solid #262a31;
+  }
+
+  .side > .panel + .panel {
+    border-top: 0;
+    border-left: 1px solid #262a31;
+  }
+
   .page.record {
     height: auto;
   }
@@ -541,6 +595,11 @@ a:focus-visible {
       'detail'
       'side';
     grid-template-rows: none;
+  }
+
+  .list {
+    border-right: 0;
+    border-bottom: 1px solid #262a31;
   }
 
   .skills {

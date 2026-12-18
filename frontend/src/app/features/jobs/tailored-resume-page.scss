@@ -1,16 +1,12 @@
 @use "../../../styles/detail";
 
-.center {
-  text-align: center;
-}
-
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.75rem;
-  margin: 0 0 var(--space-2);
+  margin: var(--space-2) 0;
 }
 
 .toolbar a.btn {
@@ -34,8 +30,7 @@
 }
 
 .notice {
-  max-width: 32rem;
-  margin: var(--space-2) auto 0;
+  margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
   border: 1px dashed var(--color-amber);
   font-size: 0.9rem;
@@ -46,32 +41,56 @@
   margin: 0.25rem 0;
 }
 
-.page {
-  max-width: 72rem;
-}
-
 .score-and-pdf {
   display: grid;
-  grid-template-columns: minmax(16rem, 32rem) minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: minmax(18rem, 26rem) minmax(16rem, 30rem) minmax(0, 1fr);
+  gap: 0.75rem;
   align-items: start;
-  margin: var(--space-3) auto 0;
+  margin: 0;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+
+.pane h2 {
+  margin: 0 0 0.6rem;
+  color: #c9ced6;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pane h2 .count {
+  margin-left: 0.4rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .score {
-  max-width: 32rem;
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: 18px;
-  text-align: center;
+  text-align: left;
 }
 
 .pdf-pane {
-  min-width: 0;
+  padding: 0.7rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
+  .score-and-pdf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .checks {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
   .score-and-pdf {
     grid-template-columns: 1fr;
   }
@@ -82,7 +101,7 @@
 }
 
 .number {
-  font-size: 3.5rem;
+  font-size: 3rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--color-amber);
@@ -175,9 +194,9 @@
 
 .read-checks li {
   display: flex;
-  gap: 0.6rem;
-  padding: 0.3rem 0;
-  font-size: 0.9rem;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-size: 0.86rem;
 }
 
 .read-checks .mark {

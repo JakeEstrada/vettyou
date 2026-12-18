@@ -56,6 +56,55 @@ a {
   line-height: 1.05;
 }
 
+/* Full-width pages, laid out like the dashboard: a header row, then panes that use the whole width. */
+.page.fill {
+  max-width: 80rem;
+  margin: 0;
+}
+
+.page.fill h1 {
+  margin: 0 0 0.2rem;
+  text-align: left;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page.fill .lede {
+  margin: 0;
+  text-align: left;
+}
+
+.page.fill .section {
+  max-width: none;
+  margin: 0;
+}
+
+.pane {
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid #262a31;
+  border-radius: 14px;
+  background: #141414;
+}
+
+.pane > h2,
+.pane > summary {
+  margin: 0 0 0.6rem;
+  color: #c9ced6;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pane > h2 .count {
+  margin-left: 0.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .lede {
   margin: 0 0 var(--space-3);
   text-align: center;

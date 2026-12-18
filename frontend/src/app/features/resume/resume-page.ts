@@ -44,6 +44,28 @@ const LINE_LABELS: Record<string, string> = {
   award: 'Award',
 };
 
+type Pane = 'list' | 'side';
+
+const PANES_KEY = 'vettyou.record.panes';
+
+const LIST_WIDTH = { min: 200, max: 480, initial: 272 };
+
+const SIDE_WIDTH = { min: 260, max: 560, initial: 352 };
+
+/** Layout preference only. Nothing about the person's record or session is kept here. */
+function storedWidth(pane: Pane, bounds: { min: number; max: number; initial: number }): number {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANES_KEY) ?? '{}') as Record<string, unknown>;
+    const value = saved[pane];
+    if (typeof value === 'number' && value >= bounds.min && value <= bounds.max) {
+      return value;
+    }
+  } catch {
+    // Fall through to the default size.
+  }
+  return bounds.initial;
+}
+
 const DATES_HELP = 'Write the dates like May 2025 – Present or 2024 – 2026.';
 
 @Component({
@@ -199,8 +221,66 @@ export class ResumePage {
     );
   });
 
+  /** Pane widths in pixels. The person can drag the dividers; the sizes are remembered on this device. */
+  readonly listWidth = signal(storedWidth('list', LIST_WIDTH));
+
+  readonly sideWidth = signal(storedWidth('side', SIDE_WIDTH));
+
   constructor() {
     this.load();
+  }
+
+  startResize(event: PointerEvent, pane: Pane): void {
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture?.(event.pointerId);
+    const startX = event.clientX;
+    const start = pane === 'list' ? this.listWidth() : this.sideWidth();
+    const move = (next: PointerEvent): void => {
+      const delta = next.clientX - startX;
+      this.setWidth(pane, pane === 'list' ? start + delta : start - delta);
+    };
+    const stop = (): void => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', stop);
+      handle.removeEventListener('pointercancel', stop);
+      this.saveWidths();
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', stop);
+    handle.addEventListener('pointercancel', stop);
+  }
+
+  resizeByKey(event: KeyboardEvent, pane: Pane): void {
+    const step = event.shiftKey ? 48 : 16;
+    const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (direction === 0) {
+      return;
+    }
+    event.preventDefault();
+    const current = pane === 'list' ? this.listWidth() : this.sideWidth();
+    this.setWidth(pane, current + (pane === 'list' ? direction : -direction) * step);
+    this.saveWidths();
+  }
+
+  resetWidths(): void {
+    this.listWidth.set(LIST_WIDTH.initial);
+    this.sideWidth.set(SIDE_WIDTH.initial);
+    this.saveWidths();
+  }
+
+  private setWidth(pane: Pane, width: number): void {
+    const bounds = pane === 'list' ? LIST_WIDTH : SIDE_WIDTH;
+    const clamped = Math.round(Math.min(bounds.max, Math.max(bounds.min, width)));
+    (pane === 'list' ? this.listWidth : this.sideWidth).set(clamped);
+  }
+
+  private saveWidths(): void {
+    try {
+      localStorage.setItem(PANES_KEY, JSON.stringify({ list: this.listWidth(), side: this.sideWidth() }));
+    } catch {
+      // Storage can be blocked; the sizes then last until the page closes.
+    }
   }
 
   when(job: Experience): string {
